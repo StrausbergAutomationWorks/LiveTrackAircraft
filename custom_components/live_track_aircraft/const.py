@@ -39,6 +39,11 @@ CONF_ADSBLOL_KEY = "adsblol_api_key"
 # show the centre as one map marker under this key; centre.py turns it back
 # into CONF_LATITUDE and CONF_LONGITUDE before anything is saved.
 CONF_LOCATION = "location"
+# The kind of entry (backlog 373). Absent: an area of aircraft, as every entry before it. KIND_RU_AIRPORTS: Russian airport
+# restrictions (ru_restrictions.py), one per instance, with an optional proxy of the user's own.
+CONF_KIND = "kind"
+KIND_RU_AIRPORTS = "ru_airports"
+CONF_PROXY = "proxy"
 
 # --- radius -------------------------------------------------------------
 # 56 km matches the flights_above entry already running, so the first

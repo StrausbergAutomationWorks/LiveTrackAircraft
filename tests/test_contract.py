@@ -37,7 +37,7 @@ class OptionsAndZIndexGone(unittest.TestCase):
         # Five fields until 2026-10-18; latitude and longitude became one map
         # marker, `location`, with backlog 192. Still no icon option.
         s = json.loads(source("strings.json"))
-        for step in (s["config"]["step"]["user"], s["options"]["step"]["init"]):
+        for step in (s["config"]["step"]["area"], s["options"]["step"]["init"]):
             self.assertEqual(set(step["data"]),
                              {"location", "radius_km",
                               "scan_interval", "max_aircraft", "military_areas",

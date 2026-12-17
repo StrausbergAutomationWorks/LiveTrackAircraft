@@ -49,7 +49,7 @@ def _modules():
 
     ha = "homeassistant"
     return [
-        mod(ha), mod(ha + ".components"), mod(ha + ".helpers"), mod(ha + ".util"),
+        mod(ha), mod(ha + ".components"), mod(ha + ".helpers"), mod(ha + ".util", dt=None),
         mod(ha + ".components.http"),
         mod(ha + ".components.http.auth", async_sign_path=None),
         mod(ha + ".components.geo_location", GeolocationEvent=type("GeolocationEvent", (_Entity,), {})),
@@ -57,7 +57,7 @@ def _modules():
             SensorStateClass=SimpleNamespace(MEASUREMENT="measurement")),
         mod(ha + ".config_entries", ConfigEntry=object),
         mod(ha + ".core", HomeAssistant=object, callback=same),
-        mod(ha + ".helpers.aiohttp_client", async_get_clientsession=None),
+        mod(ha + ".helpers.aiohttp_client", async_get_clientsession=None, async_create_clientsession=None),
         mod(ha + ".helpers.entity_platform", AddEntitiesCallback=object),
         mod(ha + ".helpers.update_coordinator", DataUpdateCoordinator=object, UpdateFailed=Exception),
         mod(ha + ".util.location", distance=lambda a, b, c, d: 1000.0),

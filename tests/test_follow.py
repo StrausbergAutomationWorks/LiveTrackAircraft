@@ -245,7 +245,7 @@ class Wiring(unittest.TestCase):
     def test_the_words_on_both_forms(self):
         self.assertEqual(source("strings.json"), source("translations/en.json"))
         d = json.loads(source("strings.json"))
-        for block in (d["config"]["step"]["user"], d["options"]["step"]["init"]):
+        for block in (d["config"]["step"]["area"], d["options"]["step"]["init"]):
             for key in ("follow_hexes", "follow_callsigns"):
                 self.assertIn(key, block["data"])
                 self.assertIn(key, block["data_description"])

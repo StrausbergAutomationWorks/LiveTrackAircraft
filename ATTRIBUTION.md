@@ -31,6 +31,25 @@ Mason (Glasgow), and that copying it, publishing it or adding it to another
 database needs David Taylor's explicit permission. Every aircraft showing an
 adsbdb route credits adsbdb and both compilers in its attribution.
 
+## Russian airport restrictions: Rosaviatsia's Telegram channel
+
+Only when a user adds the "Russian airport restrictions" entry, the integration
+reads the public web page of the Telegram channel of **Rosaviatsia**, the
+Federal Air Transport Agency (Russia) - https://t.me/favt_info - at runtime,
+every 2 minutes, without an account. Each Home Assistant asks for its own user.
+Nothing from the channel is shipped in this repository, and nothing it returns
+is written to a file: the notices of the last two days are held in memory and
+forgotten at restart.
+
+What is shown is the airport, whether it is closed or limited, and the time of
+the notice, in this integration's own words. Every marker names Rosaviatsia and
+links to the notice it comes from. Using the entry means using Telegram, whose
+terms apply to the user.
+
+The table of airports in `custom_components/live_track_aircraft/ru_airports.py`
+holds each airport's code, name and position. The positions come from
+**OurAirports** - https://ourairports.com - whose data is in the public domain.
+
 ## Aircraft photos: Planespotters.net
 
 When a viewer points at an aircraft on the map, the integration asks the

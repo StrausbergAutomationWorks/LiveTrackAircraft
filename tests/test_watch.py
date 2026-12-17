@@ -330,7 +330,7 @@ class Wiring(unittest.TestCase):
     def test_the_words_on_both_forms(self):
         for name in ("strings.json", "translations/en.json"):
             d = json.loads(source(name))
-            for block in (d["config"]["step"]["user"], d["options"]["step"]["init"]):
+            for block in (d["config"]["step"]["area"], d["options"]["step"]["init"]):
                 self.assertIn("military_areas", block["data"], name)
                 self.assertIn("military_areas", block["data_description"], name)
             for part in ("config", "options"):

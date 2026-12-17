@@ -135,7 +135,7 @@ class Wiring(unittest.TestCase):
         self.assertNotIn("_title(user_input)", self.src)
 
     def test_both_steps_show_errors(self):
-        self.assertEqual(self.src.count("errors=errors"), 2)
+        self.assertEqual(self.src.count("errors=errors"), 4)    # and the two proxy forms (backlog 373)
         self.assertEqual(self.src.count("return None, {CONF_LOCATION: error}"), 1)
 
 
@@ -151,7 +151,7 @@ class Labels(unittest.TestCase):
             self.assertEqual(fh.read(), self.raw)
 
     def test_location_is_labelled_and_lat_lon_are_gone(self):
-        for step in (self.s["config"]["step"]["user"], self.s["options"]["step"]["init"]):
+        for step in (self.s["config"]["step"]["area"], self.s["options"]["step"]["init"]):
             self.assertIn("location", step["data"])
             self.assertIn("location", step["data_description"])
             self.assertNotIn("latitude", step["data"])
@@ -162,7 +162,7 @@ class Labels(unittest.TestCase):
             self.assertIn(centre.ERROR_INVALID_LOCATION, self.s[flow]["error"])
 
     def test_every_form_field_is_labelled(self):
-        for step in (self.s["config"]["step"]["user"], self.s["options"]["step"]["init"]):
+        for step in (self.s["config"]["step"]["area"], self.s["options"]["step"]["init"]):
             self.assertEqual(set(step["data"]),
                              {"location", "radius_km", "scan_interval", "max_aircraft", "military_areas",
                           "follow_hexes", "follow_callsigns",    # backlog 332

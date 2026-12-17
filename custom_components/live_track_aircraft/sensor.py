@@ -34,8 +34,9 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import ATTRIBUTION, DOMAIN
+from .const import ATTRIBUTION, CONF_KIND, DOMAIN, KIND_RU_AIRPORTS
 from .coordinator import AircraftCoordinator
+from .ru_restrictions import RestrictedAirports
 
 
 async def async_setup_entry(
@@ -43,6 +44,9 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
+    if entry.data.get(CONF_KIND) == KIND_RU_AIRPORTS:
+        async_add_entities([RestrictedAirports(hass.data[DOMAIN][entry.entry_id], entry)])
+        return
     coordinator: AircraftCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities([AircraftInRange(coordinator, entry)])
 

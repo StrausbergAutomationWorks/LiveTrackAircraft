@@ -8,9 +8,9 @@
 
 > **正在成长，欢迎提出想法。** Live Track Aircraft 目前覆盖志愿者运行接收机的全世界，美国的航线和所有者名称最详细。我们正在添加更多航线来源和飞机信息。缺少你那里的吗？[提出建议](#帮助它成长)，或者自己添加：我们会帮你完成。
 
-**状态：0.1.9，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
+**状态：0.1.10，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
 
-StrausbergAutomationWorks 的原创作品。与 adsb.fi、adsb.lol、adsbdb、美国联邦航空管理局（Federal Aviation Administration，FAA）、OurAirports、ADS-B Radar、Planespotters.net、任何航空公司或任何飞机运营者均无关联，也未获得它们的认可。
+StrausbergAutomationWorks 的原创作品。与 adsb.fi、adsb.lol、adsbdb、美国联邦航空管理局（Federal Aviation Administration，FAA）、OurAirports、ADS-B Radar、Planespotters.net、Telegram、俄罗斯的 Rosaviatsia、任何航空公司或任何飞机运营者均无关联，也未获得它们的认可。
 
 > ⚠ **这不是安全系统。** 它显示公开数据，通常延迟几秒，有时一分钟或更久，而且只显示志愿者的接收机恰好收到的飞机。它不能用于导航、飞机间隔或任何其他操作用途。
 
@@ -64,6 +64,10 @@ StrausbergAutomationWorks 的原创作品。与 adsb.fi、adsb.lol、adsbdb、�
 
 每个都只需几分钟就能获得：[见下方的分步说明](#解锁更多功能的免费密钥)。
 
+### 单独添加：俄罗斯机场限制
+
+按照俄罗斯航空管理机构的公告，显示该国目前关闭或受限的机场。它是一个单独的条目，不需要任何飞机区域也能使用：[如何添加](#俄罗斯机场限制)。
+
 ---
 
 ## 适用地区
@@ -75,6 +79,7 @@ StrausbergAutomationWorks 的原创作品。与 adsb.fi、adsb.lol、adsbdb、�
 | **全世界** | 许多航空公司航班的航线，并与飞机的实际位置进行核对 | adsbdb | 无 |
 | **北美**：美国 | 在美国注册的飞机的所有者和运营者名称，以及政府和警察飞机的颜色 | FAA 航空器登记册 | 无 |
 | **北美**：美国 | 向 FAA 提交的航班的航线，包括往返美国的国际航班 | FiledRoutesDB | 无 |
+| **俄罗斯** | 目前关闭或受限的机场 | 该国航空管理机构 Rosaviatsia 的公开 Telegram 频道 | 一个单独的条目（[方法](#俄罗斯机场限制)） |
 
 不在列表中？[告诉我们](#帮助它成长)。只要有人公开发布数据，我们就会考虑添加。
 
@@ -150,12 +155,13 @@ Live Track 是一组 Home Assistant 集成，每种移动的东西一个，全�
 
 1. 打开 **设置 → 设备与服务**。
 2. 选择 **添加集成**（右下角），搜索 **Live Track Aircraft**。
-3. **Centre**（中心点）：把标记拖到你想观察的天空的中心。它从你的家开始。
-4. **Radius (km)**（半径，公里）：显示离中心多远的飞机，1 到 463 公里（0.6 到 288 英里）。如果不确定，保留 56 公里（35 英里）。
-5. **Update interval (seconds)**（更新间隔，秒）：保留 15。来源会拒绝更频繁的请求。
-6. **Maximum aircraft published**（最多发布的飞机数）：保留 250。这是一个安全上限，不是用来少显示飞机的方法。
-7. 四个可选字段暂时留空。下面会逐一说明。
-8. 选择 **提交**。
+3. 选择 **Aircraft around a place**（某个地点周围的飞机）。另一个选项 **Russian airport restrictions** 在[下文](#俄罗斯机场限制)说明。
+4. **Centre**（中心点）：把标记拖到你想观察的天空的中心。它从你的家开始。
+5. **Radius (km)**（半径，公里）：显示离中心多远的飞机，1 到 463 公里（0.6 到 288 英里）。如果不确定，保留 56 公里（35 英里）。
+6. **Update interval (seconds)**（更新间隔，秒）：保留 15。来源会拒绝更频繁的请求。
+7. **Maximum aircraft published**（最多发布的飞机数）：保留 250。这是一个安全上限，不是用来少显示飞机的方法。
+8. 四个可选字段暂时留空。下面会逐一说明。
+9. 选择 **提交**。
 
 就这样。飞机会在一分钟内出现。每个区域是一个条目，以它的中心点和半径为标题，例如 `39.817, -84.050 - 56 km`。要观察第二个区域，用另一个中心点或半径再次添加这个集成。相同的中心点和半径添加两次会被拒绝。
 
@@ -396,6 +402,38 @@ Live Track Aircraft 可以跟踪你选择的飞机，无论它们在世界的哪
 
 它的配套模块 [Live Track SALT](https://github.com/StrausbergAutomationWorks/LiveTrackSALT) 会在列表中的飞机飞到任何地方时都画出它们，而不只是在你的区域内。两者都安装时，各自负责自己的部分：Live Track Aircraft 画出它自己区域内的每架飞机，包括列表中的飞机；Live Track SALT 画出其他所有地方的列表中的飞机。它们向来源共享同一个请求，没有飞机会被画两次。
 
+### 俄罗斯机场限制
+
+俄罗斯的机场经常临时停止航班起降。该国航空管理机构 Rosaviatsia 会在它的公开 Telegram 频道中公布每次限制及其解除。Live Track Aircraft 每 2 分钟读取一次这个频道，并用机场的三字代码标出目前受限的每个机场。没有限制的机场没有标记，所以有时一个标记也没有。
+
+1. 打开 **设置 → 设备与服务**，选择 **添加集成**，搜索 **Live Track Aircraft**。
+2. 选择 **Russian airport restrictions**（俄罗斯机场限制）。
+3. 让 **Proxy (optional)**（代理，可选）留空，选择 **提交**。不需要 Telegram 账户。
+4. 在[你的地图卡片](#把地图放到仪表盘上)中，把下面这条规则粘贴到 `include:` 的正下方，放在已有规则的上面。没有它，标记会画得太大：
+
+```yaml
+    - domain: geo_location
+      attributes:
+        source: live_track_aircraft
+        marker_shape: pill
+      options:
+        size: 28
+        display: attribute
+        attribute: marker_label
+```
+
+| 标记 | 含义 |
+|---|---|
+| 红色 | 关闭：暂停到达和出发 |
+| 琥珀色 | 受限：只允许到达、只允许出发，或者航班须经当局同意 |
+| 灰色 | 24 小时内没有公布解除，所以机场可能已经重新开放。48 小时后标记消失 |
+
+**点击**标记可以查看公布的内容和时间（按你的 Home Assistant 的时区），并附有公告的链接。文字为英文。
+
+**代理。** 不设代理时，你的 Home Assistant 直接向 Telegram 请求，Telegram 会看到你的互联网地址。如果你不希望这样，请填写你自己的 HTTP 代理（`http://user:password@host:port`）。此后请求只通过它发送，绝不直接发送，即使它没有响应。它必须允许 `t.me`。以后可以在 **配置** 中更改或删除它。
+
+⚠ 不要据此安排航班。没有标记表示没有公布限制，并不表示机场开放。该机构除飞行安全外不说明其他原因。如果一小时内无法读取频道，标记会消失，直到能够再次读取。
+
 ---
 
 ## 它创建的全部实体
@@ -422,11 +460,20 @@ recorder:
 
 如果你的 `configuration.yaml` 已经有 `recorder:` 部分，只需在其中的 `exclude:` 和 `entity_globs:` 下添加 `geo_location.aircraft_*` 这一模式。这样，设置为绘制历史的地图卡片就没有轨迹可画了。`sensor.aircraft_in_range` 保留下来开销很小：它的属性取值很少，所以记录器只存储一次。
 
+俄罗斯机场限制有它自己的实体：
+
+| 实体 | 是什么 |
+|---|---|
+| `sensor.russian_airport_restrictions` | **Russian airport restrictions**：目前有多少机场关闭或受限。它的属性列出这些机场的代码：`closed`、`limited` 和 `no_lift_announced`（灰色的，不计入总数）；`channel` 显示 `ok` 或出错的原因 |
+| `geo_location.airport_restriction_…` | 每个受限机场一个，以它的代码命名（`geo_location.airport_restriction_pez`）；随限制出现和消失。每个都带有 `source: live_track_aircraft`，它的状态是它与你家的距离，单位为公里 |
+
 ---
 
 ## 它发送和下载的内容
 
 **关于你的位置。** 每个区域的中心点和半径会在每次更新时发送给 adsb.fi，默认每 15 秒一次，adsb.fi 没有响应时发送给 adsb.lol。中心点按你设置的样子发送，而它从你的家开始：要停止发送你家的位置，把中心点移离你家（**配置** → **Centre**），或删除该区域。你关注的十六进制代码和呼号每分钟发送一次给 adsb.fi（或 adsb.lol），你的 adsb.lol 密钥只发送给 adsb.lol。当 FiledRoutesDB 没有你区域内航空公司航班的航线时，这些航班的呼号会发送给 adsbdb。有人在地图上指向一架飞机时，它的十六进制代码会发送给 Planespotters.net，每架飞机每 12 小时最多一次，显示地图的浏览器会从那里加载照片。目前还没有停止这一做法的选项。除此之外，不会向任何地方发送关于你的任何信息。每个服务都能看到你的互联网地址，就像任何网站一样。
+
+**俄罗斯机场限制**，仅在你添加后：你的 Home Assistant 每 2 分钟读取一个公开的 Telegram 页面，直接读取或通过你的代理读取。Telegram 会看到你的互联网地址，或代理的地址。不会发送关于你的位置或你的飞机的任何信息。
 
 **发送多少。**
 
@@ -440,6 +487,7 @@ recorder:
 | AirportZones，来自 GitHub | 每天一个小的校验和文件；表格本身大约 4.8 MB，只在它有变化时下载 | 一小时后重试；你已有的副本继续使用 |
 | EnforcementAircraft，来自 GitHub | 每小时一个小的校验和文件；列表本身很小，只在它有变化时下载 | 你已有的副本继续使用 |
 | FAA 航空器登记册（美国） | 登记册，大约 73 MB，每 7 天一次，来自 `registry.faa.gov` | 第二天重试；你已有的副本继续使用 |
+| Telegram（`t.me`），仅在添加了俄罗斯机场限制时 | 频道的最新页面，约 10 kB，每 2 分钟一次；启动时读取最近两天的页面 | 收到 HTTP 429 后，等待 Telegram 要求的时间，最多 1 小时；其他情况下 2 分钟后再次请求 |
 
 下载的文件与其他 Live Track 模块共享，所以无论你安装多少个模块，每个文件只下载一次。它们保存在 Home Assistant 的 `.storage` 文件夹中，名称以 `saw_` 开头。如果你删除了 Live Track Aircraft，而且没有其他 Live Track 模块使用它们，你可以手动删除它们。
 
@@ -498,6 +546,7 @@ Live Track Aircraft 仍在成长。我们发现新的航线来源、数据来源
 * **EnforcementAircraft**（[StrausbergAutomationWorks](https://github.com/StrausbergAutomationWorks/EnforcementAircraft)）：移民和联邦执法飞机的列表，采用 ODbL 1.0。
 * **ADS-B Radar**（<https://adsb-radar.com>）：飞机图标，来自 Jos Nutbroek 的 [SVG 飞机图标集](https://adsb-radar.com/help/icons.html)，按照其条款使用，条款要求提供这个反向链接。这些图标不在本存储库的 MIT 许可范围内。部分图标由 StrausbergAutomationWorks 按图标集的风格绘制并捐赠给 ADS-B Radar，因此也适用其条款。这个集成提供的图标使用了新的填充和轮廓，按飞机类别缩放，并为部分螺旋桨和旋翼添加了动画。每处改动都列在 [ATTRIBUTION.md](ATTRIBUTION.md) 中。
 * **Planespotters.net**（<https://www.planespotters.net>）：飞机照片，通过它的[照片 API](https://www.planespotters.net/photo/api)，按照其条款使用。每张照片都是其摄影师的作品，摄影师的名字显示在照片旁边，照片链接到它在 Planespotters.net 上的页面。本存储库中没有复制任何照片，Home Assistant 也不下载、不保存、不转发任何图片。安装这个集成即表示你在使用 Planespotters.net，其条款适用于你。
+* **Rosaviatsia**（俄罗斯联邦航空运输署）：机场限制，来自它的公开 Telegram 频道 <https://t.me/favt_info>，仅在你添加后使用。每个标记都注明该机构并链接到它的公告，本存储库中没有复制任何公告。添加它即表示你在使用 Telegram，其条款适用于你。
 * **地图卡片**是 [LiveTrackMapCard](https://github.com/StrausbergAutomationWorks/LiveTrackMapCard)，MIT，是 nathan-gs 的 [ha-map-card](https://github.com/nathan-gs/ha-map-card)（MIT）的副本。它的地图瓦片及其署名见它的 README。
 
 这些组织都没有制作或认可这个集成。
@@ -510,7 +559,7 @@ Live Track Aircraft 仍在成长。我们发现新的航线来源、数据来源
 
 ## 关键词
 
-Home Assistant 飞机 · Home Assistant 航班跟踪 · ADS-B · ADS-B 地图 · 航班跟踪 · 飞机追踪 · 头顶的飞机 · MLAT · Mode S · 航线 · 军用飞机 · 空军一号 · Air Force One · 直升机 · aircraft · flight tracker · Flugzeuge · Flugverfolgung · avions · suivi des vols · vliegtuigen · vluchten volgen · aviones · seguimiento de vuelos · aerei · tracciamento voli · fly · flysporing · adsb.fi · adsb.lol · adsbdb · FiledRoutesDB · FAA 登记册 · OurAirports · ADS-B Radar · Planespotters.net · 飞机照片 · geo_location · 地图卡片 · Lovelace · HACS · Marketplace · Live Track · LiveTrack · StrausbergAutomationWorks
+Home Assistant 飞机 · Home Assistant 航班跟踪 · ADS-B · ADS-B 地图 · 航班跟踪 · 飞机追踪 · 头顶的飞机 · MLAT · Mode S · 航线 · 军用飞机 · 空军一号 · Air Force One · 直升机 · aircraft · flight tracker · Flugzeuge · Flugverfolgung · avions · suivi des vols · vliegtuigen · vluchten volgen · aviones · seguimiento de vuelos · aerei · tracciamento voli · fly · flysporing · adsb.fi · adsb.lol · adsbdb · FiledRoutesDB · FAA 登记册 · OurAirports · ADS-B Radar · Planespotters.net · 飞机照片 · 俄罗斯机场限制 · 机场关闭 · geo_location · 地图卡片 · Lovelace · HACS · Marketplace · Live Track · LiveTrack · StrausbergAutomationWorks
 
 ---
 

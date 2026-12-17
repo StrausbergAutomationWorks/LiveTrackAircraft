@@ -53,7 +53,7 @@ class AdsbLolKey(unittest.TestCase):
     def test_labelled_and_described_in_both_steps_and_files(self):
         self.assertEqual(source("strings.json"), source(os.path.join("translations", "en.json")))
         d = json.loads(source("strings.json"))
-        for step in (d["config"]["step"]["user"], d["options"]["step"]["init"]):
+        for step in (d["config"]["step"]["area"], d["options"]["step"]["init"]):
             self.assertEqual(step["data"]["adsblol_api_key"], "adsb.lol API key")
             self.assertIn("500 requests a day", step["data_description"]["adsblol_api_key"])
 

@@ -20,11 +20,13 @@ from .const import (
     CONF_ADSBLOL_KEY,
     CONF_FOLLOW_CALLSIGNS,
     CONF_FOLLOW_HEXES,
+    CONF_KIND,
     CONF_LATITUDE,
     CONF_LOCATION,
     CONF_LONGITUDE,
     CONF_MAX_AIRCRAFT,
     CONF_MILITARY_AREAS,
+    CONF_PROXY,
     CONF_RADIUS_KM,
     CONF_SCAN_INTERVAL,
     DEFAULT_MAX_AIRCRAFT,
@@ -32,6 +34,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     ISSUES_URL,
+    KIND_RU_AIRPORTS,
     MAX_MAX_AIRCRAFT,
     MAX_RADIUS_KM,
     MAX_SCAN_INTERVAL,
@@ -39,6 +42,11 @@ from .const import (
     MIN_RADIUS_KM,
     MIN_SCAN_INTERVAL,
 )
+from .ru_channel import check as check_channel, parse_proxy
+from .ru_restrictions import channel_session
+
+RU_TITLE = "Russian airport restrictions"
+_PROXY_EXAMPLE = "http://user:password@host:port"
 
 
 def _title(cfg: dict[str, Any]) -> str:
@@ -144,12 +152,53 @@ def _schema(defaults: dict[str, Any], hass) -> vol.Schema:
     )
 
 
+def _proxy_schema(stored: str) -> vol.Schema:
+    """One masked field; suggested_value so that clearing it removes the proxy."""
+    return vol.Schema({vol.Optional(CONF_PROXY, description={"suggested_value": stored}):
+                       TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))})
+
+
+async def _check_proxy(hass, user_input: dict[str, Any]) -> tuple[str, dict[str, str]]:
+    """(the proxy as stored, "" meaning none; errors). The channel is read once, the way the entry would read it. A
+    proxy that cannot be read as one is refused before anything is asked."""
+    text = (user_input.get(CONF_PROXY) or "").strip()
+    proxy = parse_proxy(text)
+    if text and proxy is None:
+        return text, {CONF_PROXY: "proxy_invalid"}
+    verdict = await check_channel(channel_session(hass), proxy, hass.async_add_executor_job)
+    if verdict != "ok":
+        return text, {CONF_PROXY if proxy else "base": verdict}
+    return text, {}
+
+
 class LiveTrackAircraftConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle the initial setup."""
 
     VERSION = 1
 
     async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """What to add: an area of aircraft, or the Russian airport restrictions (backlog 373)."""
+        return self.async_show_menu(step_id="user", menu_options=["area", KIND_RU_AIRPORTS])
+
+    async def async_step_ru_airports(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        # One per instance: there is one channel.
+        await self.async_set_unique_id(KIND_RU_AIRPORTS)
+        self._abort_if_unique_id_configured(error="ru_airports_configured")
+        errors: dict[str, str] = {}
+        stored = ""
+        if user_input is not None:
+            stored, errors = await _check_proxy(self.hass, user_input)
+            if not errors:
+                return self.async_create_entry(title=RU_TITLE, data={CONF_KIND: KIND_RU_AIRPORTS, CONF_PROXY: stored})
+        return self.async_show_form(
+            step_id=KIND_RU_AIRPORTS, data_schema=_proxy_schema(stored), errors=errors,
+            description_placeholders={"issues_url": ISSUES_URL, "proxy_example": _PROXY_EXAMPLE})
+
+    async def async_step_area(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
         errors: dict[str, str] = {}
@@ -173,13 +222,36 @@ class LiveTrackAircraftConfigFlow(ConfigFlow, domain=DOMAIN):
                     data=values,
                 )
         return self.async_show_form(
-            step_id="user", data_schema=_schema({}, self.hass), errors=errors,
+            step_id="area", data_schema=_schema({}, self.hass), errors=errors,
             description_placeholders={"issues_url": ISSUES_URL})
 
     @staticmethod
     @callback
     def async_get_options_flow(entry: ConfigEntry) -> OptionsFlow:
+        if entry.data.get(CONF_KIND) == KIND_RU_AIRPORTS:
+            return RussianAirportsOptionsFlow(entry)
         return LiveTrackAircraftOptionsFlow(entry)
+
+
+class RussianAirportsOptionsFlow(OptionsFlow):
+    """The proxy can be set, changed or removed after setup."""
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        return await self.async_step_ru_airports()
+
+    async def async_step_ru_airports(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        errors: dict[str, str] = {}
+        stored = {**self._entry.data, **self._entry.options}.get(CONF_PROXY) or ""
+        if user_input is not None:
+            stored, errors = await _check_proxy(self.hass, user_input)
+            if not errors:
+                return self.async_create_entry(title="", data={CONF_PROXY: stored})
+        return self.async_show_form(
+            step_id=KIND_RU_AIRPORTS, data_schema=_proxy_schema(stored), errors=errors,
+            description_placeholders={"proxy_example": _PROXY_EXAMPLE})
 
 
 class LiveTrackAircraftOptionsFlow(OptionsFlow):

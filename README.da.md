@@ -21,13 +21,13 @@ holde øje med militærfly i områder, du angiver.
 > fly. Mangler dit? [Foreslå det](#hjælp-den-med-at-vokse), eller tilføj det
 > selv: vi hjælper dig med det.
 
-**Status: 0.1.9, udgivet.** I Markedspladsens katalog ([installér den
+**Status: 0.1.10, udgivet.** I Markedspladsens katalog ([installér den
 nedenfor](#installation-trin-for-trin)).
 
-Originalt arbejde af StrausbergAutomationWorks. Ikke tilknyttet eller
-godkendt af adsb.fi, adsb.lol, adsbdb, Federal Aviation Administration (USA),
-OurAirports, ADS-B Radar, Planespotters.net, noget flyselskab eller nogen
-operatør af fly.
+Originalt arbejde af StrausbergAutomationWorks. Ikke tilknyttet eller godkendt
+af adsb.fi, adsb.lol, adsbdb, Federal Aviation Administration (USA),
+OurAirports, ADS-B Radar, Planespotters.net, Telegram, Rosaviatsia (Rusland),
+noget flyselskab eller nogen operatør af fly.
 
 > ⚠ **Ikke et sikkerhedssystem.** Den viser offentlige data, som regel få
 > sekunder gamle og nogle gange et minut eller mere, og kun fly, som
@@ -86,6 +86,13 @@ tabellen siger det, hvor som helst i verden.
 
 Hver tager få minutter at få: [trin for trin nedenfor](#gratis-nøgler-der-slår-mere-til-trin-for-trin).
 
+### Tilføjes for sig: restriktioner i russiske lufthavne
+
+De lufthavne i Rusland, der er lukkede eller begrænsede nu, som landets
+luftfartsmyndighed melder det ud. Det er en post for sig, og den virker også
+uden et område med fly: [sådan tilføjer du
+den](#restriktioner-i-russiske-lufthavne).
+
 ---
 
 ## Hvor den virker
@@ -97,6 +104,7 @@ Hver tager få minutter at få: [trin for trin nedenfor](#gratis-nøgler-der-sl�
 | **Hele verden** | ruter for mange rutefly, kontrolleret mod, hvor flyet faktisk er | adsbdb | intet |
 | **Nordamerika**: USA | ejer- og operatørnavne for fly registreret i USA, og farverne for regerings- og politifly | FAA's luftfartøjsregister | intet |
 | **Nordamerika**: USA | ruter for flyvninger indleveret til FAA, også internationale flyvninger til og fra USA | FiledRoutesDB | intet |
+| **Rusland** | de lufthavne, der er lukkede eller begrænsede nu | den offentlige Telegram-kanal fra Rosaviatsia, landets luftfartsmyndighed | en post for sig ([hvordan](#restriktioner-i-russiske-lufthavne)) |
 
 Ikke på listen? [Fortæl os det](#hjælp-den-med-at-vokse). Hvor nogen
 offentliggør dataene åbent, ser vi på at tilføje dem.
@@ -197,17 +205,20 @@ Opsætningsdialogen er på engelsk. Dens felter er nævnt her, som den viser dem
 1. Åbn **Indstillinger → Enheder & tjenester**.
 2. Vælg **Tilføj integration** (nederst til højre), og søg efter **Live Track
    Aircraft**.
-3. **Centre** (midtpunkt): træk markøren til midten af den himmel, du vil
+3. Vælg **Aircraft around a place** (fly omkring et sted). Det andet valg,
+   **Russian airport restrictions**, er forklaret [længere
+   nede](#restriktioner-i-russiske-lufthavne).
+4. **Centre** (midtpunkt): træk markøren til midten af den himmel, du vil
    holde øje med. Den begynder ved dit hjem.
-4. **Radius (km)** (radius): hvor langt fra midtpunktet fly vises, fra 1 til
+5. **Radius (km)** (radius): hvor langt fra midtpunktet fly vises, fra 1 til
    463 km (0,6 til 288 miles). Er du i tvivl, så behold 56 km (35 miles).
-5. **Update interval (seconds)** (opdateringsinterval i sekunder): behold 15.
+6. **Update interval (seconds)** (opdateringsinterval i sekunder): behold 15.
    Kilderne afviser hyppigere forespørgsler.
-6. **Maximum aircraft published** (højeste antal viste fly): behold 250. Det
+7. **Maximum aircraft published** (højeste antal viste fly): behold 250. Det
    er en sikkerhedsgrænse, ikke en måde at vise færre fly på.
-7. Lad de fire valgfrie felter stå tomme indtil videre. Hvert er forklaret
+8. Lad de fire valgfrie felter stå tomme indtil videre. Hvert er forklaret
    nedenfor.
-8. Vælg **Indsend**.
+9. Vælg **Indsend**.
 
 Det er det hele. Fly vises inden for et minut. Hvert område er én post, med
 sit midtpunkt og sin radius som titel, for eksempel
@@ -621,6 +632,55 @@ inden for sit eget område, de listede medregnet, og Live Track SALT tegner de
 listede fly alle andre steder. De deler én forespørgsel til kilderne, og intet
 fly tegnes to gange.
 
+### Restriktioner i russiske lufthavne
+
+Lufthavne i Rusland stopper ofte flyvningerne med kort varsel. Rosaviatsia,
+landets luftfartsmyndighed, melder hver restriktion, og dens ophør, ud i sin
+offentlige Telegram-kanal. Live Track Aircraft læser kanalen hvert 2. minut og
+markerer hver lufthavn, der har en restriktion nu, med dens kode på tre
+bogstaver. En lufthavn uden restriktion har ingen markør, så til tider er der
+slet ingen.
+
+1. Åbn **Indstillinger → Enheder & tjenester**, vælg **Tilføj integration**, og
+   søg efter **Live Track Aircraft**.
+2. Vælg **Russian airport restrictions** (restriktioner i russiske lufthavne).
+3. Lad **Proxy (optional)** stå tom, og vælg **Indsend**. Du behøver ingen
+   Telegram-konto.
+4. Indsæt denne regel i [dit kortkort](#sæt-kortet-på-et-betjeningspanel) lige
+   under `include:`, over den regel, der allerede står der. Uden den bliver
+   markørerne tegnet for store:
+
+```yaml
+    - domain: geo_location
+      attributes:
+        source: live_track_aircraft
+        marker_shape: pill
+      options:
+        size: 28
+        display: attribute
+        attribute: marker_label
+```
+
+| Markør | Hvad den betyder |
+|---|---|
+| rød | lukket: ankomster og afgange er indstillet |
+| ravgul | begrænset: kun ankomster, kun afgange, eller flyvninger kun efter aftale med myndighederne |
+| grå | der er ikke meldt noget ophør ud i 24 timer, så lufthavnen kan være åben igen. Efter 48 timer forsvinder markøren |
+
+**Klik** på en markør for at se, hvad der blev meldt ud og hvornår, i din Home
+Assistants tidszone, med et link til meddelelsen. Teksten er på engelsk.
+
+**Proxyen.** Uden en proxy spørger din Home Assistant Telegram direkte, og
+Telegram ser din internetadresse. Vil du ikke det, så angiv din egen HTTP-proxy
+(`http://user:password@host:port`). Så går forespørgslerne kun gennem den,
+aldrig direkte, heller ikke når den ikke svarer. Den skal tillade `t.me`. Du kan
+ændre eller fjerne den senere under **Konfigurér**.
+
+⚠ Planlæg ikke en flyrejse efter det. Ingen markør betyder, at der ikke er meldt
+nogen restriktion ud, ikke at lufthavnen er åben. Myndigheden giver ingen anden
+grund end flysikkerheden. Når kanalen ikke kan læses i en time, forsvinder
+markørerne, indtil den kan læses igen.
+
 ---
 
 ## Alle entiteter, den opretter
@@ -667,6 +727,13 @@ mønsteret `geo_location.aircraft_*` til det, under `exclude:` og
 spor at tegne. `sensor.aircraft_in_range` er billig at beholde: dens
 egenskaber antager få værdier, så recorderen gemmer dem én gang.
 
+Restriktionerne i russiske lufthavne har deres egne:
+
+| Entitet | Hvad det er |
+|---|---|
+| `sensor.russian_airport_restrictions` | **Russian airport restrictions**: hvor mange lufthavne der er lukkede eller begrænsede nu. Dens egenskaber giver deres koder, `closed`, `limited` og `no_lift_announced` (de grå, som ikke tælles med), og `channel` siger `ok` eller hvad der gik galt |
+| `geo_location.airport_restriction_…` | én for hver lufthavn med en restriktion, opkaldt efter dens kode (`geo_location.airport_restriction_pez`); den kommer og går med restriktionen. Hver bærer `source: live_track_aircraft`, og dens tilstand er dens afstand fra dit hjem i kilometer |
+
 ---
 
 ## Hvad den sender og henter
@@ -685,6 +752,11 @@ der viser kortet, henter fotoet derfra. Det kan endnu ikke slås fra. Intet
 andet om dig sendes nogen steder hen. Hver tjeneste ser din internetadresse,
 som enhver hjemmeside gør.
 
+**Restriktionerne i russiske lufthavne**, kun hvis du tilføjer dem: din Home
+Assistant læser en offentlig Telegram-side hvert 2. minut, direkte eller gennem
+din proxy. Telegram ser din internetadresse eller proxyens. Intet om din
+placering eller dine fly sendes.
+
 **Hvor meget.**
 
 | Kilde | Hvad og hvor ofte | Efter en fejl |
@@ -697,6 +769,7 @@ som enhver hjemmeside gør.
 | AirportZones, fra GitHub | en lille kontrolsumfil én gang om dagen; selve tabellen, omkring 4,8 MB, kun når den er ændret | prøves igen en time senere; den kopi, du har, bliver brugt |
 | EnforcementAircraft, fra GitHub | en lille kontrolsumfil én gang i timen; selve listen, lille, kun når den er ændret | den kopi, du har, bliver brugt |
 | FAA's luftfartøjsregister (USA) | registret, omkring 73 MB, én gang hver 7. dag, fra `registry.faa.gov` | prøves igen næste dag; den kopi, du har, bliver brugt |
+| Telegram (`t.me`), kun med restriktionerne i russiske lufthavne | kanalens nyeste side, cirka 10 kB, hvert 2. minut; ved start siderne fra de seneste to døgn | efter HTTP 429 ventes der, så længe Telegram beder om, højst 1 time; ellers spørges der igen 2 minutter senere |
 
 De hentede filer deles med andre Live Track-moduler, så hver hentes én gang,
 uanset hvor mange moduler du installerer. De ligger i Home Assistants mappe
@@ -822,6 +895,12 @@ eller [oversæt det med vores hjælp](#tilføj-det-selv-med-vores-hjælp).
   kopieret ind i dette repository, og Home Assistant henter, gemmer eller
   videresender ikke noget billede. Ved at installere denne integration bruger
   du Planespotters.net, og dens betingelser gælder for dig.
+* **Rosaviatsia** (det føderale agentur for lufttransport, Rusland):
+  lufthavnsrestriktionerne, fra dens offentlige Telegram-kanal
+  <https://t.me/favt_info>, kun hvis du tilføjer dem. Hver markør nævner
+  myndigheden og linker til dens meddelelse, og ingen meddelelse er kopieret ind
+  i dette repository. Ved at tilføje dem bruger du Telegram, og dens betingelser
+  gælder for dig.
 * **Kortkortet** er [LiveTrackMapCard](https://github.com/StrausbergAutomationWorks/LiveTrackMapCard),
   MIT, en kopi af [ha-map-card](https://github.com/nathan-gs/ha-map-card) af
   nathan-gs, MIT. Dets kortfliser og deres kildeangivelser står i dets README.
@@ -841,14 +920,15 @@ anden datastrøm kan tilføjes uden at røre entiteterne. Testene køres med
 ## Nøgleord
 
 Home Assistant fly · Home Assistant flysporing · ADS-B · ADS-B-kort ·
-flysporing · flyradar · fly over mig · MLAT · Mode S · flyruter ·
-militærfly · Air Force One · helikoptere · aircraft · flight tracker ·
-Flugzeuge · Flugverfolgung · avions · suivi des vols · vliegtuigen ·
-vluchten volgen · 飞机 · 航班跟踪 · aviones · seguimiento de vuelos · aerei ·
-tracciamento voli · adsb.fi · adsb.lol · adsbdb · FiledRoutesDB ·
-FAA-register · OurAirports · ADS-B Radar · Planespotters.net · flyfotos ·
-geo_location · kortkort · Lovelace · HACS · Marketplace · Markedsplads · Live
-Track · LiveTrack · StrausbergAutomationWorks
+flysporing · flyradar · fly over mig · MLAT · Mode S · flyruter · militærfly ·
+Air Force One · helikoptere · aircraft · flight tracker · Flugzeuge ·
+Flugverfolgung · avions · suivi des vols · vliegtuigen · vluchten volgen ·
+飞机 · 航班跟踪 · aviones · seguimiento de vuelos · aerei · tracciamento voli ·
+adsb.fi · adsb.lol · adsbdb · FiledRoutesDB · FAA-register · OurAirports ·
+ADS-B Radar · Planespotters.net · flyfotos · restriktioner i russiske
+lufthavne · lukkede lufthavne · geo_location · kortkort · Lovelace · HACS ·
+Marketplace · Markedsplads · Live Track · LiveTrack ·
+StrausbergAutomationWorks
 
 ---
 

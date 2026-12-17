@@ -14,12 +14,13 @@ from .adsbdb import AdsbdbRoutes
 from .registrations import REGISTRY
 from .watch import WatchList
 from .airport_download import TICK as AIRPORT_TICK, AirportDownloader
-from .const import CONF_LATITUDE, CONF_LONGITUDE, DOMAIN
+from .const import CONF_KIND, CONF_LATITUDE, CONF_LONGITUDE, DOMAIN, KIND_RU_AIRPORTS
 from .coordinator import AircraftCoordinator
 from .enforcement import TICK as LIST_TICK, async_refresh_list, async_setup_list, publish_federal
 from saw_livetrack import adsb_poll
 from .registrations import async_load_registry, async_refresh_registry
 from .route_download import TICK as ROUTE_TICK, RouteDownloader
+from .ru_restrictions import RestrictionCoordinator
 from .shared_map_card import async_offer_map_card, async_withdraw_map_card
 from .web import register as register_views
 
@@ -59,6 +60,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # LiveTrackMapCard, shipped in frontend/: served once per run, offered, and
     # the one dashboard resource row reconciled (backlog 291). Never raises.
     await async_offer_map_card(hass, DOMAIN, HERE / "frontend")
+
+    # The other kind of entry (backlog 373): no aircraft, no registry, no downloads, only the airport notices.
+    if entry.data.get(CONF_KIND) == KIND_RU_AIRPORTS:
+        restrictions = RestrictionCoordinator(hass, entry)
+        await restrictions.async_config_entry_first_refresh()
+        hass.data.setdefault(DOMAIN, {})[entry.entry_id] = restrictions
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        entry.async_on_unload(entry.add_update_listener(_reload))
+        return True
 
     coordinator = AircraftCoordinator(hass, entry)
     # adsbdb routes for callsigns FiledRoutesDB does not hold (adsbdb.py,

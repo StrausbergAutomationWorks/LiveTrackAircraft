@@ -22,13 +22,13 @@ aviones militares en zonas que tú indiques.
 > [Sugiérelo](#ayúdanos-a-hacerlo-crecer), o añádelo tú mismo: te ayudaremos a
 > hacerlo.
 
-**Estado: 0.1.9, publicado.** En el catálogo del Marketplace ([instálalo más
+**Estado: 0.1.10, publicado.** En el catálogo del Marketplace ([instálalo más
 abajo](#instalarlo-paso-a-paso)).
 
-Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi,
-adsb.lol, adsbdb, la Federal Aviation Administration (Estados Unidos),
-OurAirports, ADS-B Radar, Planespotters.net, ninguna aerolínea ni ningún
-operador de aviones, ni respaldado por ellos.
+Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi, adsb.lol,
+adsbdb, la Federal Aviation Administration (Estados Unidos), OurAirports, ADS-B
+Radar, Planespotters.net, Telegram, Rosaviatsia (Rusia), ninguna aerolínea ni
+ningún operador de aviones, ni respaldado por ellos.
 
 > ⚠ **No es un sistema de seguridad.** Muestra datos públicos, normalmente de
 > hace unos segundos y a veces de un minuto o más, y solo los aviones que los
@@ -87,6 +87,12 @@ dice, en cualquier parte del mundo.
 
 Cada una se consigue en unos minutos: [paso a paso abajo](#claves-gratuitas-que-activan-más-paso-a-paso).
 
+### Se añade aparte: restricciones en aeropuertos rusos
+
+Los aeropuertos de Rusia que están cerrados o limitados ahora, tal como los
+anuncia la agencia de aviación del país. Es una entrada aparte, que funciona sin
+ninguna zona de aviones: [cómo añadirla](#restricciones-en-aeropuertos-rusos).
+
 ---
 
 ## Dónde funciona
@@ -98,6 +104,7 @@ Cada una se consigue en unos minutos: [paso a paso abajo](#claves-gratuitas-que-
 | **Todo el mundo** | rutas de muchos vuelos de línea, comprobadas con el lugar donde está realmente el avión | adsbdb | nada |
 | **Norteamérica**: Estados Unidos | nombres de propietarios y operadores de aviones matriculados en los Estados Unidos, y los colores de los aviones del gobierno y de la policía | el registro de aeronaves de la FAA | nada |
 | **Norteamérica**: Estados Unidos | rutas de los vuelos presentados a la FAA, incluidos los vuelos internacionales desde y hacia los Estados Unidos | FiledRoutesDB | nada |
+| **Rusia** | los aeropuertos que están cerrados o limitados ahora | el canal público de Telegram de Rosaviatsia, la agencia de aviación del país | una entrada propia ([cómo](#restricciones-en-aeropuertos-rusos)) |
 
 ¿No está en la lista? [Dínoslo](#ayúdanos-a-hacerlo-crecer). Donde alguien
 publique los datos abiertamente, estudiaremos añadirlos.
@@ -201,18 +208,21 @@ como los muestra.
 1. Abre **Configuración → Dispositivos y servicios**.
 2. Elige **Añadir integración** (abajo a la derecha) y busca **Live Track
    Aircraft**.
-3. **Centre** (centro): arrastra el marcador al centro del cielo que quieres
+3. Elige **Aircraft around a place** (aviones alrededor de un lugar). La otra
+   opción, **Russian airport restrictions**, se explica [más
+   abajo](#restricciones-en-aeropuertos-rusos).
+4. **Centre** (centro): arrastra el marcador al centro del cielo que quieres
    vigilar. Empieza en tu casa.
-4. **Radius (km)** (radio): hasta qué distancia del centro se muestran los
+5. **Radius (km)** (radio): hasta qué distancia del centro se muestran los
    aviones, de 1 a 463 km (0,6 a 288 millas). Si dudas, deja 56 km
    (35 millas).
-5. **Update interval (seconds)** (intervalo de actualización): deja 15. Las
+6. **Update interval (seconds)** (intervalo de actualización): deja 15. Las
    fuentes rechazan peticiones más frecuentes.
-6. **Maximum aircraft published** (máximo de aviones publicados): deja 250.
+7. **Maximum aircraft published** (máximo de aviones publicados): deja 250.
    Es un límite de seguridad, no una forma de mostrar menos aviones.
-7. Deja vacíos por ahora los cuatro campos opcionales. Cada uno se explica más
+8. Deja vacíos por ahora los cuatro campos opcionales. Cada uno se explica más
    abajo.
-8. Elige **Enviar**.
+9. Elige **Enviar**.
 
 Eso es todo. Los aviones aparecen en menos de un minuto. Cada zona es una
 entrada, titulada con su centro y su radio, por ejemplo
@@ -632,6 +642,54 @@ cada avión dentro de su propia zona, incluidos los de la lista, y Live Track
 SALT dibuja los aviones de la lista en todos los demás lugares. Comparten una
 sola petición a las fuentes, y ningún avión se dibuja dos veces.
 
+### Restricciones en aeropuertos rusos
+
+Los aeropuertos de Rusia suelen detener los vuelos con poco aviso. Rosaviatsia,
+la agencia de aviación del país, anuncia cada restricción, y su final, en su
+canal público de Telegram. Live Track Aircraft lee ese canal cada 2 minutos y
+marca cada aeropuerto que está restringido ahora con su código de tres letras.
+Un aeropuerto sin restricción no tiene marcador, así que a veces no hay ninguno.
+
+1. Abre **Configuración → Dispositivos y servicios**, elige **Añadir
+   integración** y busca **Live Track Aircraft**.
+2. Elige **Russian airport restrictions** (restricciones en aeropuertos rusos).
+3. Deja **Proxy (optional)** vacío y elige **Enviar**. No necesitas una cuenta
+   de Telegram.
+4. En [tu tarjeta de mapa](#poner-el-mapa-en-un-panel-de-control), pega esta
+   regla justo debajo de `include:`, encima de la regla que ya está ahí. Sin
+   ella, los marcadores se dibujan demasiado grandes:
+
+```yaml
+    - domain: geo_location
+      attributes:
+        source: live_track_aircraft
+        marker_shape: pill
+      options:
+        size: 28
+        display: attribute
+        attribute: marker_label
+```
+
+| Marcador | Qué significa |
+|---|---|
+| rojo | cerrado: llegadas y salidas suspendidas |
+| ámbar | limitado: solo llegadas, solo salidas, o vuelos solo con el acuerdo de las autoridades |
+| gris | no se ha anunciado el final en 24 horas, así que el aeropuerto puede estar abierto de nuevo. Tras 48 horas el marcador desaparece |
+
+**Haz clic** en un marcador para ver qué se anunció y cuándo, en la zona horaria
+de tu Home Assistant, con un enlace al aviso. El texto está en inglés.
+
+**El proxy.** Sin proxy, tu Home Assistant pregunta a Telegram directamente, y
+Telegram ve tu dirección de Internet. Si no lo quieres, indica un proxy HTTP
+tuyo (`http://user:password@host:port`). Las peticiones van entonces solo a
+través de él, nunca directamente, aunque no responda. Tiene que permitir `t.me`.
+Puedes cambiarlo o quitarlo más tarde en **Configurar**.
+
+⚠ No planifiques un vuelo con esto. Que no haya marcador significa que no hay
+ninguna restricción anunciada, no que el aeropuerto esté abierto. La agencia no
+da más motivo que la seguridad de los vuelos. Cuando el canal no se puede leer
+durante una hora, los marcadores desaparecen hasta que se pueda leer de nuevo.
+
 ---
 
 ## Todas las entidades que crea
@@ -679,6 +737,13 @@ tarjeta de mapa configurada para dibujar el historial no tendrá entonces
 rastro que dibujar. `sensor.aircraft_in_range` cuesta poco: sus atributos
 toman pocos valores, así que el registrador los guarda una vez.
 
+Las restricciones en aeropuertos rusos tienen las suyas:
+
+| Entidad | Qué es |
+|---|---|
+| `sensor.russian_airport_restrictions` | **Russian airport restrictions**: cuántos aeropuertos están cerrados o limitados ahora. Sus atributos dan sus códigos, `closed`, `limited` y `no_lift_announced` (los grises, que no se cuentan), y `channel` dice `ok` o qué falló |
+| `geo_location.airport_restriction_…` | una por cada aeropuerto restringido, con el nombre de su código (`geo_location.airport_restriction_pez`); viene y se va con la restricción. Cada una lleva `source: live_track_aircraft`, y su estado es su distancia a tu casa en kilómetros |
+
 ---
 
 ## Qué envía y qué descarga
@@ -697,6 +762,11 @@ que muestra el mapa carga la foto desde allí. Todavía no hay ninguna opción
 para detenerlo. No se envía nada más sobre ti a ninguna parte. Cada servicio
 ve tu dirección de Internet, como cualquier sitio web.
 
+**Las restricciones en aeropuertos rusos**, solo si las añades: tu Home
+Assistant lee una página pública de Telegram cada 2 minutos, directamente o a
+través de tu proxy. Telegram ve tu dirección de Internet, o la del proxy. No se
+envía nada sobre tu ubicación ni sobre tus aviones.
+
 **Cuánto.**
 
 | Fuente | Qué y cada cuánto | Tras un error |
@@ -709,6 +779,7 @@ ve tu dirección de Internet, como cualquier sitio web.
 | AirportZones, desde GitHub | un pequeño archivo de sumas de comprobación una vez al día; la tabla en sí, unos 4,8 MB, solo si ha cambiado | se reintenta una hora después; tu copia sigue en uso |
 | EnforcementAircraft, desde GitHub | un pequeño archivo de sumas de comprobación una vez por hora; la lista en sí, pequeña, solo si ha cambiado | tu copia sigue en uso |
 | Registro de aeronaves de la FAA (Estados Unidos) | el registro, unos 73 MB, una vez cada 7 días, desde `registry.faa.gov` | se reintenta al día siguiente; tu copia sigue en uso |
+| Telegram (`t.me`), solo con las restricciones en aeropuertos rusos | la página más reciente del canal, unos 10 kB, cada 2 minutos; al empezar, las páginas de los últimos dos días | tras un HTTP 429, espera el tiempo que pide Telegram, como mucho 1 hora; si no, pregunta de nuevo 2 minutos después |
 
 Los archivos descargados se comparten con otros módulos de Live Track, así que
 cada uno se descarga una sola vez, instales los módulos que instales. Se
@@ -840,6 +911,11 @@ o [tradúcelo con nuestra ayuda](#añadirlo-tú-mismo-con-nuestra-ayuda).
   Home Assistant no descarga, ni guarda, ni reenvía ninguna imagen. Al
   instalar esta integración usas Planespotters.net, y sus condiciones se
   aplican a ti.
+* **Rosaviatsia** (Agencia Federal de Transporte Aéreo, Rusia): las
+  restricciones en aeropuertos, de su canal público de Telegram
+  <https://t.me/favt_info>, solo si las añades. Cada marcador nombra a la
+  agencia y enlaza a su aviso, y ningún aviso se copia en este repositorio. Al
+  añadirlas usas Telegram, y sus condiciones se aplican a ti.
 * **La tarjeta de mapa** es [LiveTrackMapCard](https://github.com/StrausbergAutomationWorks/LiveTrackMapCard),
   MIT, una copia de [ha-map-card](https://github.com/nathan-gs/ha-map-card) de
   nathan-gs, MIT. Sus teselas de mapa y sus créditos están en su README.
@@ -859,15 +935,15 @@ fuente sin tocar las entidades. Las pruebas se ejecutan con
 
 ## Palabras clave
 
-Home Assistant aviones · Home Assistant seguimiento de vuelos · ADS-B ·
-mapa ADS-B · seguimiento de vuelos · radar de aviones · aviones sobre mí ·
-MLAT · Mode S · rutas de vuelo · aviones militares · Air Force One ·
-helicópteros · aircraft · flight tracker · Flugzeuge · Flugverfolgung ·
-avions · suivi des vols · vliegtuigen · vluchten volgen · 飞机 · 航班跟踪 ·
-aerei · tracciamento voli · fly · flysporing · adsb.fi · adsb.lol · adsbdb ·
-FiledRoutesDB · registro de la FAA · OurAirports · ADS-B Radar ·
-Planespotters.net · fotos de aviones · geo_location · tarjeta de mapa ·
-Lovelace · HACS · Marketplace · Live Track · LiveTrack ·
+Home Assistant aviones · Home Assistant seguimiento de vuelos · ADS-B · mapa
+ADS-B · seguimiento de vuelos · radar de aviones · aviones sobre mí · MLAT ·
+Mode S · rutas de vuelo · aviones militares · Air Force One · helicópteros ·
+aircraft · flight tracker · Flugzeuge · Flugverfolgung · avions · suivi des
+vols · vliegtuigen · vluchten volgen · 飞机 · 航班跟踪 · aerei · tracciamento voli ·
+fly · flysporing · adsb.fi · adsb.lol · adsbdb · FiledRoutesDB · registro de
+la FAA · OurAirports · ADS-B Radar · Planespotters.net · fotos de aviones ·
+restricciones en aeropuertos rusos · aeropuertos cerrados · geo_location ·
+tarjeta de mapa · Lovelace · HACS · Marketplace · Live Track · LiveTrack ·
 StrausbergAutomationWorks
 
 ---

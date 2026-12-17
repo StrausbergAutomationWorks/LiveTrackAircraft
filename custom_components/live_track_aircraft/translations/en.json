@@ -3,6 +3,18 @@
     "step": {
       "user": {
         "title": "Live Track Aircraft",
+        "description": "What do you want to add?",
+        "menu_options": {
+          "area": "Aircraft around a place",
+          "ru_airports": "Russian airport restrictions"
+        },
+        "menu_option_descriptions": {
+          "area": "Live aircraft inside a circle you choose, anywhere in the world.",
+          "ru_airports": "Airports in Russia that are closed or limited now, as announced by the country's aviation agency. Works without any aircraft set up."
+        }
+      },
+      "area": {
+        "title": "Live Track Aircraft",
         "description": "Aircraft within the radius appear on the map as they arrive and depart on their own. Point it anywhere \u2014 it defaults to your Home Assistant location, but you can watch any airspace in the world. Please report mistakes in this dialog, and suggestions of what to add, at {issues_url}.",
         "data": {
           "location": "Centre",
@@ -24,16 +36,30 @@
           "follow_callsigns": "Optional. One code per aircraft is enough. Whatever aircraft broadcasts one of these call signs is drawn wherever it flies, past the maximum. As broadcast, airline code and number, separated by commas: UAL1234, DAL89. A call sign names a flight, not an aircraft. At most 100.",
           "adsblol_api_key": "Optional. Your own key from adsb.lol, sent only to adsb.lol, which is asked when adsb.fi is not answering. Without one, adsb.lol allows 500 requests a day from your address. Clear the field to stop using it."
         }
+      },
+      "ru_airports": {
+        "title": "Russian airport restrictions",
+        "description": "Shows a marker on each airport in Russia that Rosaviatsia, the country's aviation agency, has announced as closed or limited, until it announces the end. Red: closed. Amber: limited. Grey: no end announced for 24 hours; the marker goes after 48. The announcements are read from the agency's public Telegram channel every 2 minutes, with no account. Please report mistakes in this dialog, and suggestions of what to add, at {issues_url}.",
+        "data": {
+          "proxy": "Proxy (optional)"
+        },
+        "data_description": {
+          "proxy": "Leave it empty to ask Telegram directly. Set your own HTTP proxy, {proxy_example}, if you do not want these requests to come from your address: they then go only through it, never directly. It must allow t.me."
+        }
       }
     },
     "error": {
       "invalid_location": "That point is not on the globe. Drag the marker onto the map.",
       "invalid_military_areas": "Each circle is latitude,longitude,km with 1 to 2000 km, at most ten, separated by semicolons.",
       "invalid_follow_hexes": "Each hex code is six characters, 0-9 and a-f, at most 100, separated by commas.",
-      "invalid_follow_callsigns": "Each call sign is 2 to 8 letters and digits, no spaces, at most 100, separated by commas."
+      "invalid_follow_callsigns": "Each call sign is 2 to 8 letters and digits, no spaces, at most 100, separated by commas.",
+      "proxy_invalid": "This is not a proxy address. It looks like {proxy_example}.",
+      "proxy_failed": "The channel could not be read through this proxy. Check the address and password, and that the proxy allows t.me.",
+      "cannot_connect": "The channel could not be read. Try again later, or set a proxy."
     },
     "abort": {
-      "already_configured": "Aircraft are already tracked for this location and radius."
+      "already_configured": "Aircraft are already tracked for this location and radius.",
+      "ru_airports_configured": "Russian airport restrictions are already set up."
     }
   },
   "options": {
@@ -60,13 +86,26 @@
           "follow_callsigns": "Optional. One code per aircraft is enough. Whatever aircraft broadcasts one of these call signs is drawn wherever it flies, past the maximum. As broadcast, airline code and number, separated by commas: UAL1234, DAL89. A call sign names a flight, not an aircraft. At most 100.",
           "adsblol_api_key": "Optional. Your own key from adsb.lol, sent only to adsb.lol, which is asked when adsb.fi is not answering. Without one, adsb.lol allows 500 requests a day from your address. Clear the field to stop using it."
         }
+      },
+      "ru_airports": {
+        "title": "Russian airport restrictions",
+        "description": "Change or remove the proxy. The announcements are read once to check it.",
+        "data": {
+          "proxy": "Proxy (optional)"
+        },
+        "data_description": {
+          "proxy": "Leave it empty to ask Telegram directly. Set your own HTTP proxy, {proxy_example}, if you do not want these requests to come from your address: they then go only through it, never directly. It must allow t.me."
+        }
       }
     },
     "error": {
       "invalid_location": "That point is not on the globe. Drag the marker onto the map.",
       "invalid_military_areas": "Each circle is latitude,longitude,km with 1 to 2000 km, at most ten, separated by semicolons.",
       "invalid_follow_hexes": "Each hex code is six characters, 0-9 and a-f, at most 100, separated by commas.",
-      "invalid_follow_callsigns": "Each call sign is 2 to 8 letters and digits, no spaces, at most 100, separated by commas."
+      "invalid_follow_callsigns": "Each call sign is 2 to 8 letters and digits, no spaces, at most 100, separated by commas.",
+      "proxy_invalid": "This is not a proxy address. It looks like {proxy_example}.",
+      "proxy_failed": "The channel could not be read through this proxy. Check the address and password, and that the proxy allows t.me.",
+      "cannot_connect": "The channel could not be read. Try again later, or set a proxy."
     }
   },
   "issues": {

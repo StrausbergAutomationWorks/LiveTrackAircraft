@@ -22,13 +22,13 @@ ook zijn, en uitkijken naar militaire vliegtuigen in gebieden die je opgeeft.
 > [Stel het voor](#help-het-groeien), of voeg het zelf toe: we helpen je
 > daarbij.
 
-**Status: 0.1.9, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.10, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
-Eigen werk van StrausbergAutomationWorks. Niet verbonden met, en niet
-gesteund door, adsb.fi, adsb.lol, adsbdb, de Federal Aviation Administration
-(Verenigde Staten), OurAirports, ADS-B Radar, Planespotters.net, een
-luchtvaartmaatschappij of een gebruiker van vliegtuigen.
+Eigen werk van StrausbergAutomationWorks. Niet verbonden met, en niet gesteund
+door, adsb.fi, adsb.lol, adsbdb, de Federal Aviation Administration (Verenigde
+Staten), OurAirports, ADS-B Radar, Planespotters.net, Telegram, Rosaviatsia
+(Rusland), een luchtvaartmaatschappij of een gebruiker van vliegtuigen.
 
 > ⚠ **Geen veiligheidssysteem.** Het toont openbare gegevens, meestal
 > seconden oud en soms een minuut of langer, en alleen vliegtuigen die de
@@ -88,6 +88,13 @@ gebied, of, waar de tabel het zegt, overal ter wereld.
 
 Elk ervan heb je in een paar minuten: [stap voor stap hieronder](#gratis-sleutels-die-meer-inschakelen-stap-voor-stap).
 
+### Apart toe te voegen: beperkingen op Russische luchthavens
+
+De luchthavens in Rusland die nu gesloten of beperkt zijn, zoals de
+luchtvaartdienst van het land ze aankondigt. Het is een apart item, dat ook
+werkt zonder een gebied met vliegtuigen: [zo voeg je het
+toe](#beperkingen-op-russische-luchthavens).
+
 ---
 
 ## Waar het werkt
@@ -99,6 +106,7 @@ Elk ervan heb je in een paar minuten: [stap voor stap hieronder](#gratis-sleutel
 | **De hele wereld** | routes van veel lijnvluchten, gecontroleerd tegen waar het vliegtuig werkelijk is | adsbdb | niets |
 | **Noord-Amerika**: Verenigde Staten | namen van eigenaren en gebruikers van in de Verenigde Staten geregistreerde vliegtuigen, en de kleuren voor overheids- en politievliegtuigen | het luchtvaartuigregister van de FAA | niets |
 | **Noord-Amerika**: Verenigde Staten | routes van vluchten die bij de FAA zijn ingediend, ook internationale vluchten van en naar de Verenigde Staten | FiledRoutesDB | niets |
+| **Rusland** | de luchthavens die nu gesloten of beperkt zijn | het openbare Telegram-kanaal van Rosaviatsia, de luchtvaartdienst van het land | een eigen item ([hoe](#beperkingen-op-russische-luchthavens)) |
 
 Niet op de lijst? [Laat het ons weten](#help-het-groeien). Waar iemand de
 gegevens openlijk publiceert, kijken we of we ze kunnen toevoegen.
@@ -205,19 +213,22 @@ toont.
 1. Open **Instellingen → Apparaten en diensten**.
 2. Kies **Voeg integratie toe** (rechtsonder) en zoek naar **Live Track
    Aircraft**.
-3. **Centre** (middelpunt): sleep de markering naar het midden van de lucht
+3. Kies **Aircraft around a place** (vliegtuigen rond een plek). De andere
+   keuze, **Russian airport restrictions**, wordt
+   [verderop](#beperkingen-op-russische-luchthavens) uitgelegd.
+4. **Centre** (middelpunt): sleep de markering naar het midden van de lucht
    die je wilt bekijken. Hij begint bij je huis.
-4. **Radius (km)** (straal): hoe ver van het middelpunt vliegtuigen getoond
+5. **Radius (km)** (straal): hoe ver van het middelpunt vliegtuigen getoond
    worden, van 1 tot 463 km (0,6 tot 288 mijl). Twijfel je, houd dan 56 km
    (35 mijl).
-5. **Update interval (seconds)** (bijwerkinterval): houd 15. De bronnen
+6. **Update interval (seconds)** (bijwerkinterval): houd 15. De bronnen
    weigeren vaker gedane verzoeken.
-6. **Maximum aircraft published** (maximaal aantal gepubliceerde vliegtuigen):
+7. **Maximum aircraft published** (maximaal aantal gepubliceerde vliegtuigen):
    houd 250. Het is een veiligheidsgrens, geen manier om minder vliegtuigen te
    tonen.
-7. Laat de vier optionele velden voorlopig leeg. Elk wordt hieronder
+8. Laat de vier optionele velden voorlopig leeg. Elk wordt hieronder
    uitgelegd.
-8. Kies **Verzend**.
+9. Kies **Verzend**.
 
 Dat is alles. Vliegtuigen verschijnen binnen een minuut. Elk gebied is één
 item, met als titel zijn middelpunt en straal, bijvoorbeeld
@@ -643,6 +654,56 @@ inbegrepen, en Live Track SALT tekent de vliegtuigen op de lijst overal
 elders. Ze delen één verzoek aan de bronnen, en geen vliegtuig wordt twee keer
 getekend.
 
+### Beperkingen op Russische luchthavens
+
+Luchthavens in Rusland leggen het vliegverkeer vaak op korte termijn stil.
+Rosaviatsia, de luchtvaartdienst van het land, kondigt elke beperking, en het
+einde ervan, aan in zijn openbare Telegram-kanaal. Live Track Aircraft leest dat
+kanaal elke 2 minuten en markeert elke luchthaven die nu beperkt is met zijn
+drieletterige code. Een luchthaven zonder beperking heeft geen markering, dus
+soms is er geen enkele.
+
+1. Open **Instellingen → Apparaten en diensten**, kies **Voeg integratie toe**
+   en zoek naar **Live Track Aircraft**.
+2. Kies **Russian airport restrictions** (beperkingen op Russische luchthavens).
+3. Laat **Proxy (optional)** leeg en kies **Verzend**. Je hebt geen
+   Telegram-account nodig.
+4. Plak in [je kaart](#de-kaart-op-een-dashboard-zetten) deze regel direct onder
+   `include:`, boven de regel die er al staat. Zonder deze regel worden de
+   markeringen te groot getekend:
+
+```yaml
+    - domain: geo_location
+      attributes:
+        source: live_track_aircraft
+        marker_shape: pill
+      options:
+        size: 28
+        display: attribute
+        attribute: marker_label
+```
+
+| Markering | Wat die betekent |
+|---|---|
+| rood | gesloten: aankomsten en vertrekken zijn opgeschort |
+| amber | beperkt: alleen aankomsten, alleen vertrekken, of vluchten alleen in overleg met de autoriteiten |
+| grijs | al 24 uur is er geen einde aangekondigd, dus de luchthaven kan weer open zijn. Na 48 uur verdwijnt de markering |
+
+**Klik** op een markering om te zien wat er is aangekondigd en wanneer, in de
+tijdzone van je Home Assistant, met een link naar het bericht. De tekst is in
+het Engels.
+
+**De proxy.** Zonder proxy vraagt je Home Assistant het rechtstreeks aan
+Telegram, en ziet Telegram je internetadres. Wil je dat niet, vul dan een eigen
+HTTP-proxy (`http://user:password@host:port`) in. De verzoeken gaan dan alleen
+daarlangs, nooit rechtstreeks, ook als hij niet antwoordt. Hij moet `t.me`
+toestaan. Onder **Configureer** kun je hem later wijzigen of weghalen.
+
+⚠ Plan er geen vlucht mee. Geen markering betekent dat er geen beperking is
+aangekondigd, niet dat de luchthaven open is. De dienst geeft geen andere reden
+dan de vliegveiligheid. Als het kanaal een uur lang niet gelezen kan worden,
+verdwijnen de markeringen tot het weer lukt.
+
 ---
 
 ## Alle entiteiten die het aanmaakt
@@ -691,6 +752,13 @@ Een kaart die ingesteld is om geschiedenis te tekenen, heeft dan geen spoor om
 te tekenen. `sensor.aircraft_in_range` kost weinig: zijn attributen hebben
 weinig waarden, dus de recorder slaat ze één keer op.
 
+De beperkingen op Russische luchthavens hebben hun eigen:
+
+| Entiteit | Wat het is |
+|---|---|
+| `sensor.russian_airport_restrictions` | **Russian airport restrictions**: hoeveel luchthavens nu gesloten of beperkt zijn. Zijn attributen noemen hun codes, `closed`, `limited` en `no_lift_announced` (de grijze, niet meegeteld), en `channel` toont `ok` of wat er misging |
+| `geo_location.airport_restriction_…` | één voor elke beperkte luchthaven, genoemd naar zijn code (`geo_location.airport_restriction_pez`); hij komt en gaat met de beperking. Elk draagt `source: live_track_aircraft`, en zijn status is zijn afstand tot je huis in kilometers |
+
 ---
 
 ## Wat het verstuurt en downloadt
@@ -710,6 +778,11 @@ kaart toont, laadt de foto daarvandaan. Dit kan nog niet worden uitgezet.
 Verder wordt er niets over jou ergens naartoe gestuurd. Elke dienst ziet je
 internetadres, zoals elke website.
 
+**De beperkingen op Russische luchthavens**, alleen als je ze toevoegt: je Home
+Assistant leest elke 2 minuten een openbare Telegram-pagina, rechtstreeks of via
+je proxy. Telegram ziet je internetadres, of dat van de proxy. Over je locatie
+of je vliegtuigen wordt niets verstuurd.
+
 **Hoeveel.**
 
 | Bron | Wat en hoe vaak | Na een fout |
@@ -722,6 +795,7 @@ internetadres, zoals elke website.
 | AirportZones, van GitHub | een klein controlesombestand één keer per dag; de tabel zelf, ongeveer 4,8 MB, alleen als hij veranderd is | een uur later opnieuw geprobeerd; je kopie blijft in gebruik |
 | EnforcementAircraft, van GitHub | een klein controlesombestand één keer per uur; de lijst zelf, klein, alleen als hij veranderd is | je kopie blijft in gebruik |
 | Luchtvaartuigregister van de FAA (Verenigde Staten) | het register, ongeveer 73 MB, één keer per 7 dagen, van `registry.faa.gov` | de volgende dag opnieuw geprobeerd; je kopie blijft in gebruik |
+| Telegram (`t.me`), alleen met de beperkingen op Russische luchthavens | de nieuwste pagina van het kanaal, ongeveer 10 kB, elke 2 minuten; bij het starten de pagina's van de laatste twee dagen | na HTTP 429 wordt gewacht zolang Telegram vraagt, hoogstens 1 uur; anders wordt het 2 minuten later opnieuw gevraagd |
 
 De gedownloade bestanden worden gedeeld met andere Live Track-modules, dus elk
 wordt maar één keer gedownload, hoeveel modules je ook installeert. Ze staan
@@ -856,6 +930,12 @@ of [vertaal het met onze hulp](#zelf-iets-toevoegen-met-onze-hulp).
   bewaart of verstuurt geen enkele afbeelding. Door deze integratie te
   installeren gebruik je Planespotters.net, en zijn voorwaarden gelden voor
   jou.
+* **Rosaviatsia** (Federaal Agentschap voor Luchtvervoer, Rusland): de
+  beperkingen op luchthavens, uit zijn openbare Telegram-kanaal
+  <https://t.me/favt_info>, alleen als je ze toevoegt. Elke markering noemt de
+  dienst en linkt naar zijn bericht, en er is geen bericht in deze repository
+  gekopieerd. Door ze toe te voegen gebruik je Telegram, en zijn voorwaarden
+  gelden voor jou.
 * **De kaart** is [LiveTrackMapCard](https://github.com/StrausbergAutomationWorks/LiveTrackMapCard),
   MIT, een kopie van [ha-map-card](https://github.com/nathan-gs/ha-map-card)
   door nathan-gs, MIT. De kaarttegels en hun vermeldingen staan in de README
@@ -883,7 +963,8 @@ helikopters · aircraft · flight tracker · Flugzeuge · Flugverfolgung ·
 avions · suivi des vols · 飞机 · 航班跟踪 · aviones · seguimiento de vuelos ·
 aerei · tracciamento voli · fly · flysporing · adsb.fi · adsb.lol · adsbdb ·
 FiledRoutesDB · FAA-register · OurAirports · ADS-B Radar · Planespotters.net ·
-vliegtuigfoto's · geo_location · kaart · Lovelace · HACS · Marktplaats · Live
+vliegtuigfoto's · beperkingen op Russische luchthavens · gesloten
+luchthavens · geo_location · kaart · Lovelace · HACS · Marktplaats · Live
 Track · LiveTrack · StrausbergAutomationWorks
 
 ---
