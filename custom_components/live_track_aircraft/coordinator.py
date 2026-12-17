@@ -48,7 +48,6 @@ from .routes import RouteStore
 from .airports import AirportStore
 from .route_check import FILED, IMPLAUSIBLE, choose_leg, no_fit_fields, set_loop_safe
 from .lookups import PollLookups, resolve as resolve_lookups
-from .adsbdb import choose as adsbdb_choose
 from .airport_display import shown_code, shown_name
 from .eta import estimated_arrival
 from .areas import label as area_label, parse_areas
@@ -56,6 +55,7 @@ from .follow import parse_callsigns, parse_hexes
 from .watch import PRESIDENTIAL, WHY_FOLLOWED, WHY_MILITARY_AREA
 from .cap import apply_cap
 from saw_livetrack.adsb_poll import km_between
+from saw_livetrack.adsbdb import ROUTE_SOURCE as ADSBDB_SOURCE, choose as adsbdb_choose
 from saw_livetrack.enforcement_list import (CHARTER, CHARTER_FLIGHT_LABEL, CHARTER_LABEL, WATCHED,
                                             ice_air_callsign)
 
@@ -147,7 +147,7 @@ class AircraftCoordinator(DataUpdateCoordinator):
         # The instance's AirportDownloader (airport_download.py), set by
         # __init__.py; only its status is read here.
         self.airport_download = None
-        # The instance's adsbdb client (adsbdb.py, backlog 292), set by
+        # The instance's adsbdb client (saw_livetrack.adsbdb, backlog 292), set by
         # __init__.py: routes for callsigns FiledRoutesDB does not hold.
         # None means filed routes only.
         self.adsbdb = None
@@ -546,15 +546,14 @@ class AircraftCoordinator(DataUpdateCoordinator):
         # filed leg judged implausible does NOT fall through: filed carries
         # more weight. The answer comes from the in-memory cache; a callsign
         # not asked yet is queued and gets its route on a later poll. Judged
-        # with the strict SCHEDULE profile and published only when PLAUSIBLE
-        # (adsbdb.choose).
+        # with the strict schedule rules and published only when it fits
+        # (saw_livetrack.adsbdb.choose).
         if not leg and self.adsbdb is not None:
             leg, verdict, considered = adsbdb_choose(
                 self.adsbdb.route(obs.callsign, latest[2]), lk.airport,
                 here[0], here[1],
-                None if obs.altitude_m is None else obs.altitude_m * 3.28084,
-                obs.course_deg, vertical_rate_ms=obs.vertical_rate_ms, now=latest[2])
-            source = "adsbdb"
+                None if obs.altitude_m is None else obs.altitude_m * 3.28084)
+            source = ADSBDB_SOURCE
         if leg and verdict == IMPLAUSIBLE:
             rec.update(no_fit_fields(leg, considered, lk.routes_current))
         elif leg:

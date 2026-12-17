@@ -28,7 +28,7 @@ from _load import load, source  # noqa: E402
 lookups = load("lookups")
 route_check = load("route_check")
 pictures = load("pictures")
-adsbdb = load("adsbdb")
+from saw_livetrack import adsbdb  # noqa: E402 - the library's since 0.2.47
 rd = load("route_download")
 
 
@@ -333,7 +333,7 @@ class Manifest(unittest.TestCase):
     def test_version_and_floor(self):
         m = json.loads(source("manifest.json"))
         self.assertEqual(m["version"], "0.1.10")
-        self.assertIn("saw-livetrack[zones]>=0.2.43,<0.3", m["requirements"])
+        self.assertIn("saw-livetrack[zones]>=0.2.47,<0.3", m["requirements"])
 
 
 if __name__ == "__main__":

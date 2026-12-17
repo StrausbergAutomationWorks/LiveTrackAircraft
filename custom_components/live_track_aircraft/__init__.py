@@ -10,14 +10,13 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_track_time_interval
 
-from .adsbdb import AdsbdbRoutes
 from .registrations import REGISTRY
 from .watch import WatchList
 from .airport_download import TICK as AIRPORT_TICK, AirportDownloader
 from .const import CONF_KIND, CONF_LATITUDE, CONF_LONGITUDE, DOMAIN, KIND_RU_AIRPORTS
 from .coordinator import AircraftCoordinator
 from .enforcement import TICK as LIST_TICK, async_refresh_list, async_setup_list, publish_federal
-from saw_livetrack import adsb_poll
+from saw_livetrack import adsb_poll, adsbdb
 from .registrations import async_load_registry, async_refresh_registry
 from .route_download import TICK as ROUTE_TICK, RouteDownloader
 from .ru_restrictions import RestrictionCoordinator
@@ -28,7 +27,6 @@ PLATFORMS: list[Platform] = [Platform.GEO_LOCATION, Platform.SENSOR]
 HERE = Path(__file__).parent
 _DL_KEY = f"{DOMAIN}_route_download"
 _AIR_KEY = f"{DOMAIN}_airport_download"
-_ADSBDB_KEY = f"{DOMAIN}_adsbdb"
 # The worldwide watch list (watch.py): one per instance, like adsbdb, since
 # adsb.fi limits per address and every entry reads the same answer.
 _WATCH_KEY = f"{DOMAIN}_watch"
@@ -71,11 +69,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         return True
 
     coordinator = AircraftCoordinator(hass, entry)
-    # adsbdb routes for callsigns FiledRoutesDB does not hold (adsbdb.py,
-    # backlog 292). ONE client per instance, outside hass.data[DOMAIN] like
-    # the downloaders: adsbdb limits by address, so every entry shares one
-    # budget and one in-memory cache. Set before the first poll.
-    coordinator.adsbdb = hass.data.setdefault(_ADSBDB_KEY, AdsbdbRoutes())
+    # adsbdb routes for callsigns FiledRoutesDB does not hold (backlog 292).
+    # ONE client per instance, the library's (saw_livetrack.adsbdb, 0.2.47):
+    # adsbdb limits by address, so every entry, and Live Track SALT beside it,
+    # shares one budget, one queue and one in-memory cache. Set before the
+    # first poll.
+    coordinator.adsbdb = adsbdb.shared(hass.data)
     # The instance's ONE adsb.fi poll (saw_livetrack.adsb_poll, backlog 297),
     # shared with Live Track Enforcement Aircraft under its SAW-neutral key:
     # one 429 backoff for the house's IP, one union hex round a minute.

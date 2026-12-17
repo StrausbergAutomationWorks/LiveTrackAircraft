@@ -38,7 +38,8 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .adsbdb import ATTRIBUTION as ADSBDB_ATTRIBUTION
+from saw_livetrack.adsbdb import ATTRIBUTION as ADSBDB_ATTRIBUTION, ROUTE_SOURCE as ADSBDB_SOURCE
+
 from .const import ATTRIBUTION, CONF_KIND, DOMAIN, KIND_RU_AIRPORTS
 from .coordinator import AircraftCoordinator
 from .photos import lookup_path
@@ -175,13 +176,13 @@ class Aircraft(GeolocationEvent):
     # the recorder for anyone who records geo_location.
     _unrecorded_attributes = frozenset({"marker_photo_lookup"})
 
-    # ! adsbdb's route data is David Taylor's and Jim Mason's (adsbdb.py,
+    # ! adsbdb's route data is David Taylor's and Jim Mason's (saw_livetrack.adsbdb,
     # backlog 292), so an aircraft showing an adsbdb route credits them and
     # adsbdb. Two values only, so the attribute stays low-cardinality.
     @property
     def attribution(self) -> str:
         rec = self._rec()
-        if (rec or {}).get("route_source") == "adsbdb":
+        if (rec or {}).get("route_source") == ADSBDB_SOURCE:
             return ATTRIBUTION + "; " + ADSBDB_ATTRIBUTION
         return ATTRIBUTION
 

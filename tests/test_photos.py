@@ -58,7 +58,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('lookup_path(self._identity, rec.get("identity_hidden"))', g)
 
     def test_library_floor(self):
-        self.assertIn("saw-livetrack[zones]>=0.2.43,<0.3", json.loads(source("manifest.json"))["requirements"])
+        self.assertIn("saw-livetrack[zones]>=0.2.47,<0.3", json.loads(source("manifest.json"))["requirements"])
 
 
 if __name__ == "__main__":
