@@ -22,10 +22,10 @@ refused download leaves the installed file as it was; routes.py goes on
 judging that file by itself and DELETES it when it goes stale. Built under a
 temporary name, read back, then moved over the old file in one rename.
 
-! HOW OFTEN. The file is about 4.6 MB and is rebuilt once a day, at about
-13:34 America/Chicago. So: at startup when the installed file is absent or
-more than a day old, and once per publication after 14:00 America/Chicago.
-A check first reads SHA256SUMS (89 bytes); the 4.6 MB file is fetched only
+! HOW OFTEN. The file is about 7 MB and is rebuilt once a day, from 18:30 UTC.
+So: at startup when the installed file is absent or more than a day old, and
+once per publication after 19:00 UTC.
+A check first reads SHA256SUMS (89 bytes); the file itself is fetched only
 when its hash differs from the installed one. A failure is retried an hour
 later, and at most MAX_DOWNLOADS_PER_SLOT large downloads are made for one
 publication, so a broken publication cannot turn this into a loop.
@@ -44,7 +44,6 @@ import logging
 import os
 import sqlite3
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from .routes import ARTIFACT_FILENAME, _parse, _reject
 
@@ -56,18 +55,19 @@ ASSET = "filedroutesdb.json.gz"
 SUMS = "SHA256SUMS"
 FORMAT = "filedroutesdb/1"
 
-# The publication clock. The route service rebuilds at 13:30 America/Chicago
-# and ships about four minutes later; checking from 14:00 leaves room.
-PUBLISH_ZONE = "America/Chicago"
-# ! Built ONCE, at import (hacs/default#14501 item 3): a first ZoneInfo reads
-# tzdata from disk, and last_slot() runs on the event loop from async_check.
-# Home Assistant imports this module in its executor.
-PUBLISH_TZ = ZoneInfo(PUBLISH_ZONE)
-PUBLISH_AFTER = dt.time(14, 0)
+# The publication clock, in UTC ALL YEAR. The route service's rebuild starts at
+# 18:30 UTC, summer and winter (measured 2026-10-06 to 2026-12-16), and the
+# slowest of 78 runs shipped 19 minutes later; 19:00 leaves room.
+# ! NOT EARLIER: a check that comes before the file ships finds the old hash,
+# counts as done, and the next one is a day later.
+# ! Until 0.1.8 this was 14:00 America/Chicago, an hour later than needed in
+# winter, which left "New route < 24hrs old" (routes.NEW_ROUTE_MAX_AGE) blank
+# for an hour and a half a day.
+PUBLISH_AFTER = dt.time(19, 0, tzinfo=dt.UTC)
 STARTUP_MAX_AGE = dt.timedelta(days=1)
 RETRY_AFTER = dt.timedelta(hours=1)
 MAX_DOWNLOADS_PER_SLOT = 3
-MAX_BYTES = 64 * 1024 * 1024          # the file is ~4.6 MB; a cap, not a size
+MAX_BYTES = 64 * 1024 * 1024          # the file is ~7 MB; a cap, not a size
 MAX_SUMS_BYTES = 64 * 1024
 TICK = dt.timedelta(minutes=10)       # how often due() is asked; it gates the network
 TMP_SUFFIX = ".lta-new"               # not ".new": the stopgap job uses that name
@@ -92,15 +92,9 @@ def parse_sums(text: str, name: str = ASSET) -> str | None:
 
 
 def last_slot(now: dt.datetime) -> dt.datetime:
-    """The most recent PUBLISH_AFTER on the publication clock at or before
-    `now` (aware). Daylight saving moves it in UTC; it does not move locally."""
-    zone = PUBLISH_TZ
-    local = now.astimezone(zone)
-    slot = dt.datetime.combine(local.date(), PUBLISH_AFTER, tzinfo=zone)
-    if slot > local:
-        slot = dt.datetime.combine(local.date() - dt.timedelta(days=1),
-                                   PUBLISH_AFTER, tzinfo=zone)
-    return slot.astimezone(dt.UTC)
+    """The most recent PUBLISH_AFTER at or before `now` (aware), in UTC."""
+    slot = dt.datetime.combine(now.astimezone(dt.UTC).date(), PUBLISH_AFTER)
+    return slot if slot <= now else slot - dt.timedelta(days=1)
 
 
 def due(now: dt.datetime, meta: dict | None, checked_at: dt.datetime | None,

@@ -22,7 +22,7 @@ ook zijn, en uitkijken naar militaire vliegtuigen in gebieden die je opgeeft.
 > [Stel het voor](#help-het-groeien), of voeg het zelf toe: we helpen je
 > daarbij.
 
-**Status: 0.1.7, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.8, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
 Eigen werk van StrausbergAutomationWorks. Niet verbonden met, en niet
@@ -342,11 +342,12 @@ werkt ermee, zonder code.
 militaire bewakingsgebieden is:**
 
 1. **Instellingen → Automatiseringen en scènes → Maak automatisering aan →
-   Voeg automatisering toe**.
-2. **Wanneer**: **Voeg trigger toe** → **Entiteit** → **Numerieke status**.
-   Kies de entiteit **Aircraft in range**, het **Attribuut** **Military in
-   areas** (`military_in_areas`), en **Boven** `0`.
-3. **Doe dan**: **Voeg actie toe**, zoek de meldingsactie van je telefoon (die
+   Nieuwe automatisering aanmaken**.
+2. **Wanneer**: **Trigger toevoegen**, typ `numerieke` in het zoekvak en kies
+   **Numerieke status heeft drempelwaarde overschreden**. Kies de **Entiteit**
+   **Aircraft in range**, het **Attribuut** **Military in areas**
+   (`military_in_areas`), en vul onder **Boven**, **Vast getal**, `0` in.
+3. **Doe dan**: **Actie toevoegen**, zoek de meldingsactie van je telefoon (die
    draagt de naam van je telefoon), en voer een bericht in, bijvoorbeeld:
 
    ```text
@@ -440,8 +441,11 @@ van twee plaatsen:
    (Verenigde Staten) zijn ingediend, gemaakt en gepubliceerd door
    StrausbergAutomationWorks en één keer per dag gedownload. Elke route wordt
    gecontroleerd tegen waar het vliegtuig is en de richting waarin het vliegt.
-   Een route die niet past, wordt toch getoond, en in `route_check` als niet
-   passend gemarkeerd.
+   Een route die niet past, wordt niet getoond. In plaats daarvan staat er
+   **New route < 24hrs old** (nieuwe route, minder dan 24 uur oud), en
+   `route_check` is `implausible`: het bestand wordt elke dag opnieuw gemaakt,
+   dus een route die erin ontbreekt, is meestal nieuw. Is het bestand een dag
+   oud, dan verschijnt geen van beide.
 2. **adsbdb**, alleen gevraagd als FiledRoutesDB geen route voor de roepnaam
    heeft, één keer per roepnaam. Zijn antwoord wordt alleen getoond als het
    past bij waar het vliegtuig werkelijk is.
@@ -714,7 +718,7 @@ internetadres, zoals elke website.
 | adsb.lol | dezelfde verzoeken, alleen zolang adsb.fi niet antwoordt | hetzelfde |
 | adsbdb | één verzoek per nieuwe roepnaam van een luchtvaartmaatschappij waarvoor FiledRoutesDB geen route heeft, minstens 1 seconde ertussen; een antwoord wordt 30 dagen bewaard, een "geen route" 24 uur. Antwoorden worden alleen in het geheugen bewaard | 15 minuten niet opnieuw gevraagd; alle verzoeken pauzeren 15 minuten na HTTP 429 |
 | Planespotters.net | één verzoek om de foto van een vliegtuig de eerste keer dat iemand het aanwijst, daarna 12 uur geen voor dat vliegtuig. Antwoorden worden alleen in het geheugen bewaard. De foto zelf laadt de browser die de kaart toont | na HTTP 429 wordt geen foto gevraagd voor de tijd die Planespotters.net vraagt, of 10 minuten; na HTTP 403 een dag lang |
-| FiledRoutesDB, van GitHub | een klein controlesombestand één keer per dag, na 14:00 uur Chicago-tijd (Verenigde Staten); het bestand zelf, ongeveer 4,6 MB, alleen als het veranderd is | een uur later opnieuw geprobeerd; je kopie blijft in gebruik tot hij verloopt |
+| FiledRoutesDB, van GitHub | een klein controlesombestand één keer per dag, na 19:00 uur UTC; het bestand zelf, ongeveer 4,6 MB, alleen als het veranderd is | een uur later opnieuw geprobeerd; je kopie blijft in gebruik tot hij verloopt |
 | AirportZones, van GitHub | een klein controlesombestand één keer per dag; de tabel zelf, ongeveer 4,8 MB, alleen als hij veranderd is | een uur later opnieuw geprobeerd; je kopie blijft in gebruik |
 | EnforcementAircraft, van GitHub | een klein controlesombestand één keer per uur; de lijst zelf, klein, alleen als hij veranderd is | je kopie blijft in gebruik |
 | Luchtvaartuigregister van de FAA (Verenigde Staten) | het register, ongeveer 73 MB, één keer per 7 dagen, van `registry.faa.gov` | de volgende dag opnieuw geprobeerd; je kopie blijft in gebruik |

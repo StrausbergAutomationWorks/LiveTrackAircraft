@@ -21,7 +21,7 @@ for military aircraft in areas you name.
 > aircraft information. Is yours missing? [Suggest it](#help-it-grow), or add
 > it yourself: we will help you do it.
 
-**Status: 0.1.7, released.** In the Marketplace's catalog ([install it
+**Status: 0.1.8, released.** In the Marketplace's catalog ([install it
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed
@@ -323,9 +323,10 @@ watch areas:**
 
 1. **Settings → Automations & scenes → Create automation → Create new
    automation**.
-2. **When**: **Add trigger** → **Entity** → **Numeric state**. Choose the
-   entity **Aircraft in range**, the **Attribute** **Military in areas**
-   (`military_in_areas`), and **Above** `0`.
+2. **When**: **Add trigger**, type `numeric` in the search box, and choose
+   **Numeric state crossed threshold**. Choose the **Entity** **Aircraft in
+   range**, the **Attribute** **Military in areas** (`military_in_areas`), and
+   under **Above**, **Fixed number**, enter `0`.
 3. **Then do**: **Add action**, search for your phone's notification action
    (it carries your phone's name), and enter a message, for example:
 
@@ -411,11 +412,13 @@ feed's military flag and the aircraft's type.
 A route shows where the aircraft took off and where it is going, with both
 airports' names, and an estimated arrival time. It comes from two places:
 
-1. **FiledRoutesDB**, a public file of flight plans filed with the FAA
-   (United States), built and published by StrausbergAutomationWorks and
-   downloaded once a day. Every route is checked against where the aircraft
-   is and the way it is flying. A route that does not fit is still shown, and
-   marked as not fitting in `route_check`.
+1. **FiledRoutesDB**, a public file of flight plans filed with the FAA (United
+   States), built and published by StrausbergAutomationWorks and downloaded
+   once a day. Every route is checked against where the aircraft is and the
+   way it is flying. A route that does not fit is not shown. The box says
+   **New route < 24hrs old** instead, and `route_check` reads `implausible`:
+   the file is rebuilt every day, so a route it lacks is usually a new one.
+   Once the file is a day old, neither is shown.
 2. **adsbdb**, asked only when FiledRoutesDB has no route for the call sign,
    once per call sign. Its answer is shown only when it fits where the
    aircraft actually is.
@@ -670,7 +673,7 @@ does.
 | adsb.lol | the same requests, only while adsb.fi does not answer | the same |
 | adsbdb | one request per new airline call sign that FiledRoutesDB has no route for, at least 1 second apart; an answer is kept 30 days, a "no route" 24 hours. Answers are kept in memory only | not asked again for 15 minutes; all requests pause 15 minutes after HTTP 429 |
 | Planespotters.net | one request for an aircraft's photo the first time someone points at it, then none for that aircraft for 12 hours. Answers are kept in memory only. The browser showing the map loads the photo itself | after HTTP 429, no photo is asked for during the time Planespotters.net asks, or for 10 minutes; after HTTP 403, for a day |
-| FiledRoutesDB, from GitHub | a small checksum file once a day, after 14:00 Chicago time (United States); the file itself, about 4.6 MB, only when it has changed | tried again an hour later; the copy you have stays in use until it expires |
+| FiledRoutesDB, from GitHub | a small checksum file once a day, after 19:00 UTC; the file itself, about 4.6 MB, only when it has changed | tried again an hour later; the copy you have stays in use until it expires |
 | AirportZones, from GitHub | a small checksum file once a day; the table itself, about 4.8 MB, only when it has changed | tried again an hour later; the copy you have stays in use |
 | EnforcementAircraft, from GitHub | a small checksum file once an hour; the list itself, small, only when it has changed | the copy you have stays in use |
 | FAA aircraft registry (United States) | the registry, about 73 MB, once every 7 days, from `registry.faa.gov` | tried again the next day; the copy you have stays in use |

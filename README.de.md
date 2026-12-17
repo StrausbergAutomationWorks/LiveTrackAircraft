@@ -22,7 +22,7 @@ und in Gebieten, die Sie nennen, nach Militärflugzeugen Ausschau halten.
 > [Schlagen Sie es vor](#helfen-sie-mit-es-zu-erweitern), oder fügen Sie es
 > selbst hinzu: Wir helfen Ihnen dabei.
 
-**Status: 0.1.7, veröffentlicht.** Im Katalog des Marketplace ([Installation
+**Status: 0.1.8, veröffentlicht.** Im Katalog des Marketplace ([Installation
 unten](#installation-schritt-für-schritt)).
 
 Eigene Arbeit von StrausbergAutomationWorks. Nicht verbunden mit und nicht
@@ -349,9 +349,11 @@ Ihrer militärischen Beobachtungsgebiete ist:**
 
 1. **Einstellungen → Automationen & Szenen → Automation erstellen → Neue
    Automation erstellen**.
-2. **Sobald**: **Auslöser hinzufügen** → **Entität** → **Numerischer
-   Zustand**. Wählen Sie die Entität **Aircraft in range**, das **Attribut**
-   **Military in areas** (`military_in_areas`) und **Über** `0`.
+2. **Sobald**: **Auslöser hinzufügen**, geben Sie `numerisch` in das Suchfeld
+   ein und wählen Sie **Numerischer Zustandsschwellenwert überschritten**.
+   Wählen Sie die **Entität** **Aircraft in range**, das **Attribut**
+   **Military in areas** (`military_in_areas`), und geben Sie unter **Über**,
+   **Feste Zahl**, `0` ein.
 3. **Dann**: **Aktion hinzufügen**, suchen Sie die Benachrichtigungsaktion
    Ihres Telefons (sie trägt den Namen Ihres Telefons), und geben Sie eine
    Nachricht ein, zum Beispiel:
@@ -448,8 +450,11 @@ Quellen:
    Staaten) aufgegebenen Flugplänen, erstellt und veröffentlicht von
    StrausbergAutomationWorks und einmal am Tag heruntergeladen. Jede Route
    wird daran geprüft, wo das Flugzeug ist und in welche Richtung es fliegt.
-   Eine Route, die nicht passt, wird trotzdem gezeigt und in `route_check`
-   als nicht passend markiert.
+   Eine Route, die nicht passt, wird nicht gezeigt. Stattdessen steht im Feld
+   **New route < 24hrs old** (neue Route, weniger als 24 Stunden alt), und
+   `route_check` lautet `implausible`: Die Datei wird jeden Tag neu erstellt,
+   also ist eine Route, die in ihr fehlt, meist neu. Ist die Datei einen Tag
+   alt, erscheint beides nicht mehr.
 2. **adsbdb**, nur gefragt, wenn FiledRoutesDB für das Rufzeichen keine Route
    hat, einmal pro Rufzeichen. Seine Antwort wird nur gezeigt, wenn sie dazu
    passt, wo das Flugzeug tatsächlich ist.
@@ -729,7 +734,7 @@ jede Website.
 | adsb.lol | dieselben Anfragen, nur solange adsb.fi nicht antwortet | dasselbe |
 | adsbdb | eine Anfrage pro neuem Rufzeichen einer Fluggesellschaft, für das FiledRoutesDB keine Route hat, mindestens 1 Sekunde Abstand; eine Antwort wird 30 Tage behalten, ein „keine Route“ 24 Stunden. Antworten werden nur im Arbeitsspeicher gehalten | 15 Minuten nicht erneut gefragt; alle Anfragen pausieren 15 Minuten nach HTTP 429 |
 | Planespotters.net | eine Anfrage nach dem Foto eines Flugzeugs, wenn zum ersten Mal jemand darauf zeigt, danach 12 Stunden lang keine für dieses Flugzeug. Antworten werden nur im Arbeitsspeicher gehalten. Das Foto selbst lädt der Browser, der die Karte zeigt | nach HTTP 429 wird für die Zeit, die Planespotters.net verlangt, oder für 10 Minuten nach keinem Foto gefragt; nach HTTP 403 einen Tag lang |
-| FiledRoutesDB, von GitHub | eine kleine Prüfsummendatei einmal am Tag, nach 14:00 Uhr Chicagoer Zeit (Vereinigte Staaten); die Datei selbst, etwa 4,6 MB, nur wenn sie sich geändert hat | eine Stunde später erneut versucht; Ihre Kopie bleibt in Gebrauch, bis sie abläuft |
+| FiledRoutesDB, von GitHub | eine kleine Prüfsummendatei einmal am Tag, nach 19:00 Uhr UTC; die Datei selbst, etwa 4,6 MB, nur wenn sie sich geändert hat | eine Stunde später erneut versucht; Ihre Kopie bleibt in Gebrauch, bis sie abläuft |
 | AirportZones, von GitHub | eine kleine Prüfsummendatei einmal am Tag; die Tabelle selbst, etwa 4,8 MB, nur wenn sie sich geändert hat | eine Stunde später erneut versucht; Ihre Kopie bleibt in Gebrauch |
 | EnforcementAircraft, von GitHub | eine kleine Prüfsummendatei einmal pro Stunde; die Liste selbst, klein, nur wenn sie sich geändert hat | Ihre Kopie bleibt in Gebrauch |
 | FAA-Luftfahrzeugregister (Vereinigte Staaten) | das Register, etwa 73 MB, einmal alle 7 Tage, von `registry.faa.gov` | am nächsten Tag erneut versucht; Ihre Kopie bleibt in Gebrauch |

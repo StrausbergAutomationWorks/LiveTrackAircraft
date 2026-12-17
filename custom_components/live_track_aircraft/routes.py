@@ -42,6 +42,13 @@ ARTIFACT_FILENAME = "saw_routes_and_owners.sqlite"
 WARN_LADD_AGE_DAYS = 8
 MAX_LADD_AGE_DAYS = 14
 
+# ! HOW LONG "New route < 24hrs old" STAYS TRUE (backlog 281, 2026-12-16). The map card shows that text when no leg
+# on file fits the aircraft. It is true only because the file is rebuilt every day: a leg it lacks was first filed
+# after it was built. So the limit is the text's own 24 hours, counted from the file's `built`, with no grace. The file
+# is built from 18:30 UTC and looked for from 19:00 (route_download.PUBLISH_AFTER), so for about half an hour a day the
+# text is not shown, rather than shown untrue.
+NEW_ROUTE_MAX_AGE = dt.timedelta(hours=24)
+
 
 def artifact_path(hass) -> str:
     return hass.config.path(".storage", ARTIFACT_FILENAME)
@@ -174,6 +181,18 @@ class RouteStore:
             "public" if meta.get("source_sha256") else "local",
             meta.get("ladd_applied"), (meta.get("expires") or "")[:10])
         return con
+
+    def is_current(self, now: dt.datetime | None = None) -> bool:
+        """Whether the file was built less than NEW_ROUTE_MAX_AGE ago.
+
+        False with no valid file, or one that does not say when it was built:
+        not knowing is not permission to say "less than 24 hours".
+        BLOCKS like every lookup: call it off the loop.
+        """
+        if self._ensure() is None:
+            return False
+        built = _parse(self._meta.get("built"))
+        return built is not None and (now or dt.datetime.now(dt.UTC)) - built < NEW_ROUTE_MAX_AGE
 
     def lookup(self, callsign: str | None) -> dict[str, Any] | None:
         """The most-observed route for a callsign, or None.

@@ -8,7 +8,7 @@
 
 > **正在成长，欢迎提出想法。** Live Track Aircraft 目前覆盖志愿者运行接收机的全世界，美国的航线和所有者名称最详细。我们正在添加更多航线来源和飞机信息。缺少你那里的吗？[提出建议](#帮助它成长)，或者自己添加：我们会帮你完成。
 
-**状态：0.1.7，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
+**状态：0.1.8，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
 
 StrausbergAutomationWorks 的原创作品。与 adsb.fi、adsb.lol、adsbdb、美国联邦航空管理局（Federal Aviation Administration，FAA）、OurAirports、ADS-B Radar、Planespotters.net、任何航空公司或任何飞机运营者均无关联，也未获得它们的认可。
 
@@ -238,7 +238,7 @@ entity_filter:
 **当一架军用飞机进入你的某个军用监视区域时，向手机发送通知：**
 
 1. **设置 → 自动化与场景 → 创建自动化 → 创建新的自动化**。
-2. **每当**：**添加触发条件** → **实体** → **数值状态**。选择实体 **Aircraft in range**，**属性** 选择 **Military in areas**（`military_in_areas`），**高于** 填 `0`。
+2. **每当**：**添加触发条件**，在搜索框中输入 `数值`，选择 **数值状态已跨越阈值**。**实体** 选择 **Aircraft in range**，**属性** 选择 **Military in areas**（`military_in_areas`），在 **高于** 下的 **固定数值** 中填 `0`。
 3. **就执行**：**添加动作**，搜索你手机的通知动作（它带有你手机的名称），然后输入一条消息，例如：
 
    ```text
@@ -297,7 +297,7 @@ entity_filter:
 
 航线显示飞机从哪里起飞、飞往哪里，带两个机场的名称，以及预计到达时间。它来自两个地方：
 
-1. **FiledRoutesDB**，一个向 FAA（美国）提交的飞行计划的公开文件，由 StrausbergAutomationWorks 构建和发布，每天下载一次。每条航线都会与飞机的位置和飞行方向进行核对。不吻合的航线仍会显示，并在 `route_check` 中标记为不吻合。
+1. **FiledRoutesDB**，一个向 FAA（美国）提交的飞行计划的公开文件，由 StrausbergAutomationWorks 构建和发布，每天下载一次。每条航线都会与飞机的位置和飞行方向进行核对。不吻合的航线不会显示，信息框改为显示 **New route < 24hrs old**（新航线，不到 24 小时），`route_check` 为 `implausible`：该文件每天重新构建，因此其中缺少的航线通常是新航线。文件满一天后，两者都不再显示。
 2. **adsbdb**，只在 FiledRoutesDB 没有该呼号的航线时询问，每个呼号询问一次。只有当它的答复与飞机的实际位置吻合时才会显示。
 
 所有者要求 FAA 不公开显示其航班的飞机（FAA 的 LADD 列表，Limiting Aircraft Data Displayed）在 FiledRoutesDB 发布前就已被移除。当文件过期，或者构建它所用的 LADD 列表超过 14 天时，Live Track Aircraft 会删除它的副本，因此它永远不会显示按旧列表过滤的航线。
@@ -436,7 +436,7 @@ recorder:
 | adsb.lol | 同样的请求，只在 adsb.fi 没有响应时发送 | 同上 |
 | adsbdb | FiledRoutesDB 没有航线的每个新航空公司呼号一个请求，间隔至少 1 秒；答复保留 30 天，"没有航线"保留 24 小时。答复只保存在内存中 | 15 分钟内不再询问；收到 HTTP 429 后所有请求暂停 15 分钟 |
 | Planespotters.net | 有人第一次指向一架飞机时，请求一次它的照片，之后 12 小时内不再为这架飞机请求。答复只保存在内存中。照片本身由显示地图的浏览器加载 | 收到 HTTP 429 后，在 Planespotters.net 要求的时间内（或 10 分钟内）不请求任何照片；收到 HTTP 403 后，一天内不请求 |
-| FiledRoutesDB，来自 GitHub | 每天一个小的校验和文件，在芝加哥时间（美国）14:00 之后；文件本身大约 4.6 MB，只在它有变化时下载 | 一小时后重试；你已有的副本在过期前继续使用 |
+| FiledRoutesDB，来自 GitHub | 每天一个小的校验和文件，在 UTC 时间 19:00 之后；文件本身大约 4.6 MB，只在它有变化时下载 | 一小时后重试；你已有的副本在过期前继续使用 |
 | AirportZones，来自 GitHub | 每天一个小的校验和文件；表格本身大约 4.8 MB，只在它有变化时下载 | 一小时后重试；你已有的副本继续使用 |
 | EnforcementAircraft，来自 GitHub | 每小时一个小的校验和文件；列表本身很小，只在它有变化时下载 | 你已有的副本继续使用 |
 | FAA 航空器登记册（美国） | 登记册，大约 73 MB，每 7 天一次，来自 `registry.faa.gov` | 第二天重试；你已有的副本继续使用 |

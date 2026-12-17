@@ -1,4 +1,4 @@
-/*! live-track-map-card 0.1.12+4cc0970 */
+/*! live-track-map-card 0.1.17+b2fef30 */
 /*!
  * Third-party notices for the packages bundled in this file:
  *
@@ -15436,8 +15436,10 @@ function parseRingWidth(value) {
  * "star": Live Track Intercity Rail's Amtrak (2026-10-09). "maple": a disc
  * with a maple leaf and a wide outer band, VIA Rail's (Lee 2026-10-11 00:02). "shamrock": three heart-shaped
  * leaves and a stem, Irish Rail's InterCity trains (Lee 2026-11-09 00:53).
+ * "pill": a stadium as tall as the marker and as wide as its label, the Netherlands' Intercity trains (D4a-pill,
+ * 2026-11-28).
  */
-const MARKER_SHAPES = Object.freeze(["star", "maple", "shamrock"]);
+const MARKER_SHAPES = Object.freeze(["star", "maple", "shamrock", "pill"]);
 
 /**
  * Where an emitter may ask for its label with `marker_label_placement`
@@ -15560,6 +15562,7 @@ const MAP_LAYER_OFFSETS = Object.freeze({
   rail: 20000,
   air_low: 30000,
   air: 40000,
+  air_warfare: 50000,
   weather: -1e4,
 });
 
@@ -17172,6 +17175,9 @@ function extrasHtml(attrs, title, trackShown = false) {
  * One name alone reads "From <name>" or "To <name>". An unknown route_source
  * says nothing rather than guess.
  *
+ * With no route and no next stop, the names alone make the second line
+ * (D4b, 2026-12-06): "Alpha Field → Bravo Town", the missing side blank.
+ *
  * Last, a photo with its credit when the entity publishes `marker_photo`
  * (06_MAP_CONTRACT.md D4g, backlog 346; Lee 2026-11-16): MarkerExtras.js.
  */
@@ -17273,9 +17279,26 @@ function detailLine(a, nowMs) {
     return n < 1 ? `${route} arriving` : `${route} in ${minutesText(n)}`;
   }
   const station = text(a?.next_stop);
-  if (!station) return null;            // a time with no station says nothing
+  if (!station) return routeNamesText(a);   // a time with no station says nothing
   if (n === null) return `Next: ${station}`;
   return n < 1 ? `Arriving ${station}` : `${station} in ${minutesText(n)}`;
+}
+
+/** Between where an object came from and where it is heading (D4b, 2026-12-06). */
+const ROUTE_ARROW = " → ";
+
+/**
+ * The second line from names alone, after a route and a next stop in precedence (06_MAP_CONTRACT.md D4b, added
+ * 2026-12-06): `origin_name → destination_name`, the missing side left blank ("→ Bravo Town", "Alpha Field →"),
+ * or null with neither. Feed text, escaped by the caller.
+ * @param {object} a attributes
+ * @returns {string|null}
+ */
+function routeNamesText(a) {
+  const o = text(a?.origin_name);
+  const d = text(a?.destination_name);
+  if (!o && !d) return null;
+  return `${o ?? ""}${ROUTE_ARROW}${d ?? ""}`.trim();
 }
 
 /** Between the flight and its agency or list status: a space, U+00B7 MIDDLE DOT, a space (Lee 2026-10-25). */
@@ -17836,14 +17859,16 @@ const stats = (globalThis.__LTMC_MARKER_STATS = globalThis.__LTMC_MARKER_STATS |
 
 // Where a marker goes: on the canvas or in the DOM, and in which pane.
 //
-// 06_MAP_CONTRACT.md D10 stacks the map's objects in six classes, weather < fixed < water <
-// rail < air_low < air, by a zIndexOffset step of 10000 per class (weather -10000, fixed 0;
-// weather since 83f8d70, 2026-10-27, for tropical cyclones). Leaflet orders DOM markers by
+// 06_MAP_CONTRACT.md D10 stacks the map's objects in seven classes, weather < fixed < water <
+// rail < air_low < air < air_warfare, by a zIndexOffset step of 10000 per class (weather -10000, fixed 0;
+// weather since 83f8d70, 2026-10-27, for tropical cyclones; air_warfare 50000 since 2026-12-03, for
+// threats in flight). Leaflet orders DOM markers by
 // screen y plus that offset, all in one pane. A canvas cannot be interleaved with DOM
 // elements inside one pane, so when the canvas is in use every class gets TWO panes of its
 // own, its canvas and then its DOM markers, stacked in class order:
 //
-//   weather 601/602, fixed 603/604, water 605/606, rail 607/608, air_low 609/610, air 611/612
+//   weather 601/602, fixed 603/604, water 605/606, rail 607/608, air_low 609/610, air 611/612,
+//   air_warfare 613/614
 //
 // (Leaflet's own markerPane is 600, tooltipPane 650.) D10 then holds across canvas and DOM.
 // Inside one class the canvas markers sit under that class's DOM markers rather than being
@@ -17853,7 +17878,7 @@ const stats = (globalThis.__LTMC_MARKER_STATS = globalThis.__LTMC_MARKER_STATS |
 // Leaflet's markerPane exactly as before.
 
 /** D10's classes, bottom to top. */
-const BANDS = Object.freeze(["weather", "fixed", "water", "rail", "air_low", "air"]);
+const BANDS = Object.freeze(["weather", "fixed", "water", "rail", "air_low", "air", "air_warfare"]);
 /** The zIndexOffset step between two classes (EntityConfig.MAP_LAYER_OFFSETS). */
 const BAND_STEP = 10000;
 /** The offset of the bottom class, `weather` (EntityConfig.MAP_LAYER_OFFSETS). */
@@ -17866,7 +17891,7 @@ const PANE_BASE = 601;
  * class its number falls in; below `weather` is `weather`, above `air` is `air`; absent
  * or not a number is 0, `fixed`.
  * @param {number} z
- * @returns {number} 0..5
+ * @returns {number} 0..6
  */
 function bandOf(z) {
   const n = Math.floor(((Number(z) || 0) - BAND_BASE) / BAND_STEP);
@@ -18010,6 +18035,10 @@ function isPlain(a) {
   if (has(a.icon) && !has(a.picture)) return false;
   if (has(a["place-icon"]) || has(a.alternate) || has(a["delay-badge"]) || a.pulse === "true") return false;
   if (has(a.shape) || has(a.symbol) || a["label-placement"] === "heading") return false;
+  // A threat's state, its "?" or its course arrow (util/Threat.js): drawn in the DOM, over the picture.
+  if (has(a.state) || a["no-course"] === "true" || a["picture-arrow"] === "true") return false;
+  // A fade from two instants (D4k, util/MarkerLines.js): its opacity is set on the DOM marker.
+  if (a.fade === "true") return false;
   if (has(a["ring-width"]) && Number(a["ring-width"]) !== 1) return false;
   const fill = String(a.color || "").trim().toLowerCase();
   if (has(a["ring-color"]) && a["ring-color"].trim().toLowerCase() !== fill) return false;
@@ -18600,6 +18629,21 @@ const CanvasMarkerLayer = leafletSrcExports.Renderer.extend({
     return null;
   },
 
+  /**
+   * A click that reached this canvas marker by its position, not through its DOM marker (a click on the bare map,
+   * or on a clickable shape drawn beneath it): it answers as its DOM marker would. With a click popup (D4e
+   * `marker_info`, D4g photos and links) the popup opens; otherwise its tap action.
+   * @param {CanvasMarker} it
+   */
+  _answer(it) {
+    if (it.dom.getPopup?.()) {
+      this.promote(it);
+      it.dom.openPopup?.();
+      return;
+    }
+    this._tap(it);
+  },
+
   _tap(it) {
     this.promote(it);
     const host = this._map.getContainer().getRootNode()?.host;
@@ -18780,12 +18824,25 @@ function onMapMove(e) {
 }
 
 /**
- * The map's click: tap the top canvas marker under the pointer. Bound to the map.
+ * Let the top canvas marker under a point answer a click (CanvasMarkerLayer._answer).
+ * @param {object} map
+ * @param {?object} pt layer point
+ * @returns {boolean} a canvas marker was there and answered
+ */
+function answerAt(map, pt) {
+  if (!map || !pt) return false;
+  const it = topHit(map, pt);
+  if (!it) return false;
+  it.layer._answer(it);
+  return true;
+}
+
+/**
+ * The map's click: the top canvas marker under the pointer answers it. Bound to the map.
  * @param {{layerPoint: object}} e
  */
 function onMapClick(e) {
-  const it = topHit(this, e.layerPoint);
-  if (it) it.layer._tap(it);
+  answerAt(this, e.layerPoint);
 }
 
 // Off-screen DOM markers are taken off the map (map capacity, card SSOT 2026-10-25).
@@ -18861,6 +18918,377 @@ function cullMarker(m, map) {
   m.setLatLng = function (ll) { setLL.call(m, ll); if (m.__ltmcWanted) reg.check(m); return m; };
   m.__ltmcCulled = true;
   return m;
+}
+
+// A marker's trail, its destination line and its fade (06_MAP_CONTRACT.md D4k, added 2026-12-06). The emitter sends
+// positions and two instants; the card draws:
+//
+// * `marker_trail`: [[lat, lon], ...], oldest first, real reports only. A thin line from its oldest point through the
+//   rest to the marker as DRAWN (so a moved marker stays joined to its last report).
+// * `marker_destination`: [lat, lon]. A dashed line from the marker as drawn to that point; no label.
+// * `marker_trail_color`: both lines' colour (#RRGGBB), else a grey.
+// * `marker_fade`: {from, until, min}, two ISO instants and a floor. Full strength until `from`, then down in a straight
+//   line to `min` at `until`, and `min` after it; the picture, the trail and the destination line together.
+//   Re-evaluated every FADE_TICK_MS by one clock for the whole page, so nothing waits for a new state.
+//
+// Both lines are not interactive and sit in Leaflet's overlay pane, beneath every marker. They follow the marker as
+// drawn: Leaflet fires `move` on every setLatLng, slides included, and a canvas marker moves its DOM marker too
+// (as ConfidenceRing.js). They go when the marker is removed or hidden, or stops publishing them.
+
+const LINE_COLOR_DEFAULT = "#52555F";
+const TRAIL_STYLE = Object.freeze({ weight: 1.5, opacity: 0.6, interactive: false, lineJoin: "round", lineCap: "round" });
+const DEST_STYLE = Object.freeze({ weight: 1.5, opacity: 0.6, dashArray: "6 6", interactive: false, lineCap: "round" });
+const TRAIL_POINTS_MAX = 200;
+const FADE_TICK_MS = 5000;
+
+const HEX$1 = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * @param {*} p
+ * @returns {boolean} a [lat, lon] pair of finite numbers in range
+ */
+function isPoint(p) {
+  return Array.isArray(p) && p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])
+    && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180;
+}
+
+/**
+ * `marker_trail` -> [[lat, lon], ...], the well-formed points only, the newest TRAIL_POINTS_MAX; null for none.
+ * @param {*} v
+ * @returns {?number[][]}
+ */
+function trailOf(v) {
+  if (!Array.isArray(v)) return null;
+  const out = v.filter(isPoint).map((p) => [p[0], p[1]]);
+  if (!out.length) return null;
+  return out.length > TRAIL_POINTS_MAX ? out.slice(out.length - TRAIL_POINTS_MAX) : out;
+}
+
+/**
+ * `marker_destination` -> [lat, lon], or null.
+ * @param {*} v
+ * @returns {?number[]}
+ */
+function destinationOf(v) {
+  return isPoint(v) ? [v[0], v[1]] : null;
+}
+
+/**
+ * Both lines' colour: `marker_trail_color` when it is #RRGGBB, else the default grey.
+ * @param {object} attrs
+ * @returns {string}
+ */
+function lineColor(attrs) {
+  const c = attrs?.marker_trail_color;
+  return typeof c === "string" && HEX$1.test(c.trim()) ? c.trim() : LINE_COLOR_DEFAULT;
+}
+
+/**
+ * `marker_fade` -> {from, until, min} in epoch ms, or null. Both instants must parse and `until` must not come before
+ * `from`; `min` a number from 0 to 1.
+ * @param {*} v
+ * @returns {?{from: number, until: number, min: number}}
+ */
+function fadeOf(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const from = typeof v.from === "string" ? Date.parse(v.from) : NaN;
+  const until = typeof v.until === "string" ? Date.parse(v.until) : NaN;
+  const min = v.min;
+  if (!Number.isFinite(from) || !Number.isFinite(until) || until < from) return null;
+  if (typeof min !== "number" || !Number.isFinite(min) || min < 0 || min > 1) return null;
+  return { from, until, min };
+}
+
+/**
+ * How strong to draw at `now`: 1 before `from`, then a straight line down to `min` at `until`, `min` after it.
+ * @param {?{from: number, until: number, min: number}} fade
+ * @param {number} now epoch ms
+ * @returns {number}
+ */
+function fadeFactor(fade, now) {
+  if (!fade) return 1;
+  if (now <= fade.from) return 1;
+  if (now >= fade.until) return fade.min;
+  return 1 - (1 - fade.min) * ((now - fade.from) / (fade.until - fade.from));
+}
+
+/** The one clock that re-fades every faded marker on the page. */
+const fading = new Set();
+let clock$1;
+
+/** Start the shared fade clock when some marker is fading and it is not running. */
+function startClock() {
+  if (clock$1 !== undefined || !fading.size) return;
+  clock$1 = setInterval(() => {
+    const now = Date.now();
+    for (const lines of fading) lines.applyFade(now);
+  }, FADE_TICK_MS);
+}
+
+/** Stop the shared fade clock when no marker is fading. */
+function stopClockIfIdle() {
+  if (clock$1 !== undefined && !fading.size) {
+    clearInterval(clock$1);
+    clock$1 = undefined;
+  }
+}
+
+class MarkerLines {
+  constructor() {
+    /** @type {Polyline|null} */
+    this.trail = null;
+    /** @type {Polyline|null} */
+    this.dest = null;
+    this._points = [];
+    this._destPoint = null;
+    this._fade = null;
+    this._marker = null;
+    this._src = null;
+    this._onMove = (e) => {
+      if (!e || !e.latlng) return;
+      const at = [e.latlng.lat, e.latlng.lng];
+      if (this.trail) this.trail.setLatLngs([...this._points, at]);
+      if (this.dest) this.dest.setLatLngs([at, this._destPoint]);
+    };
+  }
+
+  /**
+   * Draw, move, recolour or remove the lines, and set the fade, for this marker and these attributes.
+   * @param {object} map Leaflet map
+   * @param {object|null} marker the entity's marker (a Leaflet marker, or a canvas marker wrapping one)
+   * @param {object} attrs the entity's attributes
+   * @param {number} [now] epoch ms
+   */
+  sync(map, marker, attrs, now = Date.now()) {
+    const pts = trailOf(attrs?.marker_trail);
+    const dp = destinationOf(attrs?.marker_destination);
+    const fade = fadeOf(attrs?.marker_fade);
+    if (!map || !marker || (!pts && !dp && !fade)) {
+      this.remove();
+      return;
+    }
+    const src = marker.dom ?? marker;
+    if (src !== this._src) {
+      this._detach();
+      if (typeof src.on === "function") src.on("move", this._onMove);
+      this._src = src;
+    }
+    this._marker = marker;
+    const ll = marker.getLatLng();
+    const at = [ll.lat, ll.lng];
+    const color = lineColor(attrs);
+    this._points = pts ?? [];
+    if (pts) {
+      if (!this.trail) this.trail = new leafletSrcExports.Polyline([...pts, at], { ...TRAIL_STYLE, color }).addTo(map);
+      else {
+        this.trail.setLatLngs([...pts, at]);
+        this.trail.setStyle({ color });
+      }
+    } else {
+      this._removeLine("trail");
+    }
+    this._destPoint = dp;
+    if (dp) {
+      if (!this.dest) this.dest = new leafletSrcExports.Polyline([at, dp], { ...DEST_STYLE, color }).addTo(map);
+      else {
+        this.dest.setLatLngs([at, dp]);
+        this.dest.setStyle({ color });
+      }
+    } else {
+      this._removeLine("dest");
+    }
+    const hadFade = this._fade !== null;
+    this._fade = fade;
+    if (fade) {
+      fading.add(this);
+      startClock();
+    } else {
+      fading.delete(this);
+      stopClockIfIdle();
+      if (hadFade) this._setMarkerOpacity(1);
+    }
+    this.applyFade(now);
+  }
+
+  /**
+   * Set the fade for `now` on the picture and both lines.
+   * @param {number} now epoch ms
+   * @returns {number} the strength drawn
+   */
+  applyFade(now) {
+    const f = fadeFactor(this._fade, now);
+    this.trail?.setStyle({ opacity: TRAIL_STYLE.opacity * f });
+    this.dest?.setStyle({ opacity: DEST_STYLE.opacity * f });
+    if (this._fade) this._setMarkerOpacity(f);
+    return f;
+  }
+
+  _setMarkerOpacity(f) {
+    const m = this._marker?.dom ?? this._marker;
+    if (m && typeof m.setOpacity === "function") m.setOpacity(f);
+  }
+
+  _removeLine(name) {
+    this[name]?.remove();
+    this[name] = null;
+  }
+
+  _detach() {
+    if (this._src && typeof this._src.off === "function") this._src.off("move", this._onMove);
+    this._src = null;
+  }
+
+  /** Take the lines off the map, stop following and stop fading. */
+  remove() {
+    this._detach();
+    this._removeLine("trail");
+    this._removeLine("dest");
+    if (this._fade) this._setMarkerOpacity(1);
+    this._fade = null;
+    this._marker = null;
+    fading.delete(this);
+    stopClockIfIdle();
+  }
+}
+
+// Threats in flight on the shared map: their status and course on the picture (06_MAP_CONTRACT.md D2
+// `course_source`, D4a-state, D10 `air_warfare`; added 2026-12-03, changed 2026-12-03 18:00). The emitter
+// sends what it knows; the card decides the look:
+//
+// * `marker_state` `eliminated`: an X over the picture. `lost`: a signal-lost badge. The card does NOT fade a lost
+//   picture: the emitter sends a faded one, its outline at full strength, so even a lost icon reads on any map.
+// * `course_unknown: true` (only a JSON true): a "?" over the picture.
+// * A reported course has no arrow: the picture turns to it (the dashboard's `rotation_attribute`). A presumed
+//   course (`course_source: "presumed"`) on the `air_warfare` layer gets a HOLLOW arrow, outline only, outside the
+//   disc (a picture is clipped to its disc, so the card's ordinary arrow is never drawn on one).
+//
+// * `marker_fade` (D4k, 2026-12-06): the marker's opacity is set from two instants (util/MarkerLines.js), which
+//   only a DOM marker can take.
+//
+// A marker with any of these is drawn in the DOM, never on the canvas (CanvasMarkerLayer.isPlain).
+
+/** D10's layer for threats in flight and their carriers. */
+const THREAT_LAYER = "air_warfare";
+/** D4a-state's values; anything else is no state. */
+const MARKER_STATES = Object.freeze(["eliminated", "lost"]);
+/** The signal-lost badge: this share of the marker across, never under the floor (decided 18:00: "readable at map size"). */
+const LOST_BADGE_SCALE = 0.6;
+const LOST_BADGE_MIN = 18;
+/** The presumed course's hollow arrow: the ink's and the white casing's widths, in the arrow's 10-unit box. */
+const HOLLOW_LINE = 1.0;
+const HOLLOW_CASING = 2.2;
+/** The overlays' ink and casing: dark on a white edge, readable on any tile and on any icon colour. */
+const THREAT_INK = "#1B1B1B";
+const THREAT_CASING = "#FFFFFF";
+
+/**
+ * The marker attributes a threat's look needs, from the entity's attributes: empty strings for "none", as every
+ * other marker attribute (Entity.createMapMarker writes them, MapCardEntityMarker reads them).
+ * @param {object} attrs the entity's attributes
+ * @param {boolean} hasPicture whether the marker draws a picture
+ * @returns {{state: string, "no-course": string, "picture-arrow": string, fade: string}}
+ */
+function threatLook(attrs, hasPicture) {
+  const a = attrs && typeof attrs === "object" ? attrs : {};
+  const state = MARKER_STATES.includes(a.marker_state) ? a.marker_state : "";
+  const noCourse = a.course_unknown === true;
+  return {
+    state,
+    "no-course": noCourse ? "true" : "",
+    // Only a presumed course; none without a course, and none on a target that is down.
+    "picture-arrow": hasPicture && a.map_layer === THREAT_LAYER && a.course_source === "presumed" && !noCourse
+      && state !== "eliminated" ? "true" : "",
+    // A fade from two instants: kept in the DOM, where its opacity can be set.
+    fade: fadeOf(a.marker_fade) ? "true" : "",
+  };
+}
+
+/**
+ * The attribute an arrow is read from: the dashboard's `arrow_attribute`, else, for a threat, its `course_deg`
+ * (D2: the direction of travel), else none.
+ * @param {string|null|undefined} configured the dashboard's arrow_attribute
+ * @param {object} attrs the entity's attributes
+ * @returns {string|null}
+ */
+function arrowAttributeFor(configured, attrs) {
+  if (configured) return configured;
+  return attrs && attrs.map_layer === THREAT_LAYER ? "course_deg" : null;
+}
+
+// The uncertainty ring (06_MAP_CONTRACT.md D3 `position_confidence_m`, drawn since 2026-12-03): a grey circle of
+// that radius in metres around the marker, its inside clear, not interactive, under the markers (Leaflet's
+// overlayPane, beneath every marker pane), moving with the marker. Decided 2026-11-29 00:49 item 5: "drawn as an outer
+// grey ring around the icon"; 2026-12-02 21:06: "let the grey ring show the approximation".
+//
+// It follows the marker as DRAWN: Leaflet fires `move` on every setLatLng, slides included, and a canvas marker
+// moves its DOM marker too (CanvasMarkerLayer: `this.dom.setLatLng`), so the ring listens there.
+
+const RING_STYLE = Object.freeze({
+  color: "#8A8F96",
+  weight: 2,
+  opacity: 0.9,
+  fill: false,
+  interactive: false,
+});
+
+/**
+ * The ring's radius in metres: a positive finite number, else none (D0: omitted is none).
+ * @param {object} attrs
+ * @returns {number|null}
+ */
+function ringRadius(attrs) {
+  const n = attrs ? attrs.position_confidence_m : undefined;
+  return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : null;
+}
+
+class ConfidenceRing {
+  constructor() {
+    /** @type {Circle|null} */
+    this.circle = null;
+    this._src = null;
+    this._onMove = (e) => {
+      if (this.circle && e && e.latlng) this.circle.setLatLng(e.latlng);
+    };
+  }
+
+  /**
+   * Draw, move, resize or remove the ring for this marker and radius.
+   * @param {object} map Leaflet map
+   * @param {object|null} marker the entity's marker (a Leaflet marker, or a canvas marker wrapping one)
+   * @param {number|null} radius metres, or null for none
+   */
+  sync(map, marker, radius) {
+    if (!map || !marker || !(radius > 0)) {
+      this.remove();
+      return;
+    }
+    const src = marker.dom ?? marker;
+    if (src !== this._src) {
+      this._detach();
+      if (typeof src.on === "function") src.on("move", this._onMove);
+      this._src = src;
+    }
+    const at = marker.getLatLng();
+    if (!this.circle) {
+      this.circle = new leafletSrcExports.Circle(at, { radius, ...RING_STYLE });
+      this.circle.addTo(map);
+    } else {
+      this.circle.setLatLng(at);
+      if (this.circle.getRadius() !== radius) this.circle.setRadius(radius);
+    }
+  }
+
+  _detach() {
+    if (this._src && typeof this._src.off === "function") this._src.off("move", this._onMove);
+    this._src = null;
+  }
+
+  /** Take the ring off the map and stop following. */
+  remove() {
+    this._detach();
+    this.circle?.remove();
+    this.circle = null;
+  }
 }
 
 /**
@@ -19109,6 +19537,25 @@ class Entity {
    * @type {Circle}
    */
   circle;
+  /**
+   * The uncertainty ring (D3 `position_confidence_m`, util/ConfidenceRing.js).
+   * @private
+   * @type {ConfidenceRing}
+   */
+  _ring = new ConfidenceRing();
+  /**
+   * The trail, the destination line and the fade (D4k `marker_trail`, `marker_destination`, `marker_fade`;
+   * util/MarkerLines.js).
+   * @private
+   * @type {MarkerLines}
+   */
+  _lines = new MarkerLines();
+  /**
+   * The threat look (util/Threat.js) the marker element was last given.
+   * @private
+   * @type {object|undefined}
+   */
+  _currentThreat;
   /**
    * @private
    * @type {GeoJson}
@@ -19398,7 +19845,8 @@ class Entity {
   }
 
   arrowDegrees() {
-    const attr = this.config.arrowAttribute;
+    // The dashboard's arrow_attribute; a threat's course_deg without one (util/Threat.js).
+    const attr = arrowAttributeFor(this.config.arrowAttribute, this.attributes);
     if (!attr) return null;
     const reported = Entity._angleOf(this.attributes[attr]);
     if (reported === null) return null;
@@ -19620,6 +20068,8 @@ class Entity {
     }
     this.historyManager.setup();
     this.circle.setup();
+    this._syncRing();
+    this._syncLines();
     this.geoJson.setup();
   }
 
@@ -19813,6 +20263,8 @@ class Entity {
       this.marker = null;
     }
     this.circle.remove();
+    this._ring.remove();
+    this._lines.remove();
     this.geoJson.remove();
     this.historyManager.remove({ unsubscribe: unsubscribeHistory });
     this._removeTrack();
@@ -19831,6 +20283,7 @@ class Entity {
    */
   hide(clusterGroup = null) {
     this._removeTrack();
+    this._lines.remove();
     if (!this.marker) return;
     this._settleSlide();
     this._stopTooltipClock();
@@ -19900,6 +20353,7 @@ class Entity {
       this.refreshMarkerStyling();
       this.refreshMarkerLateness();
       this.refreshMarkerGroundShadow();
+      this.refreshMarkerThreat();
       this.refreshMarkerZIndex();
       this.refreshTooltip();
       this.updateMarkerPosition();
@@ -19907,6 +20361,8 @@ class Entity {
 
     this.historyManager.update();
     this.circle.update();
+    this._syncRing();
+    this._syncLines();
     this.geoJson.update();
     this._growTrack();
   }
@@ -20079,6 +20535,53 @@ class Entity {
     if (wanted === this._currentGroundShadow) return;
     this._setMarkerAttribute("ground-shadow", wanted);
     this._currentGroundShadow = wanted;
+  }
+
+  /**
+   * A threat's look (06_MAP_CONTRACT.md D4a-state, D2 `course_source`; util/Threat.js): its state, its "?" and its
+   * course arrow, as marker attributes.
+   * @returns {{state: string, "no-course": string, "picture-arrow": string}}
+   */
+  get threatLook() {
+    return threatLook(this.attributes, Boolean(this.markerPicture));
+  }
+
+  /**
+   * Give an existing marker the entity's current threat look. In place, never a rebuild; a canvas marker given a
+   * state or an arrow goes to the DOM (CanvasMarkerLayer.isPlain).
+   */
+  refreshMarkerThreat() {
+    if (!this.marker) return;
+    const wanted = this.threatLook;
+    const was = this._currentThreat || {};
+    for (const k of Object.keys(wanted)) {
+      if (was[k] !== wanted[k]) this._setMarkerAttribute(k, wanted[k]);
+    }
+    this._currentThreat = wanted;
+  }
+
+  /**
+   * Draw, move or remove the uncertainty ring (D3 `position_confidence_m`) for the current marker.
+   * @private
+   */
+  _syncRing() {
+    try {
+      this._ring.sync(this.map, this.marker, ringRadius(this.attributes));
+    } catch (e) {
+      Logger.error("[Entity] uncertainty ring failed for " + this.id, e);
+    }
+  }
+
+  /**
+   * Draw, move or remove the trail and the destination line, and set the fade (D4k), for the current marker.
+   * @private
+   */
+  _syncLines() {
+    try {
+      this._lines.sync(this.map, this.marker, this.attributes);
+    } catch (e) {
+      Logger.error("[Entity] trail or fade failed for " + this.id, e);
+    }
   }
 
   /**
@@ -20695,6 +21198,8 @@ class Entity {
     this._currentStyling = styling;
     const late = this.markerLateness;
     this._currentLateness = late;
+    const threat = this.threatLook;
+    this._currentThreat = threat;
     const shadowAlt = this.groundShadowAltitude;
     this._currentGroundShadow = shadowAlt;
     const zIndexOffset = this.zIndexOffset;
@@ -20743,6 +21248,10 @@ class Entity {
             delay-badge="${attr(late["delay-badge"])}"
             delay-level="${attr(late["delay-level"])}"
             pulse="${attr(late["pulse"])}"
+            state="${attr(threat["state"])}"
+            no-course="${attr(threat["no-course"])}"
+            picture-arrow="${attr(threat["picture-arrow"])}"
+            fade="${attr(threat["fade"])}"
             style="${attr(this.config.css)}"
             size="${attr(this.config.size)}"
             extra-css-classes="${attr(extraCssClasses)}"
@@ -21498,7 +22007,7 @@ class MapConfig {
 
 }
 
-/* global "0.1.12+4cc0970" */
+/* global "0.1.17+b2fef30" */
 
 /**
  * This card's version, stamped in at build time by build/stamp-version.js:
@@ -21508,7 +22017,7 @@ class MapConfig {
  * "0.0.0-unbuilt", which can never be mistaken for a release.
  * @type {string}
  */
-const VERSION = "0.1.12+4cc0970" ;
+const VERSION = "0.1.17+b2fef30" ;
 
 class HaUrlResolveService {
   hass;
@@ -26111,8 +26620,21 @@ function layerShown(dashboardShow, attributes) {
  * replaces the file's for that key (amended 2026-11-25); every other shape
  * stays non-interactive. A key's geometry in the file
  * may be a line, drawn as a `polygons` line is (backlog 363). A publisher may
- * start its checkbox unticked with `layer_default: "off"` (backlog 363).
+ * start its checkbox unticked with `layer_default: "off"` (backlog 363). An
+ * event's style may carry `outline`, the colour its areas are stroked in, apart
+ * from the fill (amended 2026-12-07); lines ignore it. A publisher may name
+ * `zone_info_url`, a path under /api/ asked `<path>/<key>` on a click for a
+ * zone's text (amended 2026-12-08): the popup opens at once with the zone's
+ * event as its title and fills when the answer comes. A clickable shape
+ * answers only when no marker and no dot is under the pointer (amended
+ * 2026-12-09); when one is, that one answers and the shape stays shut.
  */
+
+/** A fetched zone text is kept this long per key; a click after that asks again (D12 as amended 2026-12-08). */
+const ANSWER_MS = 60 * 1000;
+
+/** A zone key that may be put after `zone_info_url`: the path rule's characters, no empty segment. */
+const KEY_PATH = /^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/;
 
 /** A clickable line is answered this many px wide, whatever its drawn weight (backlog 363). */
 const LINE_HIT_PX = 12;
@@ -26262,19 +26784,31 @@ function parseFileLineStyle(input) {
 }
 
 /**
- * Colour and priority for one event (D12 rule 8), and its optional `casing`:
- * a colour drawn beneath a line, CASING_PX either side (D12 as amended for D15).
+ * @param {*} v
+ * @returns {?string} v when it is a `#RRGGBB` colour, else null
+ */
+function hexColour(v) {
+  return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null;
+}
+
+/**
+ * Colour and priority for one event (D12 rule 8), its optional `casing`: a
+ * colour drawn beneath a line, CASING_PX either side (D12 as amended for D15),
+ * and its optional `outline`: the colour an AREA is stroked in, filled in
+ * `color` (D12 as amended 2026-12-07). Each is kept only when `#RRGGBB`, and
+ * both go with the event's own style when that falls to UNKNOWN_STYLE.
  * @param {string} event
  * @param {object} styles the publisher's `styles`
- * @returns {{color: string, priority: number, casing?: string}}
+ * @returns {{color: string, priority: number, casing?: string, outline?: string}}
  */
 function styleFor(event, styles) {
   const s = isPlainObject$1(styles) ? styles[event] : undefined;
-  const color = isPlainObject$1(s) && typeof s.color === "string" && /^#[0-9a-fA-F]{6}$/.test(s.color) ? s.color : null;
+  const color = isPlainObject$1(s) ? hexColour(s.color) : null;
   const priority = isPlainObject$1(s) && Number.isInteger(s.priority) ? s.priority : null;
   if (color === null || priority === null) return { ...UNKNOWN_STYLE };
-  const casing = typeof s.casing === "string" && /^#[0-9a-fA-F]{6}$/.test(s.casing) ? s.casing : null;
-  return casing ? { color, priority, casing } : { color, priority };
+  const casing = hexColour(s.casing);
+  const outline = hexColour(s.outline);
+  return { color, priority, ...(casing ? { casing } : {}), ...(outline ? { outline } : {}) };
 }
 
 const AREA_TYPES = new Set(["Polygon", "MultiPolygon"]);
@@ -26285,6 +26819,24 @@ const AREA_TYPES = new Set(["Polygon", "MultiPolygon"]);
  */
 function isArea(g) {
   return isPlainObject$1(g) && AREA_TYPES.has(g.type) && Array.isArray(g.coordinates);
+}
+
+/**
+ * A publisher's `zone_info_url` (D12 as amended 2026-12-08): a path under /api/ by D4h's rule (letters, digits,
+ * `_`, `-`, `/`; no empty segment; at most 200 characters). Anything else is no `zone_info_url`.
+ * @param {object} attributes
+ * @returns {?string}
+ */
+function zoneInfoUrlOf(attributes) {
+  return trackOf(attributes?.zone_info_url);
+}
+
+/**
+ * @param {*} key a `zones` key
+ * @returns {boolean} it can follow `zone_info_url` in a request path as it is, its slashes unencoded
+ */
+function askableKey(key) {
+  return typeof key === "string" && key.length <= 200 && KEY_PATH.test(key);
 }
 
 const LINE_TYPES = new Set(["LineString", "MultiLineString"]);
@@ -26305,10 +26857,15 @@ function isLine(g) {
  * (both backlog 363). A valid entry in the publisher's live `zone_info` for
  * that key is carried instead, whole, never merged with the file's; an entry
  * that is not valid leaves the file's in force (D12 as amended 2026-11-25).
+ * Without a live entry, a valid `zone_info_url` makes the zone carry `ask`,
+ * `{url, key}`: its text is asked on a click, and the file's `info` is not
+ * used (D12 as amended 2026-12-08: live `zone_info` > `zone_info_url` > the
+ * file's `info`). A key whose characters cannot follow the path is asked
+ * nothing and keeps the file's.
  * @param {object} attributes the publisher's attributes
  * @param {?object} shapes the file's `shapes`, or null before it arrives
  * @param {?object} [infos] the file's `info`, `{key: {title, text}}`, or null
- * @returns {{items: {kind: string, key: ?string, event: string, geometry: object, color: string, priority: number, line?: boolean, info?: object}[], missing: string[]}}
+ * @returns {{items: {kind: string, key: ?string, event: string, geometry: object, color: string, priority: number, line?: boolean, info?: object, ask?: {url: string, key: string}}[], missing: string[]}}
  */
 function buildDrawList(attributes, shapes, infos = null) {
   const items = [];
@@ -26316,6 +26873,8 @@ function buildDrawList(attributes, shapes, infos = null) {
   const styles = attributes?.styles;
   // Live click text per key (D12 as amended 2026-11-25): it wins over the file's `info` for that key.
   const live = isPlainObject$1(attributes?.zone_info) ? attributes.zone_info : null;
+  // Click text asked on a click (D12 as amended 2026-12-08): below a live entry, above the file's `info`.
+  const url = zoneInfoUrlOf(attributes);
   if (isPlainObject$1(shapes) && isPlainObject$1(attributes?.zones)) {
     for (const key of Object.keys(attributes.zones).sort()) {
       const event = attributes.zones[key];
@@ -26323,8 +26882,10 @@ function buildDrawList(attributes, shapes, infos = null) {
       const geometry = shapes[key];
       const line = isLine(geometry);
       if (!isArea(geometry) && !line) { missing.push(key); continue; }
-      const info = (live ? infoOf(live[key]) : null) ?? (isPlainObject$1(infos) ? infoOf(infos[key]) : null);
-      items.push({ kind: "zone", key, event, geometry, ...styleFor(event, styles), ...(line ? { line: true } : {}), ...(info ? { info } : {}) });
+      const liveInfo = live ? infoOf(live[key]) : null;
+      const ask = !liveInfo && url && askableKey(key) ? { url, key } : null;
+      const info = liveInfo ?? (ask ? null : (isPlainObject$1(infos) ? infoOf(infos[key]) : null));
+      items.push({ kind: "zone", key, event, geometry, ...styleFor(event, styles), ...(line ? { line: true } : {}), ...(info ? { info } : {}), ...(ask ? { ask } : {}) });
     }
   }
   const polygons = Array.isArray(attributes?.polygons) ? attributes.polygons : [];
@@ -26365,6 +26926,15 @@ function fillOpacities(items, style) {
 const files = new Map();
 /** Keys already warned about as missing from their file, for the life of the page. */
 const warnedKeys = new Set();
+/**
+ * Zone texts asked on a click (D12 as amended 2026-12-08), by `<zone_info_url>/<key>`: one request per key, kept
+ * ANSWER_MS from when it was answered. `info` is null for a 404, an error or a malformed answer; `at` is null while
+ * the request is out, so a second click waits for it instead of asking again. Memory only.
+ * @type {Map<string, {at: ?number, info: ?{title: string, text: string}, promise: Promise}>}
+ */
+const answers = new Map();
+/** Asked paths already warned about (no answer, or a malformed one), for the life of the page (card SSOT 51). */
+const warnedAsks = new Set();
 
 /**
  * Validate a parsed file (D12 rule 6).
@@ -26385,6 +26955,37 @@ function infosOf(json) {
   return isPlainObject$1(json) && isPlainObject$1(json.info) ? json.info : null;
 }
 
+/**
+ * A zone's event as a popup's title, checked as an `info` title is (trimmed, at most INFO_TITLE_MAX).
+ * @param {string} event
+ * @returns {{title: string, text: string}}
+ */
+function eventInfo(event) {
+  return infoOf({ title: event }) ?? { title: "", text: "" };
+}
+
+/**
+ * The request path for a zone asked on a click: `zone_info_url` without `/api/` (hass.callApi adds it), then the
+ * key as it is, its slashes NOT encoded (D12 as amended 2026-12-08).
+ * @param {{ask: {url: string, key: string}}} it
+ * @returns {string}
+ */
+function askPath(it) {
+  return `${apiPath(it.ask.url)}/${it.ask.key}`;
+}
+
+/**
+ * A zone's popup: the answer when there is one, its title falling back to the zone's event (an answer may carry
+ * text alone); else the event alone.
+ * @param {{event: string}} it
+ * @param {?{title: string, text: string}} answer
+ * @returns {string}
+ */
+function askedHtml(it, answer) {
+  if (!answer) return infoHtml(eventInfo(it.event));
+  return infoHtml({ title: answer.title || eventInfo(it.event).title, text: answer.text });
+}
+
 class ShapeLayersService {
   /**
    * @param {L.Map} map
@@ -26402,8 +27003,11 @@ class ShapeLayersService {
     this.fetch = deps.fetch ?? ((...a) => globalThis.fetch(...a));
     this.now = deps.now ?? (() => Date.now());
     this.area = deps.area ?? null;
-    /** Set by MapCard: opens the popup of a dot under a container point, returns whether it did (D19 rule 4). */
-    this.pointsFirst = deps.pointsFirst ?? null;
+    /**
+     * Set by MapCard: given a shape's click, lets a marker or a D19 dot under the pointer answer it, and returns
+     * whether one did. When one did, the shape stays shut (D12 as amended 2026-12-09; D19 rule 4 with it).
+     */
+    this.over = deps.over ?? null;
     this.hass = null;
     this.renderer = null;
     /** @type {Map<string, {group: object, url: ?string, state: ?object, fileStatus: ?string, drawn: number}>} */
@@ -26595,26 +27199,26 @@ class ShapeLayersService {
           style: () => ({ color: it.casing, weight: lineWeight + 2 * CASING_PX, opacity: lineOpacity, fill: false }),
         }));
       }
+      // Clickable: text of its own, or text asked on a click (D12 as amended 2026-12-08).
+      const clickable = !!(it.info || it.ask);
       // A clickable line is answered by a transparent band over it, LINE_HIT_PX wide (backlog 363): a 2 px
       // line is too thin to hit with a finger. The drawn line itself stays non-interactive.
-      const band = isLineItem && !!it.info;
+      const band = isLineItem && clickable;
       const layer = L$2.geoJSON(feature, {
-        interactive: !!it.info && !band,
+        interactive: clickable && !band,
         renderer,
         style: () => (isLineItem
           ? { color: it.color, weight: lineWeight, opacity: lineOpacity, fill: false }
           : {
-            color: it.color,
+            // An area is stroked in its event's `outline` when sent, else in its fill's colour (D12 as amended 2026-12-07).
+            color: it.outline ?? it.color,
             fillColor: it.color,
             weight: this.style.weight,
             opacity: this.style.opacity,
             fillOpacity: opacities[i],
           }),
       });
-      if (it.info && !band) {
-        layer.bindPopup(infoHtml(it.info), INFO_POPUP);
-        this._dotsFirst(layer);
-      }
+      if (clickable && !band) this._clickable(layer, it);
       p.group.addLayer(layer);
       if (band) {
         const hit = L$2.geoJSON(feature, {
@@ -26622,8 +27226,7 @@ class ShapeLayersService {
           renderer,
           style: () => ({ color: it.color, weight: Math.max(LINE_HIT_PX, lineWeight), opacity: 0, fill: false }),
         });
-        hit.bindPopup(infoHtml(it.info), INFO_POPUP);
-        this._dotsFirst(hit);
+        this._clickable(hit, it);
         p.group.addLayer(hit);
       }
     });
@@ -26631,18 +27234,103 @@ class ShapeLayersService {
   }
 
   /**
-   * A dot drawn over a clickable shape answers first (D19 rule 4 as amended 2026-11-24). Registered after the
-   * shape's own popup binding, so it runs after that popup opens; a dot's popup then replaces it (autoClose).
+   * Make a shape layer answer clicks (D12 as amended 2026-10-28, 2026-12-08 and 2026-12-09). Its popup is bound,
+   * so it carries the text and closes when the layer is redrawn or its box unticked, as before; but Leaflet's own
+   * open-on-click is taken off (Layer.bindPopup adds `click: _openPopup`), and this card's handler opens it only
+   * when nothing is drawn over the shape under the pointer.
    * @param {object} layer a clickable shape layer
+   * @param {object} it its item from buildDrawList: `info`, or `ask` with its `event` as the title until the answer
    */
-  _dotsFirst(layer) {
-    layer.on?.("click", (e) => {
+  _clickable(layer, it) {
+    layer.bindPopup(infoHtml(it.info ?? eventInfo(it.event)), INFO_POPUP);
+    layer.off?.("click", layer._openPopup, layer);
+    layer.on?.("click", (e) => this._click(layer, it, e));
+  }
+
+  /**
+   * A click on a clickable shape. Stopped first, as Leaflet's popup binding stopped it, so the map never also
+   * answers. Then a marker or a dot under the pointer answers alone, and the shape stays shut: no popup, no
+   * request (D12 as amended 2026-12-09). Otherwise the shape's popup opens at the click; a zone whose text is
+   * asked opens titled with its event and fills when the answer comes (D12 as amended 2026-12-08).
+   * @param {object} layer
+   * @param {object} it
+   * @param {object} e Leaflet's click: latlng, layerPoint, containerPoint
+   */
+  _click(layer, it, e) {
+    try { L$2.DomEvent?.stop?.(e); } catch { /* a test's plain object */ }
+    let taken = false;
+    try {
+      taken = Boolean(this.over?.(e));
+    } catch (err) {
+      Logger.error("[ShapeLayers] what is drawn over the shape could not be asked; the shape answers", err);
+    }
+    if (taken) return;
+    try {
+      // A zone asked on a click opens with its event as the title, or with the answer still kept for it: never
+      // with an older answer while a new one is asked.
+      if (it.ask) layer.setPopupContent?.(askedHtml(it, this._kept(it)));
+      layer.openPopup?.(e?.latlng);
+      if (it.ask) this._ask(layer, it);
+    } catch (err) {
+      Logger.error("[ShapeLayers] the shape's popup could not be opened", err);
+    }
+  }
+
+  /**
+   * @param {{ask: {url: string, key: string}}} it
+   * @returns {?{title: string, text: string}} the answer kept for this zone and still within ANSWER_MS, or null
+   */
+  _kept(it) {
+    const c = answers.get(askPath(it));
+    return c && c.at !== null && this.now() - c.at < ANSWER_MS ? c.info : null;
+  }
+
+  /**
+   * Ask a zone's text, `<zone_info_url>/<key>`, with the viewer's own sign-in (hass.callApi; the key's slashes
+   * are not encoded), or take the answer kept for it; then fill the popup if it is still open. Kept ANSWER_MS from
+   * the answer; a request already out is waited on, never repeated. A 404, an error or a malformed answer leaves
+   * the event's title alone, with one warning per path for the life of the page.
+   * @param {object} layer
+   * @param {{event: string, ask: {url: string, key: string}}} it
+   */
+  _ask(layer, it) {
+    const path = askPath(it);
+    let c = answers.get(path);
+    if (!c || (c.at !== null && this.now() - c.at >= ANSWER_MS)) {
+      const entry = { at: null, info: null, promise: null };
+      answers.set(path, entry);
+      let request;
       try {
-        this.pointsFirst?.(e?.containerPoint);
-      } catch (err) {
-        Logger.error("[ShapeLayers] a dot under the click could not be asked; the shape's popup stays", err);
+        request = Promise.resolve(this.hass.callApi("GET", path));
+      } catch (e) {
+        request = Promise.reject(e);
       }
+      entry.promise = request
+        .then((json) => {
+          entry.info = infoOf(json);
+          if (!entry.info) this._warnAsk(path, "the answer is not {title, text}");
+        }, (e) => {
+          this._warnAsk(path, e?.status_code ? `HTTP ${e.status_code}` : (e?.message ?? String(e)));
+        })
+        .then(() => { entry.at = this.now(); });
+      c = entry;
+    }
+    const kept = c;
+    kept.promise.then(() => {
+      if (!kept.info || this.disposed) return;
+      if (!(layer.isPopupOpen?.() ?? false)) return;
+      layer.setPopupContent?.(askedHtml(it, kept.info));
     });
+  }
+
+  /**
+   * @param {string} path
+   * @param {string} why
+   */
+  _warnAsk(path, why) {
+    if (warnedAsks.has(path)) return;
+    warnedAsks.add(path);
+    Logger.warn(`[ShapeLayers] no click text for ${path}: ${why}; the zone's event stays its title`);
   }
 
   /** @param {object} p */
@@ -27205,8 +27893,9 @@ class PointLayersService {
 
   /**
    * Opens the popup of the dot under a container point, the topmost publisher first. A clickable shape (D12) asks
-   * this on its own click, because the dots are drawn above the shapes and Leaflet stops a shape's click from
-   * reaching the map (Layer._openPopup: "prevent map click"). D19 rule 4 as amended 2026-11-24.
+   * this on its own click, because the dots are drawn above the shapes and a shape's click never reaches the map
+   * (the card stops it, as Leaflet's popup binding did). D19 rule 4 as amended 2026-11-24 and 2026-12-09: when a
+   * dot is there it answers INSTEAD of the shape (util/ClickOrder.js).
    * @param {?{x: number, y: number}} cp a container point
    * @returns {boolean} a dot was there and its popup opened
    */
@@ -27255,6 +27944,29 @@ class PointLayersService {
     this._listen(false);
     this.disposed = true;
   }
+}
+
+/**
+ * Who answers a click on a clickable shape (06_MAP_CONTRACT_OVERLAYS.md D12 as amended 2026-12-09, D19 rule 4 with
+ * it): anything drawn over the shape under the pointer, never the shape and it together.
+ *
+ * A marker drawn in the DOM is in a marker pane above every shape, so the browser itself sends it the click and the
+ * shape never sees it. A marker drawn on a canvas is not an element: the browser sends its click to the shape
+ * beneath, and only the card can tell it was there (CanvasMarkerLayer.topHit, the same test a click on the bare map
+ * uses). Measured 2026-12-09 on the look page: Chrome promotes it to its DOM marker on the mousemove before a click
+ * or a tap, so the click usually lands on the marker anyway; a click with no mousemove before it reached the shape
+ * alone. A D19 dot is drawn on a canvas above the shapes too (PointLayersRenderService.openAt).
+ *
+ * Markers are drawn above dots, so a marker answers first.
+ * @param {object} map the Leaflet map
+ * @param {?{layerPoint: object, containerPoint: object}} e the shape's click
+ * @param {?{openAt: Function}} points the card's PointLayersService
+ * @param {Function} [markerAt] for tests: answerAt
+ * @returns {boolean} something under the pointer answered, so the shape stays shut
+ */
+function answerOver(map, e, points, markerAt = answerAt) {
+  if (markerAt(map, e?.layerPoint)) return true;
+  return Boolean(points?.openAt?.(e?.containerPoint));
 }
 
 /**
@@ -28063,7 +28775,7 @@ const MOTION_NAME = "Radar motion";
 const RADAR_PANE = "ltmcRadar";
 
 /** How often the service looks at the clock and the view. */
-const TICK_MS$2 = 30 * 1000;
+const TICK_MS$3 = 30 * 1000;
 
 /** A new frame waits at most this long for its tiles before it is shown anyway. */
 const SWAP_TIMEOUT_MS$2 = 30 * 1000;
@@ -28545,7 +29257,7 @@ class RadarOverlayService {
   _start() {
     if (this.disposed || this.on) return;
     this.on = true;
-    this.timer = this.setInterval(() => this._refresh(), TICK_MS$2);
+    this.timer = this.setInterval(() => this._refresh(), TICK_MS$3);
     this._refresh();
   }
 
@@ -28880,7 +29592,7 @@ const LIGHTNING_POLL_MS = 5 * 60 * 1000;
 const LIGHTNING_STALE_MS = 45 * 60 * 1000;
 
 /** How often the service looks at the clock. */
-const TICK_MS$1 = 30 * 1000;
+const TICK_MS$2 = 30 * 1000;
 
 /** A new frame waits at most this long for its tiles before it is shown anyway. */
 const SWAP_TIMEOUT_MS$1 = 30 * 1000;
@@ -29069,7 +29781,7 @@ class LightningOverlayService {
   _start() {
     if (this.disposed || this.on) return;
     this.on = true;
-    this.timer = this.setInterval(() => this._refresh(), TICK_MS$1);
+    this.timer = this.setInterval(() => this._refresh(), TICK_MS$2);
     this._refresh();
   }
 
@@ -29325,7 +30037,7 @@ const IODC_STALE_MS = 45 * 60 * 1000;
 const WORLD_STALE_MS = 7 * 60 * 60 * 1000;
 
 /** How often the service looks at the clock (and the theme). */
-const TICK_MS = 30 * 1000;
+const TICK_MS$1 = 30 * 1000;
 
 /** A new frame waits at most this long for its tiles before it is shown anyway. */
 const SWAP_TIMEOUT_MS = 30 * 1000;
@@ -29825,7 +30537,7 @@ class CloudOverlayService {
     if (this.disposed || this.on) return;
     this.on = true;
     this.dark = !!this.isDark();
-    this.timer = this.setInterval(() => this._refresh(), TICK_MS);
+    this.timer = this.setInterval(() => this._refresh(), TICK_MS$1);
     this._refresh();
   }
 
@@ -32678,6 +33390,221 @@ function now() {
 function fromCellLatLng(s) { return fromCell(s.gx, s.gy); }
 
 /**
+ * The countdown box at the top of the map (06_MAP_CONTRACT.md D4j `warning_list`, added 2026-12-03), first for
+ * ballistic missiles (decided 2026-11-29 00:49 item 2: "a marker AND a warning list with time to arrival"; 2026-12-02
+ * 20:50 item 7: "a collapsible box at the top of the map. The box starts collapsed, opens upon hover and stays open
+ * with a click").
+ *
+ * - A publisher is any entity whose `warning_list` is a list (by attribute shape, as D12 rule 1): items
+ *   `{title, kind, sources, arrival_at}`, `arrival_at` an instant already less the sources' delay. The box's name is
+ *   `warning_list_title`, else the entity's friendly name.
+ * - One box per publisher, at the top centre of the map, collapsed to its name and count. It opens while the
+ *   pointer is over it and stays open after a click until the next click. Each row counts down to its arrival, then
+ *   reads "time passed" until the publisher drops it; a row with a `value` in place of an arrival shows that text
+ *   (D4j as amended 2026-12-06), after the timed rows. The rows are re-counted every second while the box has any;
+ *   the entity's state is never touched.
+ * - No publisher, an empty list, or the entity unavailable: no box.
+ */
+const PASSED_TEXT = "time passed";
+const BOX_CLASS = "ltmc-warning-box";
+const TICK_MS = 1000;
+/** Where the first box sits, the gap between boxes, and the height used when a box has none yet (not laid out). */
+const BOX_TOP_PX = 10;
+const BOX_GAP_PX = 6;
+const BOX_MIN_HEIGHT_PX = 28;
+
+/**
+ * The usable rows of a `warning_list`: a title and a parseable arrival, soonest first, then (D4j as amended
+ * 2026-12-06) rows that carry a `value` string in place of an arrival, in the publisher's order. A row with both
+ * counts down. Anything else is skipped.
+ * @param {*} list
+ * @returns {{title: string, kind: string, sources: string, at: ?number, value: ?string}[]}
+ */
+function warningRows(list) {
+  if (!Array.isArray(list)) return [];
+  const timed = [], untimed = [];
+  for (const it of list) {
+    if (!it || typeof it !== "object" || typeof it.title !== "string" || it.title.trim() === "") continue;
+    const at = typeof it.arrival_at === "string" ? Date.parse(it.arrival_at) : NaN;
+    const value = typeof it.value === "string" && it.value.trim() !== "" ? it.value.trim() : null;
+    if (!Number.isFinite(at) && value === null) continue;
+    const row = {
+      title: it.title.trim(),
+      kind: typeof it.kind === "string" ? it.kind : "",
+      sources: typeof it.sources === "string" ? it.sources : "",
+      at: Number.isFinite(at) ? at : null,
+      value: Number.isFinite(at) ? null : value,
+    };
+    (row.at !== null ? timed : untimed).push(row);
+  }
+  return [...timed.sort((a, b) => a.at - b.at || a.title.localeCompare(b.title)), ...untimed];
+}
+
+/**
+ * The publishers among the states: entities whose `warning_list` is a list and whose state is not unavailable.
+ * @param {object} states hass.states
+ * @returns {{id: string, name: string, rows: object[]}[]}
+ */
+function warningPublishers(states) {
+  const out = [];
+  for (const [id, s] of Object.entries(states || {})) {
+    const a = s?.attributes;
+    if (!a || !Array.isArray(a.warning_list) || s.state === "unavailable" || s.state === "unknown") continue;
+    const t = typeof a.warning_list_title === "string" && a.warning_list_title.trim() !== "" ? a.warning_list_title.trim()
+      : typeof a.friendly_name === "string" && a.friendly_name.trim() !== "" ? a.friendly_name.trim() : id;
+    out.push({ id, name: t, rows: warningRows(a.warning_list) });
+  }
+  return out.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/**
+ * "in 3:05", "in 1:02:09", or "time passed".
+ * @param {number} at the arrival, epoch ms
+ * @param {number} now epoch ms
+ * @returns {string}
+ */
+function countdown(at, now) {
+  const s = Math.ceil((at - now) / 1000);
+  if (!(s > 0)) return PASSED_TEXT;
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  return h > 0 ? `in ${h}:${pad(m)}:${pad(sec)}` : `in ${m}:${pad(sec)}`;
+}
+
+const BOX_STYLE = "position: absolute; left: 50%; transform: translateX(-50%); z-index: 1000; max-width: 92%;" +
+  " background: rgba(255, 255, 255, 0.95); color: #1B1B1B; border: 2px solid #86145E; border-radius: 8px;" +
+  " box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4); font: 13px/1.35 sans-serif; padding: 4px 10px; cursor: pointer;";
+
+class WarningBox {
+  /**
+   * @param {L.Map} map
+   * @param {{now?: () => number}} [options]
+   */
+  constructor(map, options = {}) {
+    this.map = map;
+    this.now = options.now ?? (() => Date.now());
+    /** @type {Map<string, {el: HTMLElement, pinned: boolean, hover: boolean, pub: object}>} */
+    this.boxes = new globalThis.Map();
+    this.timer = undefined;
+  }
+
+  /**
+   * Bring the boxes up to date with the states.
+   * @param {object} hass
+   */
+  render(hass) {
+    const host = this.map?.getContainer?.();
+    if (!host) return;
+    const pubs = warningPublishers(hass?.states).filter((p) => p.rows.length > 0);
+    const keep = new Set(pubs.map((p) => p.id));
+    for (const [id, b] of this.boxes) {
+      if (!keep.has(id)) {
+        b.el.remove();
+        this.boxes.delete(id);
+      }
+    }
+    pubs.forEach((pub) => {
+      let b = this.boxes.get(pub.id);
+      if (!b) {
+        b = { el: this._make(pub.id), pinned: false, hover: false, pub };
+        host.appendChild(b.el);
+        this.boxes.set(pub.id, b);
+      }
+      b.pub = pub;
+      this._draw(b);
+    });
+    this._order = pubs.map((p) => p.id);
+    this._layout();
+    this._tick();
+  }
+
+  /**
+   * Stack the boxes down from the top, each under the one above at its drawn height, so an opened box is never
+   * covered by the next (two publishers since 2026-12-06; they sat 34 px apart before).
+   */
+  _layout() {
+    let y = BOX_TOP_PX;
+    for (const id of this._order ?? []) {
+      const b = this.boxes.get(id);
+      if (!b) continue;
+      b.el.style.top = `${y}px`;
+      y += (b.el.offsetHeight || BOX_MIN_HEIGHT_PX) + BOX_GAP_PX;
+    }
+  }
+
+  _make(id) {
+    const el = L$2.DomUtil.create("div", `${BOX_CLASS} leaflet-control`);
+    el.setAttribute("style", BOX_STYLE);
+    el.setAttribute("role", "region");
+    el.dataset.publisher = id;
+    L$2.DomEvent.disableClickPropagation(el);
+    L$2.DomEvent.disableScrollPropagation(el);
+    el.addEventListener("mouseenter", () => this._set(id, { hover: true }));
+    el.addEventListener("mouseleave", () => this._set(id, { hover: false }));
+    el.addEventListener("click", () => {
+      const b = this.boxes.get(id);
+      if (b) this._set(id, { pinned: !b.pinned });
+    });
+    return el;
+  }
+
+  _set(id, change) {
+    const b = this.boxes.get(id);
+    if (!b) return;
+    Object.assign(b, change);
+    this._draw(b);
+    this._layout();
+    this._tick();
+  }
+
+  /**
+   * @param {string} id the publisher's entity id
+   * @returns {boolean} whether the box shows its rows
+   */
+  isOpen(id) {
+    const b = this.boxes.get(id);
+    return Boolean(b && (b.pinned || b.hover));
+  }
+
+  _draw(b) {
+    const open = b.pinned || b.hover;
+    const now = this.now();
+    const head = `<div class="ltmc-warning-head"><b>${escapeHtml$2(b.pub.name)}</b> (${b.pub.rows.length})</div>`;
+    const rows = open ? b.pub.rows.map((r) => {
+      const left = r.at !== null ? countdown(r.at, now) : r.value;
+      const sub = [r.kind, r.sources].filter((x) => x).map(escapeHtml$2).join(" · ");
+      return `<div class="ltmc-warning-row"><b>${escapeHtml$2(r.title)}</b> <span class="ltmc-warning-left">${escapeHtml$2(left)}</span>` +
+        (sub ? `<div class="ltmc-warning-sub" style="font-size: 11px; color: #555;">${sub}</div>` : "") + "</div>";
+    }).join("") : "";
+    b.el.setAttribute("aria-expanded", String(open));
+    b.el.innerHTML = head + rows;
+  }
+
+  _tick() {
+    const any = [...this.boxes.values()].some((b) => b.pinned || b.hover);
+    if (any && this.timer === undefined) {
+      this.timer = setInterval(() => {
+        for (const b of this.boxes.values()) if (b.pinned || b.hover) this._draw(b);
+        if (![...this.boxes.values()].some((b) => b.pinned || b.hover)) this._stop();
+      }, TICK_MS);
+    } else if (!any) {
+      this._stop();
+    }
+  }
+
+  _stop() {
+    if (this.timer !== undefined) clearInterval(this.timer);
+    this.timer = undefined;
+  }
+
+  dispose() {
+    this._stop();
+    for (const b of this.boxes.values()) b.el.remove();
+    this.boxes.clear();
+  }
+}
+
+/**
  * People, devices and zones as Home Assistant's own map draws them (HA 2026.10,
  * "A whole new map"): the rules, without Leaflet or the DOM, so they can be
  * tested on their own.
@@ -35118,6 +36045,7 @@ class MapCard extends i {
     this.themeMode = this._config.themeMode;
     this.map = this._setupMap();
     this._setupCreditsToggle();
+    this._setupWarningBox();
     this._setupPathFollower();
     // redraw the map every time it resizes
     this.resizeObserver = this._setupResizeObserver();
@@ -35146,8 +36074,9 @@ class MapCard extends i {
     this.shapeLayersService = new ShapeLayersService(this.map, this._config.shapeLayers, this._config.shapeStyle, this.tileLayersService, { area: this._config.weatherArea });
     // Points on the map (D19): dots from a publisher's file, above the fills, below the markers.
     this.pointLayersService = new PointLayersService(this.map, this._config.pointLayers, this.tileLayersService, { area: this._config.weatherArea });
-    // A dot answers before a clickable shape under it: a shape's click never reaches the map (D19 rule 4).
-    this.shapeLayersService.pointsFirst = (cp) => this.pointLayersService?.openAt(cp) ?? false;
+    // A marker or a dot over a clickable shape answers its click alone; the shape stays shut (D12 as amended
+    // 2026-12-09, D19 rule 4 with it). A shape's click never reaches the map, so the shape asks.
+    this.shapeLayersService.over = (e) => answerOver(this.map, e, this.pointLayersService);
     // The weather radar overlay (D13): one layer, its own pane under the fills.
     this.radarOverlayService = new RadarOverlayService(this.map, this._config.weatherRadar, this.tileLayersService, { area: this._config.weatherArea });
     // Lightning (D14): its own pane right above the radar's.
@@ -35223,6 +36152,7 @@ class MapCard extends i {
       this.radarOverlayService?.render(this.hass);
       this.entitiesRenderService.render(this.hass);
       this.presenceRenderService?.render(this.hass);
+      this.warningBox?.render(this.hass);
       this.initialViewRenderService.render();
 
       if (!this.hasError && this.hadError) {
@@ -35454,9 +36384,24 @@ class MapCard extends i {
     }
   }
 
+  /**
+   * The countdown box at the top of the map (06_MAP_CONTRACT.md D4j `warning_list`, util/WarningBox.js). A failure
+   * never stops the map: the card then draws no box.
+   */
+  _setupWarningBox() {
+    try {
+      this.warningBox = new WarningBox(this.map);
+    } catch (e) {
+      Logger.warn(`[MapCard] warning box not set up: ${e}`);
+      this.warningBox = undefined;
+    }
+  }
+
   _teardown() {
     this.creditsToggle?.dispose();
     this.creditsToggle = undefined;
+    this.warningBox?.dispose();
+    this.warningBox = undefined;
     this.pathFollower?.dispose();
     this.pathFollower = undefined;
     this.resizeObserver?.disconnect();
@@ -36125,6 +37070,68 @@ function ringStyle(color, ringColor, ringWidth) {
 }
 
 /**
+ * The pill's label width estimate, CSS px a character, and its padding each side (06_MAP_CONTRACT.md D4a-pill).
+ * Estimated, not measured per label: the label's font is the disc's, the same on every marker; seen to fit five
+ * characters at 28 px on the look page (2026-11-28).
+ */
+const PILL_CHAR_PX = 8.4;
+const PILL_PAD_PX = 9;
+
+/**
+ * The pill's width for its label at height `h` (D4a-pill): wide enough for the text and its padding, never narrower
+ * than tall.
+ * @param {*} title the label
+ * @param {number} h the marker's size, the pill's height
+ * @returns {number}
+ */
+function pillWidthPx(title, h) {
+  const n = String(title ?? "").length;
+  return Math.max(h, Math.round(n * PILL_CHAR_PX + 2 * PILL_PAD_PX));
+}
+
+/**
+ * Distance from a pill's centre to its outer edge along a bearing (0 = north, clockwise), for a stadium `w` wide and
+ * `h` tall: on a flat side, or on an end's half circle. A circle (w = h) gives h / 2 at every bearing.
+ * @param {*} deg degrees, any number (accumulated angles allowed); not a number: north
+ * @param {number} w
+ * @param {number} h
+ * @returns {number}
+ */
+function pillEdgePx(deg, w, h) {
+  const a = w / 2, b = h / 2, c = Math.max(0, a - b), t = ((Number(deg) || 0) * Math.PI) / 180;
+  const ux = Math.abs(Math.sin(t)), uy = Math.abs(Math.cos(t));
+  if (uy > 1e-9 && (b / uy) * ux <= c + 1e-9) return b / uy;
+  return ux * c + Math.sqrt(Math.max(0, ux * ux * c * c - c * c + b * b));
+}
+
+/**
+ * The shift that centres a pill wider than tall on Leaflet's icon box, which is `size` square and anchored at its
+ * centre (Entity's DivIcon): the marker starts at the box's left edge, so without it a pill is drawn (w - size) / 2
+ * east of its position.
+ * @param {number} w the pill's width
+ * @param {number} size
+ * @returns {string} a CSS declaration, or "" when the pill is no wider than the box
+ */
+function pillLeftStyle(w, size) {
+  return w > size ? ` left: ${+((size - w) / 2).toFixed(2)}px;` : "";
+}
+
+/**
+ * The stall pulse round a pill grows by the same pixels on every side, as round a disc: its box (the pill and `out`
+ * px all round) is scaled 1.8 tall (1.4 held still, reduced motion, LATENESS_CSS), so the horizontal scale is
+ * 1 + (s - 1) x height / width. Seen 2026-11-28: a plain scale(1.4) of a 70 x 38 box ran into the delay badge.
+ * @param {number} w the pill's width
+ * @param {number} size
+ * @param {number} out how far outside the pill the pulse's box starts, px
+ * @returns {string} CSS custom properties, or "" when the pill is no wider than tall
+ */
+function pillPulseStyle(w, size, out) {
+  if (!(w > size)) return "";
+  const k = (size + 2 * out) / (w + 2 * out);
+  return ` --ltmc-pulse-sx: ${+(1 + 0.8 * k).toFixed(3)}; --ltmc-pulse-sx-rm: ${+(1 + 0.4 * k).toFixed(3)};`;
+}
+
+/**
  * The arrow's drawn size in CSS px for a marker of `size`: width 0.45 x size,
  * never under 8, and three quarters of that tall. One rule for the arrow and
  * for the delay badge, which must clear it.
@@ -36144,10 +37151,11 @@ function arrowSize(size) {
  * @param {number} size the disc
  * @param {boolean} hasArrow whether an arrow is drawn
  * @param {string} [ringWidth] the ring-width attribute
+ * @param {number} [width] the marker's width where it is wider than `size` (a pill, D4a-pill); else the disc's
  * @returns {number}
  */
-function badgeMinWidth(size, hasArrow, ringWidth) {
-  const disc = Number.isFinite(size) && size > 0 ? size : 0;
+function badgeMinWidth(size, hasArrow, ringWidth, width) {
+  const disc = Number.isFinite(width) && width > 0 ? width : Number.isFinite(size) && size > 0 ? size : 0;
   if (!hasArrow) return disc;
   return disc + 2 * (arrowSize(size).h + drawnBorderPx(ringWidthPx(ringWidth)));
 }
@@ -36441,6 +37449,9 @@ class MapCardEntityMarker extends i {
       'size': {type: Number},
       'tapAction': {type: Object, attribute: 'tap-action'},
       'info': {type: String, attribute: 'info'},
+      'markerState': {type: String, attribute: 'state'},
+      'noCourse': {type: String, attribute: 'no-course'},
+      'pictureArrow': {type: String, attribute: 'picture-arrow'},
       'extraCssClasses': {type: String, attribute: 'extra-css-classes'},
     };
   }
@@ -36456,7 +37467,10 @@ class MapCardEntityMarker extends i {
    */
   render() {
     const alt = this._alternateLook();
-    if (!alt) return this._renderLook();
+    if (!alt) {
+      const over = this._threatOverlay();
+      return over === "" ? this._renderLook() : b`${this._renderLook()}${over}`;
+    }
     const a = this._renderLook();
     const b$1 = this._withLook(alt.look, () => this._renderLook());
     const cycle = 2 * alt.s;
@@ -36556,6 +37570,23 @@ class MapCardEntityMarker extends i {
           ${this._maple()}
           ${tag ? this._tag() : this._arrow()}
           ${tag ? this._delayOpposite() : this._inner()}
+        </div>
+      `;
+    }
+    if (this.shape === "pill" && !this.picture && !this.icon) {
+      // The pill (D4a-pill, 2026-11-28): the disc's fill, ring and inner ring on a stadium `size` tall and as
+      // wide as its label, centred on the icon box; the arrow on the stadium's edge. With its label as a heading
+      // tag there is nothing inside it, so it stays `size` wide and the tag and delay sit as on the disc.
+      const pw = tag ? this.size : pillWidthPx(this.title, this.size);
+      return b`
+        <div
+          class="marker pill ${this.extraCssClasses ? this.extraCssClasses : ""}"
+          style="background-color: ${this.color}; ${ringStyle(this.color, this.ringColor, this.ringWidth)}${innerRingStyle(this.innerRingColor, this.innerRingWidth)} ${labelTextStyle(this.color, this.labelColor, this.labelOutline)} height: ${this.size}px; width: ${pw}px;${pillLeftStyle(pw, this.size)}"
+          @click=${this._badgeTap}
+          >
+          ${this._pulse(pw)}
+          ${tag ? this._tag() : this._pillArrow(pw)}
+          ${tag ? this._delayOpposite() : this._inner(pw)}
         </div>
       `;
     }
@@ -36754,6 +37785,118 @@ class MapCardEntityMarker extends i {
   }
 
   /**
+   * What is drawn OVER a threat's picture (06_MAP_CONTRACT.md D4a-state, D2 `course_source`; util/Threat.js): a
+   * presumed course's hollow arrow outside the disc, an X when eliminated, a signal-lost badge when lost, a "?" with no course. A
+   * sibling of the disc, so the disc's clipping does not cut it; it covers the icon's box and takes no pointer.
+   * Empty for every other marker, which then renders exactly as before.
+   * @returns {unknown}
+   */
+  _threatOverlay() {
+    if (!this.picture) return "";
+    const s = Number(this.size) > 0 ? Number(this.size) : 24;
+    const arrow = this.pictureArrow === "true" ? this._threatArrow(s) : "";
+    const x = this.markerState === "eliminated" ? this._threatX(s) : "";
+    const badge = this.markerState === "lost" ? this._lostBadge(s) : "";
+    const q = this.noCourse === "true" ? this._noCourse(s) : "";
+    if (arrow === "" && x === "" && badge === "" && q === "") return "";
+    return b`<div class="threat-overlay" style="width: ${s}px; height: ${s}px;">${arrow}${x}${badge}${q}</div>`;
+  }
+
+  /**
+   * A presumed course (D2 `course_source: presumed`): a HOLLOW arrow, outline only, the ink over a white casing, just
+   * outside the disc, turned by `arrow` (the threat's course_deg, or the dashboard's arrow_attribute). A reported
+   * course has none: the picture turns to it (decided 2026-12-03 18:00).
+   * @param {number} s the marker's size
+   * @returns {unknown}
+   */
+  _threatArrow(s) {
+    const style = arrowStyle(this.arrow, this.rotationTransition);
+    if (!style) return "";
+    const { w, h } = arrowSize(s);
+    return b`
+      <div class="arrow-frame" style="${style}">
+        <svg class="arrow threat-arrow" width="${w}" height="${h}" viewBox="0 0 10 7.5"
+             style="top: ${-h - 2}px; margin-left: ${-w / 2}px; overflow: visible;">
+          <path d="M5 1.2 L8.8 6.6 L1.2 6.6 Z" fill="none" stroke="${THREAT_CASING}" stroke-width="${HOLLOW_CASING}"
+                stroke-linejoin="round"></path>
+          <path d="M5 1.2 L8.8 6.6 L1.2 6.6 Z" fill="none" stroke="${THREAT_INK}" stroke-width="${HOLLOW_LINE}"
+                stroke-linejoin="round"></path>
+        </svg>
+      </div>`;
+  }
+
+  /**
+   * The X over an eliminated threat.
+   * @param {number} s the marker's size
+   * @returns {unknown}
+   */
+  _threatX(s) {
+    return b`
+      <svg class="threat-x" width="${s}" height="${s}" viewBox="0 0 100 100">
+        <path d="M18 18 L82 82 M82 18 L18 82" stroke="${THREAT_CASING}" stroke-width="20" stroke-linecap="round"></path>
+        <path d="M18 18 L82 82 M82 18 L18 82" stroke="${THREAT_INK}" stroke-width="12" stroke-linecap="round"></path>
+      </svg>`;
+  }
+
+  /**
+   * The signal-lost badge over the upper-right corner, three-fifths of the marker across and never under 18 px
+   * (decided 2026-12-03 18:00: readable at map size).
+   * @param {number} s the marker's size
+   * @returns {unknown}
+   */
+  _lostBadge(s) {
+    const d = Math.max(LOST_BADGE_MIN, Math.round(s * LOST_BADGE_SCALE));
+    return b`
+      <svg class="threat-lost" width="${d}" height="${d}" viewBox="-10 -10 20 20" style="right: ${-Math.round(d * 0.3)}px; top: ${-Math.round(d * 0.3)}px;">
+        <circle r="9" fill="${THREAT_CASING}" stroke="${THREAT_INK}" stroke-width="1.4"></circle>
+        <circle cy="2" r="1.3" fill="${THREAT_INK}"></circle>
+        <path d="M-3 2 A3 3 0 0 1 3 2 M-6 2 A6 6 0 0 1 6 2" fill="none" stroke="${THREAT_INK}" stroke-width="1.5"></path>
+        <path d="M-7 6 L7 -7" stroke="#C62828" stroke-width="1.8" stroke-linecap="round"></path>
+      </svg>`;
+  }
+
+  /**
+   * The "?" with no course, a white disc at the centre.
+   * @param {number} s the marker's size
+   * @returns {unknown}
+   */
+  _noCourse(s) {
+    const d = Math.max(12, Math.round(s * 0.48));
+    return b`
+      <svg class="threat-q" width="${d}" height="${d}" viewBox="-10 -10 20 20" style="left: ${(s - d) / 2}px; top: ${(s - d) / 2}px;">
+        <circle r="9" fill="${THREAT_CASING}" stroke="${THREAT_INK}" stroke-width="1.4"></circle>
+        <text y="5" text-anchor="middle" font-size="14" font-weight="700" font-family="sans-serif" fill="${THREAT_INK}">?</text>
+      </svg>`;
+  }
+
+  /**
+   * The pill's arrow (D4a-pill): its frame is a square as wide as the pill, centred on it and turned as the disc's;
+   * the arrow sits on the stadium's outer edge along the bearing (pillEdgePx), not on a circle. Colours as the
+   * disc's arrow. Nothing without an angle.
+   * @param {number} pw the pill's width
+   * @returns {unknown}
+   */
+  _pillArrow(pw) {
+    const style = arrowStyle(this.arrow, this.rotationTransition);
+    if (!style) return "";
+    const own = typeof this.arrowColor === "string" ? this.arrowColor.trim() : "";
+    const c = typeof this.color === "string" ? this.color.trim() : "";
+    const fill = own !== "" ? own : c !== "" && c.toLowerCase() !== "transparent" ? c : "currentColor";
+    const ol = typeof this.arrowOutline === "string" ? this.arrowOutline.trim() : "";
+    const stroke = ol !== "" ? ol : "rgba(0, 0, 0, 0.8)";
+    const { w, h } = arrowSize(this.size);
+    const d = pillEdgePx(this.arrow, pw, this.size);
+    return b`
+      <div class="arrow-frame" style="${style} inset: auto; left: 50%; top: 50%; width: ${pw}px; height: ${pw}px; margin-left: ${-pw / 2}px; margin-top: ${-pw / 2}px;">
+        <svg class="arrow" width="${w}" height="${h}" viewBox="0 0 10 7.5"
+             style="top: ${+(pw / 2 - d - h).toFixed(2)}px; margin-left: ${-w / 2}px;">
+          <path d="M5 0.6 L9.4 6.9 L0.6 6.9 Z" fill="${fill}"
+                stroke="${stroke}" stroke-width="1" stroke-linejoin="round"></path>
+        </svg>
+      </div>`;
+  }
+
+  /**
    * The star itself, under the label: the outer star in the ring colour (the
    * emitter's `marker_ring_color`, else the fill) with a thin white outline,
    * and the inside star, half its area, in the fill (`marker_color`).
@@ -36790,7 +37933,12 @@ class MapCardEntityMarker extends i {
       </svg>`;
   }
 
-  _inner() {
+  /**
+   * What is inside the marker: a picture, an icon, or the label with its delay badge.
+   * @param {number} [width] the marker's width where it is wider than its size (a pill)
+   * @returns {unknown}
+   */
+  _inner(width) {
     if(this.picture) {
       const hasLabel = shouldOverlayPictureLabel(this.prefix, this.suffix, this.label);
       return b`
@@ -36810,13 +37958,13 @@ class MapCardEntityMarker extends i {
     if (!this.prefix && !this.suffix) {
       const scale = this.shape === "star" ? starLabelScale(this.title) : 1;
       return this._withBadge(scale === 1 ? this.title
-        : b`<span class="star-label" style="font-size: ${Math.round(scale * 100)}%;">${this.title}</span>`);
+        : b`<span class="star-label" style="font-size: ${Math.round(scale * 100)}%;">${this.title}</span>`, width);
     } else {
       return this._withBadge(b`
         <span class="prefix" style="display: ${this.prefix ? 'initial' : 'none'}">${this.prefix}</span>
         ${this.title}
         <span class="suffix" style="display: ${this.suffix ? 'initial' : 'none'}">${this.suffix}</span>
-      `);
+      `, width);
     }
   }
 
@@ -36830,9 +37978,10 @@ class MapCardEntityMarker extends i {
    * Without a badge the label is returned untouched, so a train on time is
    * drawn exactly as before.
    * @param {unknown} label
+   * @param {number} [width] the marker's width where it is wider than its size (a pill): the box is at least that
    * @returns {unknown}
    */
-  _withBadge(label) {
+  _withBadge(label, width) {
     const text = typeof this.delayBadge === "string" ? this.delayBadge.trim() : "";
     const color = latenessColor(this.delayLevel);
     if (text === "" || color === "") return label;
@@ -36843,7 +37992,7 @@ class MapCardEntityMarker extends i {
     // put it on that train's eastward arrow.
     // (A picture marker never gets here: _inner() draws its own label.)
     const hasArrow = Boolean(arrowStyle(this.arrow, this.rotationTransition));
-    const minW = badgeMinWidth(this.size, hasArrow, this.ringWidth);
+    const minW = badgeMinWidth(this.size, hasArrow, this.ringWidth, width);
     return b`<span class="label-with-badge" style="min-width: ${minW}px;">${label}<span class="delay-badge" style="color: ${color}; text-shadow: ${LABEL_OUTLINE};">${text}</span></span>`;
   }
 
@@ -36852,16 +38001,17 @@ class MapCardEntityMarker extends i {
    * outside the disc and its halo, in the lateness colour, growing and fading;
    * a still ring under prefers-reduced-motion. The fill and the halo do not
    * change. Not on a picture marker, which clips its overflow.
+   * @param {number} [width] a pill's width: its pulse grows by the same pixels on every side (pillPulseStyle)
    * @returns {unknown}
    */
-  _pulse() {
+  _pulse(width) {
     if (this.pulse !== "true" || (this.picture && !this._bare())) return "";
     const color = latenessColor(this.delayLevel);
     if (color === "") return "";
     // The ring is inside the border box: start the pulse 2 px outside the
     // DRAWN halo, whatever its width.
     const out = drawnBorderPx(ringWidthPx(this.ringWidth)) + 2;
-    return b`<div class="stall-pulse" style="inset: ${-out}px; border-color: ${color};"></div>`;
+    return b`<div class="stall-pulse" style="inset: ${-out}px; border-color: ${color};${width ? pillPulseStyle(width, this.size, out) : ""}"></div>`;
   }
 
   static get styles() {
@@ -36892,6 +38042,22 @@ class MapCardEntityMarker extends i {
       }
       .marker.picture {
         overflow: hidden;
+      }
+      /* A threat's overlay (util/Threat.js): over the icon's box, beside the clipped disc, no pointer. */
+      .threat-overlay {
+        position: absolute;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+        overflow: visible;
+      }
+      .threat-x, .threat-lost, .threat-q {
+        position: absolute;
+        overflow: visible;
+      }
+      .threat-x {
+        left: 0;
+        top: 0;
       }
       /* D4a-picture: a bare picture is not clipped, so its tag, delay and
          pulse outside the marker show. */
@@ -36932,6 +38098,27 @@ class MapCardEntityMarker extends i {
         border-radius: 0;
         font-weight: 700;
         isolation: isolate;
+      }
+      /* D4a-pill: a stadium; the render sets its width and centres it on the icon box. The stall pulse follows its
+         shape (LATENESS_CSS's 50% would be an ellipse round a pill). */
+      .marker.pill {
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .marker.pill .stall-pulse {
+        border-radius: 999px;
+        animation-name: ltmc-stall-pulse-pill;
+      }
+      @keyframes ltmc-stall-pulse-pill {
+        0% { transform: scale(1); opacity: 1; }
+        80% { transform: scale(var(--ltmc-pulse-sx, 1.8), 1.8); opacity: 0; }
+        100% { transform: scale(var(--ltmc-pulse-sx, 1.8), 1.8); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .marker.pill .stall-pulse {
+          animation: none;
+          transform: scale(var(--ltmc-pulse-sx-rm, 1.4), 1.4);
+        }
       }
       .alt-wrap {
         position: relative;

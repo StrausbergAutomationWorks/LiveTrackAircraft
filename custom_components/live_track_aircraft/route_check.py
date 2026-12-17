@@ -250,6 +250,21 @@ _RANK = {PLAUSIBLE: 0, UNCHECKED: 1, IMPLAUSIBLE: 2}
 AHEAD_DEG = 90.0
 
 
+def no_fit_fields(leg, considered, routes_current):
+    """What is published when NO leg on file fits the aircraft (backlog 281, 2026-10-06 and 2026-12-16).
+
+    choose_leg returns its best-ranked leg even then, with verdict IMPLAUSIBLE. That leg is not the flight in the
+    air, so none of it is published: no airports, names, zones, source or arrival time. `route_check: implausible`
+    is what the map card turns into "New route < 24hrs old", so it is published only while the route file is under
+    24 hours old (routes.RouteStore.is_current). With an older file the text would be a guess, and the aircraft
+    carries no route field at all, as if the file did not know the call sign.
+    """
+    if not routes_current:
+        return {}
+    return {"route_check": IMPLAUSIBLE, "route_check_rule": leg["route_check_rule"],
+            "route_candidates": considered}
+
+
 def _angle_diff(a, b):
     return abs((a - b + 180.0) % 360.0 - 180.0)
 

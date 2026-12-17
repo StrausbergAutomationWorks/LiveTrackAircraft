@@ -46,7 +46,7 @@ from .airlines import airline_short, lookup_operator
 from .registrations import from_feed_flags, lookup_government, lookup_owner, prettify_owner
 from .routes import RouteStore
 from .airports import AirportStore
-from .route_check import FILED, choose_leg, set_loop_safe
+from .route_check import FILED, IMPLAUSIBLE, choose_leg, no_fit_fields, set_loop_safe
 from .lookups import PollLookups, resolve as resolve_lookups
 from .adsbdb import choose as adsbdb_choose
 from .airport_display import shown_code, shown_name
@@ -512,9 +512,11 @@ class AircraftCoordinator(DataUpdateCoordinator):
         # destination lies AHEAD on the course - which is what separates A-B
         # from B-A. Before this, the most-observed leg was published unchecked.
         #
-        # ! AN IMPLAUSIBLE ROUTE IS FLAGGED, NOT HIDDEN - Lee, 2026-09-22, to
-        # work on problems. route_check says which: plausible | unchecked |
-        # implausible. Whether to suppress implausible routes is a later call.
+        # ! A ROUTE THAT DOES NOT FIT IS NOT PUBLISHED (backlog 281,
+        # 2026-10-06; until 0.1.8 it was flagged and shown). Only
+        # `route_check: implausible` is, which the map card turns into
+        # "New route < 24hrs old", and only while the route file is itself
+        # under 24 hours old (2026-12-16) - route_check.no_fit_fields.
         #
         # ! FILED routes are judged with the FILED profile (Lee, 2026-09-22):
         # filed flight plans are current, so they carry more weight than a
@@ -545,7 +547,7 @@ class AircraftCoordinator(DataUpdateCoordinator):
         # more weight. The answer comes from the in-memory cache; a callsign
         # not asked yet is queued and gets its route on a later poll. Judged
         # with the strict SCHEDULE profile and published only when PLAUSIBLE
-        # (adsbdb.choose) - unlike a filed route, which is flagged.
+        # (adsbdb.choose).
         if not leg and self.adsbdb is not None:
             leg, verdict, considered = adsbdb_choose(
                 self.adsbdb.route(obs.callsign, latest[2]), lk.airport,
@@ -553,7 +555,9 @@ class AircraftCoordinator(DataUpdateCoordinator):
                 None if obs.altitude_m is None else obs.altitude_m * 3.28084,
                 obs.course_deg, vertical_rate_ms=obs.vertical_rate_ms, now=latest[2])
             source = "adsbdb"
-        if leg:
+        if leg and verdict == IMPLAUSIBLE:
+            rec.update(no_fit_fields(leg, considered, lk.routes_current))
+        elif leg:
             # ! The codes and names are what is SHOWN (airport_display.py,
             # Lee 2026-10-19: KDJT/DJT published as KPBI/PBI, named Palm Beach
             # International Airport). Everything above used the codes as
@@ -577,9 +581,8 @@ class AircraftCoordinator(DataUpdateCoordinator):
             for key in ("origin_tz", "destination_tz"):
                 if leg.get(key):
                     rec[key] = leg[key]
-            # Lee 2026-10-03: an ETA by Flights Above's method (eta.py),
-            # published for every chosen leg, implausible ones included: the
-            # card marks those "?" rather than hiding them.
+            # An ETA by Flights Above's method (eta.py, 2026-10-03), for every
+            # leg that gets this far.
             eta = estimated_arrival(leg, here[0], here[1], obs.speed_kmh,
                                     obs.emitter_category, latest[2])
             if eta is not None:

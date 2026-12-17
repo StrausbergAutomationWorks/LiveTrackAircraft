@@ -21,7 +21,7 @@ holde øje med militærfly i områder, du angiver.
 > fly. Mangler dit? [Foreslå det](#hjælp-den-med-at-vokse), eller tilføj det
 > selv: vi hjælper dig med det.
 
-**Status: 0.1.7, udgivet.** I Markedspladsens katalog ([installér den
+**Status: 0.1.8, udgivet.** I Markedspladsens katalog ([installér den
 nedenfor](#installation-trin-for-trin)).
 
 Originalt arbejde af StrausbergAutomationWorks. Ikke tilknyttet eller
@@ -332,9 +332,10 @@ overvågningsområder:**
 
 1. **Indstillinger → Automatiseringer & scener → Tilføj automatisering →
    Opret ny automatisering**.
-2. **Når**: **Tilføj udløser** → **Entitet** → **Numerisk tilstand**. Vælg
-   entiteten **Aircraft in range**, **Egenskab** **Military in areas**
-   (`military_in_areas`) og **Over** `0`.
+2. **Når**: **Tilføj udløser**, skriv `numerisk` i søgefeltet, og vælg
+   **Numerisk tilstand krydser tærskel**. Vælg **Entitet** **Aircraft in
+   range**, **Egenskab** **Military in areas** (`military_in_areas`), og skriv
+   `0` under **Over**, **Fast tal**.
 3. **Så gør**: **Tilføj handling**, søg efter din telefons
    notifikationshandling (den bærer din telefons navn), og skriv en besked,
    for eksempel:
@@ -425,8 +426,10 @@ lufthavnes navne, og en anslået ankomsttid. Den kommer fra to steder:
 1. **FiledRoutesDB**, en offentlig fil med flyveplaner indleveret til FAA
    (USA), bygget og udgivet af StrausbergAutomationWorks og hentet én gang om
    dagen. Hver rute kontrolleres mod, hvor flyet er, og den vej, det flyver.
-   En rute, der ikke passer, vises alligevel og markeres som ikke-passende i
-   `route_check`.
+   En rute, der ikke passer, vises ikke. Boksen siger i stedet **New route <
+   24hrs old** (ny rute, under 24 timer gammel), og `route_check` er
+   `implausible`: filen bygges på ny hver dag, så en rute, den mangler, er som
+   regel ny. Når filen er et døgn gammel, vises ingen af delene.
 2. **adsbdb**, som kun spørges, når FiledRoutesDB ikke har en rute for
    kaldesignalet, én gang pr. kaldesignal. Dens svar vises kun, når det passer
    med, hvor flyet faktisk er.
@@ -690,7 +693,7 @@ som enhver hjemmeside gør.
 | adsb.lol | de samme forespørgsler, kun så længe adsb.fi ikke svarer | det samme |
 | adsbdb | én forespørgsel pr. nyt kaldesignal for et rutefly, som FiledRoutesDB ikke har en rute for, med mindst 1 sekunds mellemrum; et svar gemmes i 30 dage, et "ingen rute" i 24 timer. Svar gemmes kun i hukommelsen | spørges ikke igen i 15 minutter; alle forespørgsler holder pause i 15 minutter efter HTTP 429 |
 | Planespotters.net | én forespørgsel efter et flys foto første gang, nogen peger på det, og derefter ingen for det fly i 12 timer. Svar gemmes kun i hukommelsen. Selve fotoet henter browseren, der viser kortet | efter HTTP 429 spørges der ikke efter fotos i den tid, Planespotters.net beder om, eller i 10 minutter; efter HTTP 403 i et døgn |
-| FiledRoutesDB, fra GitHub | en lille kontrolsumfil én gang om dagen, efter kl. 14:00 Chicago-tid (USA); selve filen, omkring 4,6 MB, kun når den er ændret | prøves igen en time senere; den kopi, du har, bliver brugt, indtil den udløber |
+| FiledRoutesDB, fra GitHub | en lille kontrolsumfil én gang om dagen, efter kl. 19:00 UTC; selve filen, omkring 4,6 MB, kun når den er ændret | prøves igen en time senere; den kopi, du har, bliver brugt, indtil den udløber |
 | AirportZones, fra GitHub | en lille kontrolsumfil én gang om dagen; selve tabellen, omkring 4,8 MB, kun når den er ændret | prøves igen en time senere; den kopi, du har, bliver brugt |
 | EnforcementAircraft, fra GitHub | en lille kontrolsumfil én gang i timen; selve listen, lille, kun når den er ændret | den kopi, du har, bliver brugt |
 | FAA's luftfartøjsregister (USA) | registret, omkring 73 MB, én gang hver 7. dag, fra `registry.faa.gov` | prøves igen næste dag; den kopi, du har, bliver brugt |

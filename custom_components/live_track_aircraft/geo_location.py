@@ -110,7 +110,9 @@ _PASSTHROUGH = (
     "destination_name",
     "route_observations",
     "route_source",
-    # route verification (route_check.choose_leg) and the airport table's zones
+    # route verification (route_check.choose_leg) and the airport table's zones. When no leg on file fits, the
+    # first two and route_candidates are the only route keys, and only while the file is under a day old
+    # (route_check.no_fit_fields, backlog 281)
     "route_check",
     "route_check_rule",
     "route_time_check",
@@ -259,3 +261,12 @@ class Aircraft(GeolocationEvent):
         self.async_on_remove(
             self._coordinator.async_add_listener(self.async_write_ha_state)
         )
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """An entity ID change happens in place (Home Assistant 2026.11, required by 2027.11; backlog 322).
+
+        Nothing here is keyed on the entity_id: the listener is the coordinator's and the record is found by hex.
+        Defining this is what tells Home Assistant not to remove and re-add the entity.
+        """
+        super().async_entity_id_changed(old_entity_id)

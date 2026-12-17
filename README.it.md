@@ -22,7 +22,7 @@ sorvegliare gli aerei militari nelle zone che indichi.
 > [Suggeriscilo](#aiutaci-a-farlo-crescere), o aggiungilo tu: ti aiuteremo a
 > farlo.
 
-**Stato: 0.1.7, pubblicato.** Nel catalogo del Marketplace ([installalo più
+**Stato: 0.1.8, pubblicato.** Nel catalogo del Marketplace ([installalo più
 sotto](#installazione-passo-dopo-passo)).
 
 Opera originale di StrausbergAutomationWorks. Non affiliato a, né approvato
@@ -339,9 +339,11 @@ di sorveglianza militare:**
 
 1. **Impostazioni → Automazioni e scenari → Crea automazione → Crea una nuova
    automazione**.
-2. **Quando**: **Aggiungi attivazione** → **Entità** → **Stato numerico**.
-   Scegli l'entità **Aircraft in range**, l'**Attributo** **Military in
-   areas** (`military_in_areas`) e **Maggiore di** `0`.
+2. **Quando**: **Aggiungi attivazione**, scrivi `numerico` nella casella di
+   ricerca e scegli **Stato numerico oltre la soglia**. Scegli l'**Entità**
+   **Aircraft in range**, l'**Attributo** **Military in areas**
+   (`military_in_areas`) e, in **Maggiore di**, **Numero fisso**, inserisci
+   `0`.
 3. **Allora**: **Aggiungi azione**, cerca l'azione di notifica del tuo
    telefono (porta il nome del tuo telefono) e scrivi un messaggio, per
    esempio:
@@ -435,8 +437,11 @@ dei due aeroporti, e un orario di arrivo stimato. Viene da due posti:
 1. **FiledRoutesDB**, un file pubblico dei piani di volo presentati alla FAA
    (Stati Uniti), costruito e pubblicato da StrausbergAutomationWorks e
    scaricato una volta al giorno. Ogni rotta è verificata rispetto a dove si
-   trova l'aereo e alla direzione in cui vola. Una rotta che non torna è
-   comunque mostrata, e segnata come non corrispondente in `route_check`.
+   trova l'aereo e alla direzione in cui vola. Una rotta che non torna non è
+   mostrata. Al suo posto il riquadro dice **New route < 24hrs old** (rotta
+   nuova, da meno di 24 ore) e `route_check` vale `implausible`: il file viene
+   ricostruito ogni giorno, quindi una rotta che manca è di solito nuova.
+   Quando il file ha un giorno, non compare né l'uno né l'altro.
 2. **adsbdb**, interpellato solo quando FiledRoutesDB non ha una rotta per il
    nominativo, una volta per nominativo. La sua risposta è mostrata solo
    quando corrisponde a dove si trova davvero l'aereo.
@@ -705,7 +710,7 @@ sito web.
 | adsb.lol | le stesse richieste, solo finché adsb.fi non risponde | lo stesso |
 | adsbdb | una richiesta per ogni nuovo nominativo di linea per cui FiledRoutesDB non ha una rotta, ad almeno 1 secondo l'una dall'altra; una risposta si tiene 30 giorni, un "nessuna rotta" 24 ore. Le risposte si tengono solo in memoria | non viene richiesto di nuovo per 15 minuti; tutte le richieste si fermano 15 minuti dopo un HTTP 429 |
 | Planespotters.net | una richiesta per la foto di un aereo la prima volta che qualcuno lo punta, poi nessuna per quell'aereo per 12 ore. Le risposte si tengono solo in memoria. La foto stessa la carica il browser che mostra la mappa | dopo un HTTP 429 non si chiede nessuna foto per il tempo che chiede Planespotters.net, o per 10 minuti; dopo un HTTP 403, per un giorno |
-| FiledRoutesDB, da GitHub | un piccolo file di checksum una volta al giorno, dopo le 14:00 ora di Chicago (Stati Uniti); il file stesso, circa 4,6 MB, solo quando è cambiato | si riprova un'ora dopo; la copia che hai resta in uso finché non scade |
+| FiledRoutesDB, da GitHub | un piccolo file di checksum una volta al giorno, dopo le 19:00 UTC; il file stesso, circa 4,6 MB, solo quando è cambiato | si riprova un'ora dopo; la copia che hai resta in uso finché non scade |
 | AirportZones, da GitHub | un piccolo file di checksum una volta al giorno; la tabella stessa, circa 4,8 MB, solo quando è cambiata | si riprova un'ora dopo; la copia che hai resta in uso |
 | EnforcementAircraft, da GitHub | un piccolo file di checksum una volta all'ora; l'elenco stesso, piccolo, solo quando è cambiato | la copia che hai resta in uso |
 | Registro degli aeromobili della FAA (Stati Uniti) | il registro, circa 73 MB, una volta ogni 7 giorni, da `registry.faa.gov` | si riprova il giorno dopo; la copia che hai resta in uso |

@@ -34,13 +34,15 @@ from .route_check import warm_zones
 class PollLookups:
     """One poll's answers, by the exact key _record will ask with."""
 
-    __slots__ = ("_legs", "_times", "_airports", "_owners")
+    __slots__ = ("_legs", "_times", "_airports", "_owners", "routes_current")
 
     def __init__(self) -> None:
         self._legs: dict[Any, list] = {}
         self._times: dict[Any, dict] = {}
         self._airports: dict[Any, dict | None] = {}
         self._owners: dict[Any, Any] = {}
+        # Whether the route file is under a day old (routes.RouteStore.is_current, backlog 281).
+        self.routes_current = False
 
     def legs(self, callsign) -> list:
         return self._legs.get(callsign, [])
@@ -63,7 +65,7 @@ def resolve(routes, airports, owner_lookup: Callable[[Any], Any] | None,
             observations: Iterable, extra_codes: Iterable = ()) -> PollLookups:
     """BLOCKS: run it in the executor. One PollLookups for these observations.
 
-    routes       : routes.RouteStore (legs, leg_times)
+    routes       : routes.RouteStore (legs, leg_times, is_current)
     airports     : airports.AirportStore (lookup)
     owner_lookup : registrations.lookup_owner, or None
     observations : anything with .callsign and .identity
@@ -72,6 +74,10 @@ def resolve(routes, airports, owner_lookup: Callable[[Any], Any] | None,
     each store already does; nothing raises out of here.
     """
     out = PollLookups()
+    try:
+        out.routes_current = bool(routes.is_current()) if routes is not None else False
+    except Exception:  # noqa: BLE001 - a store fault is "not known to be current", never a failed poll
+        out.routes_current = False
     codes: set = set()
     for obs in observations:
         cs = getattr(obs, "callsign", None)

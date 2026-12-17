@@ -5,7 +5,7 @@
 2. No SQLite or stat on the event loop per aircraft: one executor job per poll (lookups.resolve), _record reads
    only its PollLookups.
 3. No first ZoneInfo on the loop: route_check builds zones only in warm_zones once loop-safe; route_download's
-   Chicago zone is a module constant.
+   clock is UTC and builds none.
 4. The icon view's file lookup runs in the executor job with the render.
 5. saw-livetrack 0.2.42 or later (the map card writes only its own resource rows): test_adsblol_key.py and
    test_enforcement.py pin the manifest line.
@@ -237,10 +237,9 @@ class Zones(unittest.TestCase):
         self.assertEqual(zone.decorator_list, [])
         self.assertNotIn("ZoneInfo", _calls(zone))
 
-    def test_publish_zone_is_a_module_constant(self):
-        self.assertIsInstance(rd.PUBLISH_TZ, ZoneInfo)
-        self.assertEqual(str(rd.PUBLISH_TZ), "America/Chicago")
-        self.assertNotIn("ZoneInfo", _calls(_func(source("route_download.py"), None, "last_slot")))
+    def test_the_publication_clock_builds_no_zone(self):
+        self.assertEqual(rd.PUBLISH_AFTER, dt.time(19, 0, tzinfo=dt.UTC))
+        self.assertNotIn("ZoneInfo", source("route_download.py"))
 
 
 # ------------------------------------------------------------------ item 1
@@ -333,7 +332,7 @@ class Views(unittest.TestCase):
 class Manifest(unittest.TestCase):
     def test_version_and_floor(self):
         m = json.loads(source("manifest.json"))
-        self.assertEqual(m["version"], "0.1.7")
+        self.assertEqual(m["version"], "0.1.8")
         self.assertIn("saw-livetrack[zones]>=0.2.43,<0.3", m["requirements"])
 
 

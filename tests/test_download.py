@@ -222,16 +222,32 @@ class Schedule(unittest.TestCase):
         self.assertIsNone(rd.parse_sums("abc  filedroutesdb.json.gz"))
         self.assertIsNone(rd.parse_sums(""))
 
-    def test_slot_is_14_00_chicago_through_daylight_saving(self):
+    def test_slot_is_19_00_utc_all_year(self):
         U = dt.UTC
         self.assertEqual(rd.last_slot(dt.datetime(2026, 10, 13, 20, 0, tzinfo=U)),
                          dt.datetime(2026, 10, 13, 19, 0, tzinfo=U))          # CDT
         self.assertEqual(rd.last_slot(dt.datetime(2026, 10, 13, 18, 59, tzinfo=U)),
                          dt.datetime(2026, 10, 12, 19, 0, tzinfo=U))
-        self.assertEqual(rd.last_slot(dt.datetime(2026, 12, 1, 21, 0, tzinfo=U)),
-                         dt.datetime(2026, 12, 1, 20, 0, tzinfo=U))           # CST
-        self.assertEqual(rd.last_slot(dt.datetime(2026, 11, 1, 20, 0, tzinfo=U)),
-                         dt.datetime(2026, 11, 1, 20, 0, tzinfo=U))           # change day
+        self.assertEqual(rd.last_slot(dt.datetime(2026, 12, 1, 19, 0, tzinfo=U)),
+                         dt.datetime(2026, 12, 1, 19, 0, tzinfo=U))           # 13:00 CST, not 14:00
+        self.assertEqual(rd.last_slot(dt.datetime(2026, 12, 1, 18, 59, 59, tzinfo=U)),
+                         dt.datetime(2026, 11, 30, 19, 0, tzinfo=U))
+        self.assertEqual(rd.last_slot(dt.datetime(2026, 11, 1, 19, 30, tzinfo=U)),
+                         dt.datetime(2026, 11, 1, 19, 0, tzinfo=U))           # the day Chicago's clocks change
+
+    def test_slot_from_another_zone_and_across_midnight(self):
+        tokyo = dt.timezone(dt.timedelta(hours=9))
+        self.assertEqual(rd.last_slot(dt.datetime(2026, 12, 2, 4, 30, tzinfo=tokyo)),
+                         dt.datetime(2026, 12, 1, 19, 0, tzinfo=dt.UTC))
+        self.assertEqual(rd.last_slot(dt.datetime(2026, 12, 2, 0, 10, tzinfo=dt.UTC)),
+                         dt.datetime(2026, 12, 1, 19, 0, tzinfo=dt.UTC))
+
+    def test_a_winter_file_is_replaced_within_the_hour_after_it_turns_a_day_old(self):
+        # built 18:33 UTC yesterday; the first check that counts is the one at or after 19:00 UTC today
+        meta = {"built": "2026-12-16T18:33:09+00:00"}
+        yesterday = dt.datetime(2026, 12, 16, 19, 5, tzinfo=dt.UTC)
+        self.assertFalse(rd.due(dt.datetime(2026, 12, 17, 18, 59, tzinfo=dt.UTC), meta, yesterday, yesterday, False))
+        self.assertTrue(rd.due(dt.datetime(2026, 12, 17, 19, 0, tzinfo=dt.UTC), meta, yesterday, yesterday, False))
 
     def test_due(self):
         built_recent = {"built": "2026-10-13T18:33:27+00:00"}

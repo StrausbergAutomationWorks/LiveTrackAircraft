@@ -22,7 +22,7 @@ aviones militares en zonas que tú indiques.
 > [Sugiérelo](#ayúdanos-a-hacerlo-crecer), o añádelo tú mismo: te ayudaremos a
 > hacerlo.
 
-**Estado: 0.1.7, publicado.** En el catálogo del Marketplace ([instálalo más
+**Estado: 0.1.8, publicado.** En el catálogo del Marketplace ([instálalo más
 abajo](#instalarlo-paso-a-paso)).
 
 Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi,
@@ -336,12 +336,14 @@ automatizaciones funciona con ello, sin código.
 **Una notificación en el teléfono cuando un avión militar está en una de tus
 zonas de vigilancia militar:**
 
-1. **Configuración → Automatizaciones y escenas → Crear automatización →
+1. **Configuración → Automatizaciones y Escenas → Crear automatización →
    Crear nueva automatización**.
-2. **Cuando**: **Añadir disparador** → **Entidad** → **Estado numérico**.
-   Elige la entidad **Aircraft in range**, el **Atributo** **Military in
-   areas** (`military_in_areas`), y **Por encima de** `0`.
-3. **Entonces hacer**: **Añadir acción**, busca la acción de notificación de
+2. **Cuando**: **Agregar desencadenador**, escribe `numérico` en el cuadro de
+   búsqueda y elige **El estado numérico cruzó el umbral**. Elige la
+   **Entidad** **Aircraft in range**, el **Atributo** **Military in areas**
+   (`military_in_areas`), y en **Por encima de**, **Número fijo**, escribe
+   `0`.
+3. **Entonces hacer**: **Agregar acción**, busca la acción de notificación de
    tu teléfono (lleva el nombre de tu teléfono), y escribe un mensaje, por
    ejemplo:
 
@@ -434,8 +436,11 @@ ambos aeropuertos, y una hora de llegada estimada. Viene de dos sitios:
 1. **FiledRoutesDB**, un archivo público de planes de vuelo presentados a la
    FAA (Estados Unidos), creado y publicado por StrausbergAutomationWorks y
    descargado una vez al día. Cada ruta se comprueba con el lugar donde está
-   el avión y la dirección en la que vuela. Una ruta que no encaja se muestra
-   igualmente, y se marca como que no encaja en `route_check`.
+   el avión y la dirección en la que vuela. Una ruta que no encaja no se
+   muestra. En su lugar, el cuadro dice **New route < 24hrs old** (ruta nueva,
+   de menos de 24 horas) y `route_check` vale `implausible`: el archivo se
+   vuelve a crear cada día, así que una ruta que le falta suele ser nueva.
+   Cuando el archivo tiene un día, no aparece ninguna de las dos cosas.
 2. **adsbdb**, al que solo se pregunta cuando FiledRoutesDB no tiene ruta para
    el indicativo, una vez por indicativo. Su respuesta solo se muestra si
    encaja con el lugar donde está realmente el avión.
@@ -700,7 +705,7 @@ ve tu dirección de Internet, como cualquier sitio web.
 | adsb.lol | las mismas peticiones, solo mientras adsb.fi no responde | lo mismo |
 | adsbdb | una petición por cada indicativo nuevo de aerolínea para el que FiledRoutesDB no tiene ruta, con al menos 1 segundo entre peticiones; una respuesta se guarda 30 días, un "sin ruta" 24 horas. Las respuestas se guardan solo en memoria | no se vuelve a preguntar durante 15 minutos; todas las peticiones se detienen 15 minutos tras un HTTP 429 |
 | Planespotters.net | una petición por la foto de un avión la primera vez que alguien lo señala, y ninguna más para ese avión durante 12 horas. Las respuestas se guardan solo en memoria. La foto en sí la carga el navegador que muestra el mapa | tras un HTTP 429, no se pide ninguna foto durante el tiempo que pide Planespotters.net, o durante 10 minutos; tras un HTTP 403, durante un día |
-| FiledRoutesDB, desde GitHub | un pequeño archivo de sumas de comprobación una vez al día, después de las 14:00 hora de Chicago (Estados Unidos); el archivo en sí, unos 4,6 MB, solo si ha cambiado | se reintenta una hora después; tu copia sigue en uso hasta que caduca |
+| FiledRoutesDB, desde GitHub | un pequeño archivo de sumas de comprobación una vez al día, después de las 19:00 UTC; el archivo en sí, unos 4,6 MB, solo si ha cambiado | se reintenta una hora después; tu copia sigue en uso hasta que caduca |
 | AirportZones, desde GitHub | un pequeño archivo de sumas de comprobación una vez al día; la tabla en sí, unos 4,8 MB, solo si ha cambiado | se reintenta una hora después; tu copia sigue en uso |
 | EnforcementAircraft, desde GitHub | un pequeño archivo de sumas de comprobación una vez por hora; la lista en sí, pequeña, solo si ha cambiado | tu copia sigue en uso |
 | Registro de aeronaves de la FAA (Estados Unidos) | el registro, unos 73 MB, una vez cada 7 días, desde `registry.faa.gov` | se reintenta al día siguiente; tu copia sigue en uso |
