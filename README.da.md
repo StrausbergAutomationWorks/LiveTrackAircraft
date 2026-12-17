@@ -1,6 +1,6 @@
 # Live Track Aircraft
 
-[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Italiano](README.it.md) · **Dansk** · [Alle sprog](#sprog)
+[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Italiano](README.it.md) · **Dansk** · [Українська](README.uk.md) · [العربية](README.ar.md) · [Alle sprog](#sprog)
 
 **Fly til Home Assistant, på ét kort.** Live Track Aircraft sætter de fly,
 der flyver over dit hjem, eller over et hvilket som helst sted i verden, du
@@ -21,7 +21,7 @@ holde øje med militærfly i områder, du angiver.
 > fly. Mangler dit? [Foreslå det](#hjælp-den-med-at-vokse), eller tilføj det
 > selv: vi hjælper dig med det.
 
-**Status: 0.1.8, udgivet.** I Markedspladsens katalog ([installér den
+**Status: 0.1.9, udgivet.** I Markedspladsens katalog ([installér den
 nedenfor](#installation-trin-for-trin)).
 
 Originalt arbejde af StrausbergAutomationWorks. Ikke tilknyttet eller
@@ -693,7 +693,7 @@ som enhver hjemmeside gør.
 | adsb.lol | de samme forespørgsler, kun så længe adsb.fi ikke svarer | det samme |
 | adsbdb | én forespørgsel pr. nyt kaldesignal for et rutefly, som FiledRoutesDB ikke har en rute for, med mindst 1 sekunds mellemrum; et svar gemmes i 30 dage, et "ingen rute" i 24 timer. Svar gemmes kun i hukommelsen | spørges ikke igen i 15 minutter; alle forespørgsler holder pause i 15 minutter efter HTTP 429 |
 | Planespotters.net | én forespørgsel efter et flys foto første gang, nogen peger på det, og derefter ingen for det fly i 12 timer. Svar gemmes kun i hukommelsen. Selve fotoet henter browseren, der viser kortet | efter HTTP 429 spørges der ikke efter fotos i den tid, Planespotters.net beder om, eller i 10 minutter; efter HTTP 403 i et døgn |
-| FiledRoutesDB, fra GitHub | en lille kontrolsumfil én gang om dagen, efter kl. 19:00 UTC; selve filen, omkring 4,6 MB, kun når den er ændret | prøves igen en time senere; den kopi, du har, bliver brugt, indtil den udløber |
+| FiledRoutesDB, fra GitHub | en lille kontrolsumfil én gang om dagen, efter kl. 19:00 UTC; selve filen, omkring 6,8 MB, kun når den er ændret | prøves igen en time senere; den kopi, du har, bliver brugt, indtil den udløber |
 | AirportZones, fra GitHub | en lille kontrolsumfil én gang om dagen; selve tabellen, omkring 4,8 MB, kun når den er ændret | prøves igen en time senere; den kopi, du har, bliver brugt |
 | EnforcementAircraft, fra GitHub | en lille kontrolsumfil én gang i timen; selve listen, lille, kun når den er ændret | den kopi, du har, bliver brugt |
 | FAA's luftfartøjsregister (USA) | registret, omkring 73 MB, én gang hver 7. dag, fra `registry.faa.gov` | prøves igen næste dag; den kopi, du har, bliver brugt |
@@ -759,13 +759,16 @@ så svarer vi med de næste skridt.
 
 Denne README: [English](README.md), [Deutsch](README.de.md),
 [Français](README.fr.md), [Nederlands](README.nl.md),
-[简体中文](README.zh-Hans.md), [Español](README.es.md),
-[Italiano](README.it.md), **Dansk**. Hver oversat README er komplet.
+[简体中文](README.zh-Hans.md), [Español](README.es.md), [Italiano](README.it.md),
+**Dansk**, [Українська](README.uk.md) og [العربية](README.ar.md). Hver oversat
+README er komplet.
 
-Opsætningsdialogen og indstillingerne er indtil videre kun på engelsk, uanset
-hvilket sprog din Home Assistant bruger. Taler du et andet sprog, kan du selv
-oversætte dem: det er en kort liste med sætninger i én fil, og [vi hjælper dig
-med det](#tilføj-det-selv-med-vores-hjælp).
+Opsætningsdialogen og indstillingerne vises på din Home Assistants sprog, når
+det er English, Українська eller العربية. Alle andre sprog viser engelsk. Taler
+du et andet sprog, kan du selv oversætte dem: det er en kort liste med
+sætninger i én fil, og [vi hjælper dig med
+det](#tilføj-det-selv-med-vores-hjælp). Oversættelserne er skrevet uden en
+modersmålstaler. Er et af disse sprog dit, så fortæl os, om det læser godt.
 
 Har du fundet en fejl i en oversættelse, eller har du brug for et andet sprog?
 Fortæl os det på <https://github.com/StrausbergAutomationWorks/LiveTrackAircraft/issues>,

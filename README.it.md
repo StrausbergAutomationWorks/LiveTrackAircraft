@@ -1,6 +1,6 @@
 # Live Track Aircraft
 
-[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · **Italiano** · [Dansk](README.da.md) · [Tutte le lingue](#lingue)
+[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · **Italiano** · [Dansk](README.da.md) · [Українська](README.uk.md) · [العربية](README.ar.md) · [Tutte le lingue](#lingue)
 
 **Aerei per Home Assistant, su una sola mappa.** Live Track Aircraft mette
 sulla mappa del tuo Home Assistant gli aerei che volano sopra casa tua, o
@@ -22,7 +22,7 @@ sorvegliare gli aerei militari nelle zone che indichi.
 > [Suggeriscilo](#aiutaci-a-farlo-crescere), o aggiungilo tu: ti aiuteremo a
 > farlo.
 
-**Stato: 0.1.8, pubblicato.** Nel catalogo del Marketplace ([installalo più
+**Stato: 0.1.9, pubblicato.** Nel catalogo del Marketplace ([installalo più
 sotto](#installazione-passo-dopo-passo)).
 
 Opera originale di StrausbergAutomationWorks. Non affiliato a, né approvato
@@ -710,7 +710,7 @@ sito web.
 | adsb.lol | le stesse richieste, solo finché adsb.fi non risponde | lo stesso |
 | adsbdb | una richiesta per ogni nuovo nominativo di linea per cui FiledRoutesDB non ha una rotta, ad almeno 1 secondo l'una dall'altra; una risposta si tiene 30 giorni, un "nessuna rotta" 24 ore. Le risposte si tengono solo in memoria | non viene richiesto di nuovo per 15 minuti; tutte le richieste si fermano 15 minuti dopo un HTTP 429 |
 | Planespotters.net | una richiesta per la foto di un aereo la prima volta che qualcuno lo punta, poi nessuna per quell'aereo per 12 ore. Le risposte si tengono solo in memoria. La foto stessa la carica il browser che mostra la mappa | dopo un HTTP 429 non si chiede nessuna foto per il tempo che chiede Planespotters.net, o per 10 minuti; dopo un HTTP 403, per un giorno |
-| FiledRoutesDB, da GitHub | un piccolo file di checksum una volta al giorno, dopo le 19:00 UTC; il file stesso, circa 4,6 MB, solo quando è cambiato | si riprova un'ora dopo; la copia che hai resta in uso finché non scade |
+| FiledRoutesDB, da GitHub | un piccolo file di checksum una volta al giorno, dopo le 19:00 UTC; il file stesso, circa 6,8 MB, solo quando è cambiato | si riprova un'ora dopo; la copia che hai resta in uso finché non scade |
 | AirportZones, da GitHub | un piccolo file di checksum una volta al giorno; la tabella stessa, circa 4,8 MB, solo quando è cambiata | si riprova un'ora dopo; la copia che hai resta in uso |
 | EnforcementAircraft, da GitHub | un piccolo file di checksum una volta all'ora; l'elenco stesso, piccolo, solo quando è cambiato | la copia che hai resta in uso |
 | Registro degli aeromobili della FAA (Stati Uniti) | il registro, circa 73 MB, una volta ogni 7 giorni, da `registry.faa.gov` | si riprova il giorno dopo; la copia che hai resta in uso |
@@ -778,12 +778,15 @@ e ti risponderemo con i passi successivi.
 Questo README: [English](README.md), [Deutsch](README.de.md),
 [Français](README.fr.md), [Nederlands](README.nl.md),
 [简体中文](README.zh-Hans.md), [Español](README.es.md), **Italiano**,
-[Dansk](README.da.md). Ogni README tradotto è completo.
+[Dansk](README.da.md), [Українська](README.uk.md) e [العربية](README.ar.md).
+Ogni README tradotto è completo.
 
-La finestra di configurazione e le opzioni sono per ora solo in inglese,
-qualunque sia la lingua del tuo Home Assistant. Se parli un'altra lingua, puoi
-tradurle tu: è un breve elenco di frasi in un solo file, e [ti aiuteremo a
-farlo](#aggiungerlo-tu-con-il-nostro-aiuto).
+La finestra di configurazione e le opzioni appaiono nella lingua del tuo Home
+Assistant quando è English, Українська o العربية. Qualsiasi altra lingua mostra
+l'inglese. Se parli un'altra lingua, puoi tradurle tu: è un breve elenco di
+frasi in un solo file, e [ti aiuteremo a
+farlo](#aggiungerlo-tu-con-il-nostro-aiuto). Le traduzioni sono state scritte
+senza un madrelingua. Se una di queste lingue è la tua, dicci se si legge bene.
 
 Hai trovato un errore in una traduzione, o ti serve un'altra lingua? Diccelo
 su <https://github.com/StrausbergAutomationWorks/LiveTrackAircraft/issues>, o

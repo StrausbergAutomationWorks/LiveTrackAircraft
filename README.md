@@ -1,6 +1,6 @@
 # Live Track Aircraft
 
-**English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Dansk](README.da.md) · [All languages](#languages)
+**English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Dansk](README.da.md) · [Українська](README.uk.md) · [العربية](README.ar.md) · [All languages](#languages)
 
 **Aircraft for Home Assistant, on one map.** Live Track Aircraft puts the
 aircraft flying over your home, or over any place in the world you choose, on
@@ -21,7 +21,7 @@ for military aircraft in areas you name.
 > aircraft information. Is yours missing? [Suggest it](#help-it-grow), or add
 > it yourself: we will help you do it.
 
-**Status: 0.1.8, released.** In the Marketplace's catalog ([install it
+**Status: 0.1.9, released.** In the Marketplace's catalog ([install it
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed
@@ -192,7 +192,8 @@ To update by hand, replace the folder with the new release's and restart.
 
 ## Set it up, step by step
 
-The setup dialog is in English.
+The setup dialog is in English, or in Ukrainian or Arabic when your Home
+Assistant is.
 
 1. Open **Settings → Devices & services**.
 2. Choose **Add integration** (bottom right) and search for **Live Track
@@ -673,7 +674,7 @@ does.
 | adsb.lol | the same requests, only while adsb.fi does not answer | the same |
 | adsbdb | one request per new airline call sign that FiledRoutesDB has no route for, at least 1 second apart; an answer is kept 30 days, a "no route" 24 hours. Answers are kept in memory only | not asked again for 15 minutes; all requests pause 15 minutes after HTTP 429 |
 | Planespotters.net | one request for an aircraft's photo the first time someone points at it, then none for that aircraft for 12 hours. Answers are kept in memory only. The browser showing the map loads the photo itself | after HTTP 429, no photo is asked for during the time Planespotters.net asks, or for 10 minutes; after HTTP 403, for a day |
-| FiledRoutesDB, from GitHub | a small checksum file once a day, after 19:00 UTC; the file itself, about 4.6 MB, only when it has changed | tried again an hour later; the copy you have stays in use until it expires |
+| FiledRoutesDB, from GitHub | a small checksum file once a day, after 19:00 UTC; the file itself, about 6.8 MB, only when it has changed | tried again an hour later; the copy you have stays in use until it expires |
 | AirportZones, from GitHub | a small checksum file once a day; the table itself, about 4.8 MB, only when it has changed | tried again an hour later; the copy you have stays in use |
 | EnforcementAircraft, from GitHub | a small checksum file once an hour; the list itself, small, only when it has changed | the copy you have stays in use |
 | FAA aircraft registry (United States) | the registry, about 73 MB, once every 7 days, from `registry.faa.gov` | tried again the next day; the copy you have stays in use |
@@ -738,14 +739,17 @@ and we will reply with the next steps.
 ## Languages
 
 This README: **English**, [Deutsch](README.de.md), [Français](README.fr.md),
-[Nederlands](README.nl.md), [简体中文](README.zh-Hans.md),
-[Español](README.es.md), [Italiano](README.it.md), [Dansk](README.da.md).
-Each translated README is complete.
+[Nederlands](README.nl.md), [简体中文](README.zh-Hans.md), [Español](README.es.md),
+[Italiano](README.it.md), [Dansk](README.da.md), [Українська](README.uk.md) and
+[العربية](README.ar.md). Each translated README is complete.
 
-The setup dialog and the options are in English only for now, whatever your Home
-Assistant language. If you speak another language, you can translate them
-yourself: it is a short list of phrases in one file, and [we will help you do
-it](#add-it-yourself-with-our-help).
+The setup dialog and the options appear in your Home Assistant language when it
+is English, Українська or العربية. Any other language shows English. If you
+speak another language, you can translate them yourself: it is a short list of
+phrases in one file, and [we will help you do
+it](#add-it-yourself-with-our-help). The translations were written without a
+native speaker. If one of these languages is yours, tell us whether it reads
+well.
 
 Found a mistake in a translation, or need another language? Tell us at
 <https://github.com/StrausbergAutomationWorks/LiveTrackAircraft/issues>, or

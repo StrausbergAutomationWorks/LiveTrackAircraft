@@ -1,6 +1,6 @@
 # Live Track Aircraft
 
-[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · **简体中文** · [Español](README.es.md) · [Italiano](README.it.md) · [Dansk](README.da.md) · [所有语言](#语言)
+[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · **简体中文** · [Español](README.es.md) · [Italiano](README.it.md) · [Dansk](README.da.md) · [Українська](README.uk.md) · [العربية](README.ar.md) · [所有语言](#语言)
 
 **Home Assistant 的飞机，显示在一张地图上。** Live Track Aircraft 把飞过你家上空的飞机，或飞过你选择的世界任何地方的飞机，显示在你的 Home Assistant 地图上：每架飞机都画成它自己的机型，朝向它飞行的方向，标出谁在运营它，并在已知时标出它飞往哪里。它还能跟踪选定的飞机和航班，无论它们在哪里，并在你指定的区域内留意军用飞机。
 
@@ -8,7 +8,7 @@
 
 > **正在成长，欢迎提出想法。** Live Track Aircraft 目前覆盖志愿者运行接收机的全世界，美国的航线和所有者名称最详细。我们正在添加更多航线来源和飞机信息。缺少你那里的吗？[提出建议](#帮助它成长)，或者自己添加：我们会帮你完成。
 
-**状态：0.1.8，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
+**状态：0.1.9，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
 
 StrausbergAutomationWorks 的原创作品。与 adsb.fi、adsb.lol、adsbdb、美国联邦航空管理局（Federal Aviation Administration，FAA）、OurAirports、ADS-B Radar、Planespotters.net、任何航空公司或任何飞机运营者均无关联，也未获得它们的认可。
 
@@ -436,7 +436,7 @@ recorder:
 | adsb.lol | 同样的请求，只在 adsb.fi 没有响应时发送 | 同上 |
 | adsbdb | FiledRoutesDB 没有航线的每个新航空公司呼号一个请求，间隔至少 1 秒；答复保留 30 天，"没有航线"保留 24 小时。答复只保存在内存中 | 15 分钟内不再询问；收到 HTTP 429 后所有请求暂停 15 分钟 |
 | Planespotters.net | 有人第一次指向一架飞机时，请求一次它的照片，之后 12 小时内不再为这架飞机请求。答复只保存在内存中。照片本身由显示地图的浏览器加载 | 收到 HTTP 429 后，在 Planespotters.net 要求的时间内（或 10 分钟内）不请求任何照片；收到 HTTP 403 后，一天内不请求 |
-| FiledRoutesDB，来自 GitHub | 每天一个小的校验和文件，在 UTC 时间 19:00 之后；文件本身大约 4.6 MB，只在它有变化时下载 | 一小时后重试；你已有的副本在过期前继续使用 |
+| FiledRoutesDB，来自 GitHub | 每天一个小的校验和文件，在 UTC 时间 19:00 之后；文件本身大约 6.8 MB，只在它有变化时下载 | 一小时后重试；你已有的副本在过期前继续使用 |
 | AirportZones，来自 GitHub | 每天一个小的校验和文件；表格本身大约 4.8 MB，只在它有变化时下载 | 一小时后重试；你已有的副本继续使用 |
 | EnforcementAircraft，来自 GitHub | 每小时一个小的校验和文件；列表本身很小，只在它有变化时下载 | 你已有的副本继续使用 |
 | FAA 航空器登记册（美国） | 登记册，大约 73 MB，每 7 天一次，来自 `registry.faa.gov` | 第二天重试；你已有的副本继续使用 |
@@ -479,9 +479,9 @@ Live Track Aircraft 仍在成长。我们发现新的航线来源、数据来源
 
 ## 语言
 
-这份 README：[English](README.md)、[Deutsch](README.de.md)、[Français](README.fr.md)、[Nederlands](README.nl.md)、**简体中文**、[Español](README.es.md)、[Italiano](README.it.md)、[Dansk](README.da.md)。每份翻译的 README 都是完整的。
+这份 README：[English](README.md)、[Deutsch](README.de.md)、[Français](README.fr.md)、[Nederlands](README.nl.md)、**简体中文**、[Español](README.es.md)、[Italiano](README.it.md)、[Dansk](README.da.md)、[Українська](README.uk.md)和[العربية](README.ar.md)。每份翻译的 README 都是完整的。
 
-设置对话框和选项目前只有英文，无论你的 Home Assistant 使用什么语言。如果你会说其他语言，可以自己翻译它们：只是一个文件里的一小串短语，[我们会帮你完成](#在我们的帮助下自己添加)。
+当你的 Home Assistant 使用 English、Українська 或 العربية 时，设置对话框和选项会以该语言显示。其他语言都显示英文。如果你会说其他语言，可以自己翻译它们：只是一个文件里的一小串短语，[我们会帮你完成](#在我们的帮助下自己添加)。这些翻译没有母语者参与。如果其中一种是你的母语，请告诉我们读起来是否通顺。
 
 发现翻译中的错误，或需要其他语言？请在 <https://github.com/StrausbergAutomationWorks/LiveTrackAircraft/issues> 告诉我们，或者[在我们的帮助下翻译](#在我们的帮助下自己添加)。
 

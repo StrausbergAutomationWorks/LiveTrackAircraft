@@ -7,6 +7,9 @@ recovers it - 00_START_HERE.md damage item 2.
 from __future__ import annotations
 
 DOMAIN = "live_track_aircraft"
+
+# Where a user reports a mistake in the setup dialog: a placeholder, since a URL may not sit in a translation.
+ISSUES_URL = "https://github.com/StrausbergAutomationWorks/LiveTrackAircraft/issues"
 # ! THE FEEDS' TERMS REQUIRE THIS (read 2026-09-22). adsb.fi: "You must cite
 # adsb.fi and include a link to our home page." adsb.lol: its API and data are
 # ODbL 1.0, whose notice is required when the data is used publicly - not for a

@@ -1,6 +1,6 @@
 # Live Track Aircraft
 
-[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Nederlands** · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Dansk](README.da.md) · [Alle talen](#talen)
+[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Nederlands** · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Dansk](README.da.md) · [Українська](README.uk.md) · [العربية](README.ar.md) · [Alle talen](#talen)
 
 **Vliegtuigen voor Home Assistant, op één kaart.** Live Track Aircraft zet de
 vliegtuigen boven je huis, of boven elke plek op de wereld die je kiest, op je
@@ -22,7 +22,7 @@ ook zijn, en uitkijken naar militaire vliegtuigen in gebieden die je opgeeft.
 > [Stel het voor](#help-het-groeien), of voeg het zelf toe: we helpen je
 > daarbij.
 
-**Status: 0.1.8, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.9, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
 Eigen werk van StrausbergAutomationWorks. Niet verbonden met, en niet
@@ -718,7 +718,7 @@ internetadres, zoals elke website.
 | adsb.lol | dezelfde verzoeken, alleen zolang adsb.fi niet antwoordt | hetzelfde |
 | adsbdb | één verzoek per nieuwe roepnaam van een luchtvaartmaatschappij waarvoor FiledRoutesDB geen route heeft, minstens 1 seconde ertussen; een antwoord wordt 30 dagen bewaard, een "geen route" 24 uur. Antwoorden worden alleen in het geheugen bewaard | 15 minuten niet opnieuw gevraagd; alle verzoeken pauzeren 15 minuten na HTTP 429 |
 | Planespotters.net | één verzoek om de foto van een vliegtuig de eerste keer dat iemand het aanwijst, daarna 12 uur geen voor dat vliegtuig. Antwoorden worden alleen in het geheugen bewaard. De foto zelf laadt de browser die de kaart toont | na HTTP 429 wordt geen foto gevraagd voor de tijd die Planespotters.net vraagt, of 10 minuten; na HTTP 403 een dag lang |
-| FiledRoutesDB, van GitHub | een klein controlesombestand één keer per dag, na 19:00 uur UTC; het bestand zelf, ongeveer 4,6 MB, alleen als het veranderd is | een uur later opnieuw geprobeerd; je kopie blijft in gebruik tot hij verloopt |
+| FiledRoutesDB, van GitHub | een klein controlesombestand één keer per dag, na 19:00 uur UTC; het bestand zelf, ongeveer 6,8 MB, alleen als het veranderd is | een uur later opnieuw geprobeerd; je kopie blijft in gebruik tot hij verloopt |
 | AirportZones, van GitHub | een klein controlesombestand één keer per dag; de tabel zelf, ongeveer 4,8 MB, alleen als hij veranderd is | een uur later opnieuw geprobeerd; je kopie blijft in gebruik |
 | EnforcementAircraft, van GitHub | een klein controlesombestand één keer per uur; de lijst zelf, klein, alleen als hij veranderd is | je kopie blijft in gebruik |
 | Luchtvaartuigregister van de FAA (Verenigde Staten) | het register, ongeveer 73 MB, één keer per 7 dagen, van `registry.faa.gov` | de volgende dag opnieuw geprobeerd; je kopie blijft in gebruik |
@@ -785,13 +785,17 @@ en we antwoorden met de volgende stappen.
 
 Deze README: [English](README.md), [Deutsch](README.de.md),
 [Français](README.fr.md), **Nederlands**, [简体中文](README.zh-Hans.md),
-[Español](README.es.md), [Italiano](README.it.md), [Dansk](README.da.md).
-Elke vertaalde README is volledig.
+[Español](README.es.md), [Italiano](README.it.md), [Dansk](README.da.md),
+[Українська](README.uk.md) en [العربية](README.ar.md). Elke vertaalde README is
+volledig.
 
-De instellingsdialoog en de opties zijn voorlopig alleen in het Engels, in welke
-taal je Home Assistant ook staat. Spreek je een andere taal, dan kun je ze zelf
-vertalen: het is een korte lijst zinnen in één bestand, en [we helpen je
-daarbij](#zelf-iets-toevoegen-met-onze-hulp).
+De instellingsdialoog en de opties verschijnen in de taal van je Home Assistant
+als dat English, Українська of العربية is. Elke andere taal toont Engels.
+Spreek je een andere taal, dan kun je ze zelf vertalen: het is een korte lijst
+zinnen in één bestand, en [we helpen je
+daarbij](#zelf-iets-toevoegen-met-onze-hulp). De vertalingen zijn geschreven
+zonder moedertaalspreker. Is een van deze talen de jouwe, laat ons dan weten of
+hij goed leest.
 
 Een fout in een vertaling gevonden, of een andere taal nodig? Laat het ons
 weten op <https://github.com/StrausbergAutomationWorks/LiveTrackAircraft/issues>,

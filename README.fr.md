@@ -1,6 +1,6 @@
 # Live Track Aircraft
 
-[English](README.md) · [Deutsch](README.de.md) · **Français** · [Nederlands](README.nl.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Dansk](README.da.md) · [Toutes les langues](#langues)
+[English](README.md) · [Deutsch](README.de.md) · **Français** · [Nederlands](README.nl.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Dansk](README.da.md) · [Українська](README.uk.md) · [العربية](README.ar.md) · [Toutes les langues](#langues)
 
 **Les avions pour Home Assistant, sur une seule carte.** Live Track Aircraft
 place sur votre carte Home Assistant les avions qui volent au-dessus de chez
@@ -23,7 +23,7 @@ des zones que vous nommez.
 > sur les avions. Le vôtre manque ? [Proposez-le](#aidez-le-à-grandir), ou
 > ajoutez-le vous-même : nous vous aiderons à le faire.
 
-**État : 0.1.8, publié.** Dans le catalogue du Marketplace ([l'installer
+**État : 0.1.9, publié.** Dans le catalogue du Marketplace ([l'installer
 ci-dessous](#linstaller-étape-par-étape)).
 
 Travail original de StrausbergAutomationWorks. Sans lien avec adsb.fi,
@@ -727,7 +727,7 @@ service voit votre adresse Internet, comme tout site web.
 | adsb.lol | les mêmes requêtes, seulement tant qu'adsb.fi ne répond pas | pareil |
 | adsbdb | une requête par nouvel indicatif de compagnie pour lequel FiledRoutesDB n'a pas de route, à au moins 1 seconde d'intervalle ; une réponse est gardée 30 jours, une « pas de route » 24 heures. Les réponses sont gardées en mémoire seulement | pas interrogé de nouveau pendant 15 minutes ; toutes les requêtes s'arrêtent 15 minutes après HTTP 429 |
 | Planespotters.net | une requête pour la photo d'un avion la première fois que quelqu'un le pointe, puis aucune pour cet avion pendant 12 heures. Les réponses sont gardées en mémoire seulement. La photo elle-même est chargée par le navigateur qui affiche la carte | après HTTP 429, aucune photo n'est demandée pendant le temps que Planespotters.net demande, ou pendant 10 minutes ; après HTTP 403, pendant un jour |
-| FiledRoutesDB, depuis GitHub | un petit fichier de sommes de contrôle une fois par jour, après 19:00 UTC ; le fichier lui-même, environ 4,6 Mo, seulement s'il a changé | réessayé une heure plus tard ; votre copie reste utilisée jusqu'à son expiration |
+| FiledRoutesDB, depuis GitHub | un petit fichier de sommes de contrôle une fois par jour, après 19:00 UTC ; le fichier lui-même, environ 6,8 Mo, seulement s'il a changé | réessayé une heure plus tard ; votre copie reste utilisée jusqu'à son expiration |
 | AirportZones, depuis GitHub | un petit fichier de sommes de contrôle une fois par jour ; la table elle-même, environ 4,8 Mo, seulement si elle a changé | réessayé une heure plus tard ; votre copie reste utilisée |
 | EnforcementAircraft, depuis GitHub | un petit fichier de sommes de contrôle une fois par heure ; la liste elle-même, petite, seulement si elle a changé | votre copie reste utilisée |
 | Registre des aéronefs de la FAA (États-Unis) | le registre, environ 73 Mo, une fois tous les 7 jours, depuis `registry.faa.gov` | réessayé le lendemain ; votre copie reste utilisée |
@@ -797,15 +797,17 @@ et nous vous répondrons avec les prochaines étapes.
 ## Langues
 
 Ce README : [English](README.md), [Deutsch](README.de.md), **Français**,
-[Nederlands](README.nl.md), [简体中文](README.zh-Hans.md),
-[Español](README.es.md), [Italiano](README.it.md), [Dansk](README.da.md).
-Chaque README traduit est complet.
+[Nederlands](README.nl.md), [简体中文](README.zh-Hans.md), [Español](README.es.md),
+[Italiano](README.it.md), [Dansk](README.da.md), [Українська](README.uk.md) et
+[العربية](README.ar.md). Chaque README traduit est complet.
 
-La boîte de dialogue de configuration et les options sont pour l'instant en
-anglais seulement, quelle que soit la langue de votre Home Assistant. Si vous
-parlez une autre langue, vous pouvez les traduire vous-même : c'est une courte
-liste de phrases dans un seul fichier, et [nous vous aiderons à le
-faire](#lajouter-vous-même-avec-notre-aide).
+La boîte de dialogue de configuration et les options s'affichent dans la langue
+de votre Home Assistant si c'est English, Українська ou العربية. Toute autre
+langue affiche l'anglais. Si vous parlez une autre langue, vous pouvez les
+traduire vous-même : c'est une courte liste de phrases dans un seul fichier, et
+[nous vous aiderons à le faire](#lajouter-vous-même-avec-notre-aide). Les
+traductions ont été écrites sans locuteur natif. Si l'une de ces langues est la
+vôtre, dites-nous si elle se lit bien.
 
 Vous avez trouvé une erreur dans une traduction, ou il vous faut une autre
 langue ? Dites-le-nous sur

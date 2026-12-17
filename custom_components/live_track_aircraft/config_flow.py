@@ -31,6 +31,7 @@ from .const import (
     DEFAULT_RADIUS_KM,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    ISSUES_URL,
     MAX_MAX_AIRCRAFT,
     MAX_RADIUS_KM,
     MAX_SCAN_INTERVAL,
@@ -172,7 +173,8 @@ class LiveTrackAircraftConfigFlow(ConfigFlow, domain=DOMAIN):
                     data=values,
                 )
         return self.async_show_form(
-            step_id="user", data_schema=_schema({}, self.hass), errors=errors)
+            step_id="user", data_schema=_schema({}, self.hass), errors=errors,
+            description_placeholders={"issues_url": ISSUES_URL})
 
     @staticmethod
     @callback

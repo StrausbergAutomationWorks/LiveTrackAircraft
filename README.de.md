@@ -1,6 +1,6 @@
 # Live Track Aircraft
 
-[English](README.md) · **Deutsch** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Dansk](README.da.md) · [Alle Sprachen](#sprachen)
+[English](README.md) · **Deutsch** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Dansk](README.da.md) · [Українська](README.uk.md) · [العربية](README.ar.md) · [Alle Sprachen](#sprachen)
 
 **Flugzeuge für Home Assistant, auf einer Karte.** Live Track Aircraft bringt
 die Flugzeuge über Ihrem Zuhause, oder über jedem Ort der Welt, den Sie
@@ -22,7 +22,7 @@ und in Gebieten, die Sie nennen, nach Militärflugzeugen Ausschau halten.
 > [Schlagen Sie es vor](#helfen-sie-mit-es-zu-erweitern), oder fügen Sie es
 > selbst hinzu: Wir helfen Ihnen dabei.
 
-**Status: 0.1.8, veröffentlicht.** Im Katalog des Marketplace ([Installation
+**Status: 0.1.9, veröffentlicht.** Im Katalog des Marketplace ([Installation
 unten](#installation-schritt-für-schritt)).
 
 Eigene Arbeit von StrausbergAutomationWorks. Nicht verbunden mit und nicht
@@ -734,7 +734,7 @@ jede Website.
 | adsb.lol | dieselben Anfragen, nur solange adsb.fi nicht antwortet | dasselbe |
 | adsbdb | eine Anfrage pro neuem Rufzeichen einer Fluggesellschaft, für das FiledRoutesDB keine Route hat, mindestens 1 Sekunde Abstand; eine Antwort wird 30 Tage behalten, ein „keine Route“ 24 Stunden. Antworten werden nur im Arbeitsspeicher gehalten | 15 Minuten nicht erneut gefragt; alle Anfragen pausieren 15 Minuten nach HTTP 429 |
 | Planespotters.net | eine Anfrage nach dem Foto eines Flugzeugs, wenn zum ersten Mal jemand darauf zeigt, danach 12 Stunden lang keine für dieses Flugzeug. Antworten werden nur im Arbeitsspeicher gehalten. Das Foto selbst lädt der Browser, der die Karte zeigt | nach HTTP 429 wird für die Zeit, die Planespotters.net verlangt, oder für 10 Minuten nach keinem Foto gefragt; nach HTTP 403 einen Tag lang |
-| FiledRoutesDB, von GitHub | eine kleine Prüfsummendatei einmal am Tag, nach 19:00 Uhr UTC; die Datei selbst, etwa 4,6 MB, nur wenn sie sich geändert hat | eine Stunde später erneut versucht; Ihre Kopie bleibt in Gebrauch, bis sie abläuft |
+| FiledRoutesDB, von GitHub | eine kleine Prüfsummendatei einmal am Tag, nach 19:00 Uhr UTC; die Datei selbst, etwa 6,8 MB, nur wenn sie sich geändert hat | eine Stunde später erneut versucht; Ihre Kopie bleibt in Gebrauch, bis sie abläuft |
 | AirportZones, von GitHub | eine kleine Prüfsummendatei einmal am Tag; die Tabelle selbst, etwa 4,8 MB, nur wenn sie sich geändert hat | eine Stunde später erneut versucht; Ihre Kopie bleibt in Gebrauch |
 | EnforcementAircraft, von GitHub | eine kleine Prüfsummendatei einmal pro Stunde; die Liste selbst, klein, nur wenn sie sich geändert hat | Ihre Kopie bleibt in Gebrauch |
 | FAA-Luftfahrzeugregister (Vereinigte Staaten) | das Register, etwa 73 MB, einmal alle 7 Tage, von `registry.faa.gov` | am nächsten Tag erneut versucht; Ihre Kopie bleibt in Gebrauch |
@@ -802,14 +802,17 @@ und wir antworten mit den nächsten Schritten.
 ## Sprachen
 
 Diese README: [English](README.md), **Deutsch**, [Français](README.fr.md),
-[Nederlands](README.nl.md), [简体中文](README.zh-Hans.md),
-[Español](README.es.md), [Italiano](README.it.md), [Dansk](README.da.md).
-Jede übersetzte README ist vollständig.
+[Nederlands](README.nl.md), [简体中文](README.zh-Hans.md), [Español](README.es.md),
+[Italiano](README.it.md), [Dansk](README.da.md), [Українська](README.uk.md) und
+[العربية](README.ar.md). Jede übersetzte README ist vollständig.
 
-Der Einrichtungsdialog und die Optionen sind vorerst nur auf Englisch, gleich
-welche Sprache Ihr Home Assistant hat. Wenn Sie eine andere Sprache sprechen,
-können Sie sie selbst übersetzen: Es ist eine kurze Liste von Sätzen in einer
-Datei, und [wir helfen Ihnen dabei](#selbst-etwas-hinzufügen-mit-unserer-hilfe).
+Der Einrichtungsdialog und die Optionen erscheinen in der Sprache Ihres Home
+Assistant, wenn sie English, Українська oder العربية ist. Jede andere Sprache
+zeigt Englisch. Wenn Sie eine andere Sprache sprechen, können Sie sie selbst
+übersetzen: Es ist eine kurze Liste von Sätzen in einer Datei, und [wir helfen
+Ihnen dabei](#selbst-etwas-hinzufügen-mit-unserer-hilfe). Die Übersetzungen
+wurden ohne Muttersprachler geschrieben. Ist eine dieser Sprachen Ihre, sagen
+Sie uns, ob sie sich gut liest.
 
 Einen Fehler in einer Übersetzung gefunden, oder eine andere Sprache nötig?
 Sagen Sie es uns unter

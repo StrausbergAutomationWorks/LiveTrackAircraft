@@ -332,7 +332,7 @@ class Views(unittest.TestCase):
 class Manifest(unittest.TestCase):
     def test_version_and_floor(self):
         m = json.loads(source("manifest.json"))
-        self.assertEqual(m["version"], "0.1.8")
+        self.assertEqual(m["version"], "0.1.9")
         self.assertIn("saw-livetrack[zones]>=0.2.43,<0.3", m["requirements"])
 
 

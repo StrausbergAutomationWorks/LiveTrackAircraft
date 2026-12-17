@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Live Track Aircraft",
-        "description": "Aircraft within the radius appear on the map as they arrive and depart on their own. Point it anywhere \u2014 it defaults to your Home Assistant location, but you can watch any airspace in the world.",
+        "description": "Aircraft within the radius appear on the map as they arrive and depart on their own. Point it anywhere \u2014 it defaults to your Home Assistant location, but you can watch any airspace in the world. Please report mistakes in this dialog, and suggestions of what to add, at {issues_url}.",
         "data": {
           "location": "Centre",
           "radius_km": "Radius (km)",
