@@ -22,7 +22,7 @@ aviones militares en zonas que tú indiques.
 > [Sugiérelo](#ayúdanos-a-hacerlo-crecer), o añádelo tú mismo: te ayudaremos a
 > hacerlo.
 
-**Estado: 0.1.12, publicado.** En el catálogo del Marketplace ([instálalo más
+**Estado: 0.1.13, publicado.** En el catálogo del Marketplace ([instálalo más
 abajo](#instalarlo-paso-a-paso)).
 
 Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi, adsb.lol,
@@ -456,7 +456,9 @@ ambos aeropuertos, y una hora de llegada estimada. Viene de dos sitios:
    vale `doubtful`. Ocurre cuando el indicativo tiene cuatro o más destinos en
    el archivo y el vuelo está fuera de los horarios publicados, o cuando la
    ruta supondría volar más de un 12 % más que el camino directo. Les pasa
-   sobre todo a los vuelos chárter y privados.
+   sobre todo a los vuelos chárter. Un avión que vuela con su propia matrícula,
+   como hacen los privados, nunca muestra una ruta del archivo: los planes de
+   vuelo que hay en él son demasiado a menudo de un viaje anterior.
 2. **adsbdb**, al que solo se pregunta cuando FiledRoutesDB no tiene ruta para
    el indicativo, una vez por indicativo. Su respuesta solo se muestra si
    encaja con el lugar donde está realmente el avión.

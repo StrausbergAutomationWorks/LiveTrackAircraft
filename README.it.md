@@ -22,7 +22,7 @@ sorvegliare gli aerei militari nelle zone che indichi.
 > [Suggeriscilo](#aiutaci-a-farlo-crescere), o aggiungilo tu: ti aiuteremo a
 > farlo.
 
-**Stato: 0.1.12, pubblicato.** Nel catalogo del Marketplace ([installalo più
+**Stato: 0.1.13, pubblicato.** Nel catalogo del Marketplace ([installalo più
 sotto](#installazione-passo-dopo-passo)).
 
 Opera originale di StrausbergAutomationWorks. Non affiliato a, né approvato da,
@@ -457,7 +457,9 @@ dei due aeroporti, e un orario di arrivo stimato. Viene da due posti:
    vale `doubtful`. Succede quando il nominativo ha quattro o più destinazioni
    nel file e il volo è fuori dagli orari pubblicati, o quando la rotta sarebbe
    più lunga di oltre il 12% rispetto alla via diretta. Capita soprattutto ai
-   voli charter e privati.
+   voli charter. Un aereo che vola con la propria matricola, come fanno i
+   privati, non mostra mai una rotta del file: i piani di volo che contiene sono
+   troppo spesso quelli di un viaggio precedente.
 2. **adsbdb**, interpellato solo quando FiledRoutesDB non ha una rotta per il
    nominativo, una volta per nominativo. La sua risposta è mostrata solo
    quando corrisponde a dove si trova davvero l'aereo.

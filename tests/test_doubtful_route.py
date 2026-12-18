@@ -1,6 +1,6 @@
 """A filed route that fits and is still probably wrong is not published (backlog 392, 2026-12-17).
 
-Two signs, route_check.why_doubtful: the call sign has four or more destinations on file and the flight is in no
+Three signs, route_check.why_doubtful: the aircraft flies under its own registration, or the call sign has four or more destinations on file and the flight is in no
 published time window, or flying by way of the aircraft is over 12% longer than the leg. The aircraft then carries
 `route_check: doubtful` and the reason, never `implausible` (the word behind "New route < 24hrs old").
 """
@@ -25,10 +25,10 @@ PORTS = {"AAAA": port("AAAA", 0.0, 0.0), "BBBB": port("BBBB", 0.0, 20.0), "CCCC"
          "DDDD": port("DDDD", 9.0, 20.0), "DDDD2": port("DDDD", 9.0, 20.0), "EEEE": port("EEEE", 14.0, 20.0)}
 
 
-def pick(legs, lat, lon, course=90.0, times=None, now=None, ports=PORTS):
+def pick(legs, lat, lon, course=90.0, times=None, now=None, ports=PORTS, callsign="ABC123", registration="N1AB"):
     """choose_leg, then why_doubtful on its answer, as the coordinator does."""
     leg, verdict, _ = rc.choose_leg(legs, ports.get, lat, lon, 35000.0, course, profile=rc.FILED, now=now, times=times)
-    return leg, verdict, rc.why_doubtful(leg, legs, ports.get, lat, lon)
+    return leg, verdict, rc.why_doubtful(leg, verdict, legs, ports.get, lat, lon, callsign, registration)
 
 
 class ManyDestinations(unittest.TestCase):
@@ -101,6 +101,38 @@ class LongWayRound(unittest.TestCase):
         self.assertEqual((verdict, why), (rc.UNCHECKED, None))
 
 
+class TailNumber(unittest.TestCase):
+    ONE = [("AAAA", "BBBB", 9)]
+
+    def test_what_is_a_tail_number(self):
+        for cs, reg in (("N5623E", None), ("N1", None), ("N12345", "N12345"), ("n870ae", None), (" N20BQ ", None), ("LN265CM", "N265CM"),
+                        ("TN321LN", None), ("CFKCA", "C-FKCA"), ("C-FKCA", "C-FKCA"), ("GABCD", "G-ABCD")):
+            with self.subTest(cs):
+                self.assertTrue(rc.is_tail_number(cs, reg))
+
+    def test_what_is_not(self):
+        for cs, reg in (("AAL2158", "N732US"), ("EJA868", "N868QS"), ("NASH21", "N319NV"), ("RCH691", "05-5140"), ("TROY329", "N123AB"), ("CFKCA", None),
+                        ("CFKCA", "C-GEPW"), ("NKS123", "N1AB"), ("N0123", None), ("N12ABC", None), ("N9HBHS", None), ("VFR", "N1AB"), ("", ""), (None, None), ("", None)):
+            with self.subTest(cs):
+                self.assertFalse(rc.is_tail_number(cs, reg))
+
+    def test_it_never_has_a_filed_route(self):
+        self.assertIsNone(pick(self.ONE, 0.0, 10.0)[2])
+        self.assertEqual(pick(self.ONE, 0.0, 10.0, callsign="N5623E")[2], rc.TAIL_NUMBER)
+        self.assertEqual(pick(self.ONE, 0.0, 10.0, callsign="CFKCA", registration="C-FKCA")[2], rc.TAIL_NUMBER)
+
+    def test_not_in_a_window_nor_to_one_airport_nor_first_for_another_reason(self):
+        day = {"times": ManyDestinations.WINDOW, "now": ManyDestinations.NOON}
+        self.assertEqual(pick(self.ONE, 0.0, 10.0, callsign="N5623E", **day)[2], rc.TAIL_NUMBER)
+        self.assertEqual(pick([("AAAA", "AAAA", 50)], 0.0, 0.5, callsign="N5623E")[2], rc.TAIL_NUMBER)
+        self.assertEqual(pick(ManyDestinations.FOUR, 0.0, 10.0, callsign="N5623E")[2], rc.TAIL_NUMBER)
+
+    def test_one_that_does_not_fit_is_not_new_either(self):
+        leg, verdict, why = pick(self.ONE, 30.0, 10.0, callsign="N5623E")
+        self.assertEqual((verdict, why), (rc.IMPLAUSIBLE, rc.TAIL_NUMBER))
+        self.assertIsNone(pick(self.ONE, 30.0, 10.0)[2])                       # an airline's still says "New route"
+
+
 class Published(unittest.TestCase):
     """_record itself, for SWA1639 over Illinois (test_new_route.Record)."""
 
@@ -112,6 +144,23 @@ class Published(unittest.TestCase):
             self.assertEqual(self.routes_in(rec), {"route_check": "doubtful", "route_check_rule": "many_destinations",
                                                    "route_time_check": "no_times", "route_candidates": 4})
             self.assertEqual(rec["callsign"], "SWA1639")
+
+    def test_a_tail_number_leaves_only_why(self):
+        """Through _record: the observation's own call sign and registration reach the rule."""
+        real = nr.coordinator.Observation
+        fits, far = [("KALB", "KDEN", 1)], [("KSJC", "KSAN", 900)]
+        for reg, legs, want in (("SWA-1639", fits, "tail_number"), ("SWA-1639", far, "tail_number"), ("N8652B", fits, None), ("N8652B", far, None)):
+            nr.coordinator.Observation = lambda reg=reg, **kw: real(registration=reg, **kw)
+            try:
+                got = self.routes_in(self.record(legs, True))
+            finally:
+                nr.coordinator.Observation = real
+            with self.subTest(reg=reg, legs=legs):
+                if want:
+                    self.assertEqual(got, {"route_check": "doubtful", "route_check_rule": want, "route_time_check": "no_times",
+                                           "route_candidates": 1})
+                else:
+                    self.assertEqual(got["route_check"], "plausible" if legs is fits else "implausible")
 
     def test_it_never_says_new_route(self):
         self.assertNotEqual(rc.DOUBTFUL, rc.IMPLAUSIBLE)

@@ -23,7 +23,7 @@ des zones que vous nommez.
 > sur les avions. Le vôtre manque ? [Proposez-le](#aidez-le-à-grandir), ou
 > ajoutez-le vous-même : nous vous aiderons à le faire.
 
-**État : 0.1.12, publié.** Dans le catalogue du Marketplace ([l'installer
+**État : 0.1.13, publié.** Dans le catalogue du Marketplace ([l'installer
 ci-dessous](#linstaller-étape-par-étape)).
 
 Travail original de StrausbergAutomationWorks. Sans lien avec adsb.fi, adsb.lol,
@@ -466,7 +466,10 @@ aéroports, et une heure d'arrivée estimée. Elle vient de deux sources :
    `route_check` vaut `doubtful`. C'est le cas quand l'indicatif a au moins
    quatre destinations dans le fichier et que le vol est hors des horaires
    publiés, ou quand la route serait plus longue de plus de 12 % que le trajet
-   direct. Cela touche surtout les vols charters et privés.
+   direct. Cela touche surtout les vols charters. Un avion qui vole sous sa
+   propre immatriculation, comme le font les avions privés, ne montre jamais de
+   route du fichier : les plans de vol qui s'y trouvent sont trop souvent ceux
+   d'un voyage précédent.
 2. **adsbdb**, interrogé seulement quand FiledRoutesDB n'a pas de route pour
    l'indicatif, une fois par indicatif. Sa réponse n'est montrée que si elle
    correspond à l'endroit où se trouve vraiment l'avion.

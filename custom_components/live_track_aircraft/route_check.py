@@ -65,6 +65,7 @@ because it needs user-supplied credentials.
 
 import datetime as dt
 import math
+import re
 from zoneinfo import ZoneInfo
 
 # Cross-track allowance. Aircraft do deviate for weather and airways, and long
@@ -273,8 +274,14 @@ def no_fit_fields(leg, considered, routes_current):
 # 5% for airlines and cargo, 35% for charter, 42% for private aircraft flying
 # under their registration. In two wrong flights of three the right destination
 # was not on file for the call sign, so no better choice of leg can mend it.
-# Two signs tell most of them apart:
+# Three signs tell most of them apart:
 #
+#   TAIL_NUMBER - the aircraft flies under its own registration and not under a
+#     flight number, as private aircraft do. No published windows exist for
+#     these (3 of 50,761 on file). From one airport to another their filed
+#     route was wrong 53% of the time, and nothing on file tells which: not the
+#     number of destinations (31% wrong with a single one), nor how often or
+#     how lately it was filed. So none is shown, and none is called new either.
 #   MANY_DESTINATIONS - the call sign has been filed to this many airports or
 #     more, and the flight is in no published time window. The window is what
 #     says which of them it is; without one the leg shown is a guess. Charter
@@ -289,18 +296,33 @@ def no_fit_fields(leg, considered, routes_current):
 # stricter rules (saw_livetrack.adsbdb.choose).
 # --------------------------------------------------------------------------
 DOUBTFUL = "doubtful"
-MANY_DESTINATIONS, LONG_WAY_ROUND = "many_destinations", "long_way_round"
+TAIL_NUMBER, MANY_DESTINATIONS, LONG_WAY_ROUND = "tail_number", "many_destinations", "long_way_round"
 MIN_DESTINATIONS = 4
 MAX_DETOUR = 0.12
+# A US registration; L before it is a medical flight, T an air taxi.
+_US_TAIL = re.compile(r"^[LT]?N[1-9]\d{0,4}[A-Z]{0,2}$")
 
 
-def why_doubtful(leg, legs, resolve, lat, lon):
-    """MANY_DESTINATIONS, LONG_WAY_ROUND or None, for the leg choose_leg returned.
+def is_tail_number(callsign, registration=None):
+    """Whether a call sign is the aircraft's registration: a US one by its form, any other by being its own
+    (C-FKCA flies as CFKCA)."""
+    cs = (callsign or "").strip().upper().replace("-", "")
+    return bool(cs) and (bool(_US_TAIL.match(cs)) or cs == (registration or "").strip().upper().replace("-", ""))
+
+
+def why_doubtful(leg, verdict, legs, resolve, lat, lon, callsign=None, registration=None):
+    """TAIL_NUMBER, MANY_DESTINATIONS, LONG_WAY_ROUND or None, for the leg choose_leg returned.
 
     leg      : choose_leg's leg, with route_check_rule and route_time_check
+    verdict  : its verdict. An implausible leg is no_fit_fields' business, but for
+               a tail number: "New route < 24hrs old" would be one more guess
     legs     : every leg on file for the call sign, as given to choose_leg
     resolve  : as given to choose_leg; two codes of one airport count once
     """
+    if is_tail_number(callsign, registration):
+        return TAIL_NUMBER
+    if verdict == IMPLAUSIBLE:
+        return None
     if leg["route_time_check"] != IN_WINDOW:
         ends = {(resolve(arr) or {}).get("ident") or arr for _dep, arr, _n in legs}
         if len(ends) >= MIN_DESTINATIONS:

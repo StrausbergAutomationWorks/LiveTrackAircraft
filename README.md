@@ -21,7 +21,7 @@ for military aircraft in areas you name.
 > aircraft information. Is yours missing? [Suggest it](#help-it-grow), or add
 > it yourself: we will help you do it.
 
-**Status: 0.1.12, released.** In the Marketplace's catalog ([install it
+**Status: 0.1.13, released.** In the Marketplace's catalog ([install it
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed
@@ -433,8 +433,10 @@ airports' names, and an estimated arrival time. It comes from two places:
    the aircraft's type and registration instead, and `route_check` reads
    `doubtful`. That is when the call sign has been filed to four or more
    destinations and the flight is outside its published times, or when the
-   route would mean flying more than 12% further than the direct way. Charter
-   and private flights are the ones this happens to most.
+   route would mean flying more than 12% further than the direct way. This
+   happens to charter flights most. An aircraft that flies under its own
+   registration, as private aircraft do, never shows a filed route: the flight
+   plans on file too often belong to an earlier trip.
 2. **adsbdb**, asked only when FiledRoutesDB has no route for the call sign,
    once per call sign. Its answer is shown only when it fits where the
    aircraft actually is.

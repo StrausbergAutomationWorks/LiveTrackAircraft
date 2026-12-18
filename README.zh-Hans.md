@@ -8,7 +8,7 @@
 
 > **正在成长，欢迎提出想法。** Live Track Aircraft 目前覆盖志愿者运行接收机的全世界，美国的航线和所有者名称最详细。我们正在添加更多航线来源和飞机信息。缺少你那里的吗？[提出建议](#帮助它成长)，或者自己添加：我们会帮你完成。
 
-**状态：0.1.12，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
+**状态：0.1.13，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
 
 StrausbergAutomationWorks 的原创作品。与 adsb.fi、adsb.lol、adsbdb、美国联邦航空管理局（Federal Aviation Administration，FAA）、OurAirports、ADS-B Radar、Planespotters.net、Telegram、俄罗斯的 Rosaviatsia、任何航空公司或任何飞机运营者均无关联，也未获得它们的认可。
 
@@ -303,7 +303,7 @@ entity_filter:
 
 航线显示飞机从哪里起飞、飞往哪里，带两个机场的名称，以及预计到达时间。它来自两个地方：
 
-1. **FiledRoutesDB**，一个向 FAA（美国）提交的飞行计划的公开文件，由 StrausbergAutomationWorks 构建和发布，每天下载一次。每条航线都会与飞机的位置和飞行方向进行核对。不吻合的航线不会显示，信息框改为显示 **New route < 24hrs old**（新航线，不到 24 小时），`route_check` 为 `implausible`：该文件每天重新构建，因此其中缺少的航线通常是新航线。文件满一天后，两者都不再显示。吻合但很可能有误的航线也不会显示，信息框改为显示飞机的机型和注册号，`route_check` 为 `doubtful`：该呼号在文件中有四个或更多目的地，而航班不在已公布的时间内；或者该航线会比直飞多飞 12% 以上。这种情况最常见于包机和私人航班。
+1. **FiledRoutesDB**，一个向 FAA（美国）提交的飞行计划的公开文件，由 StrausbergAutomationWorks 构建和发布，每天下载一次。每条航线都会与飞机的位置和飞行方向进行核对。不吻合的航线不会显示，信息框改为显示 **New route < 24hrs old**（新航线，不到 24 小时），`route_check` 为 `implausible`：该文件每天重新构建，因此其中缺少的航线通常是新航线。文件满一天后，两者都不再显示。吻合但很可能有误的航线也不会显示，信息框改为显示飞机的机型和注册号，`route_check` 为 `doubtful`：该呼号在文件中有四个或更多目的地，而航班不在已公布的时间内；或者该航线会比直飞多飞 12% 以上。这种情况最常见于包机。以自身注册号飞行的飞机（私人飞机就是如此）从不显示文件中的航线：其中的飞行计划往往属于之前的行程。
 2. **adsbdb**，只在 FiledRoutesDB 没有该呼号的航线时询问，每个呼号询问一次。只有当它的答复与飞机的实际位置吻合时才会显示。
 
 所有者要求 FAA 不公开显示其航班的飞机（FAA 的 LADD 列表，Limiting Aircraft Data Displayed）在 FiledRoutesDB 发布前就已被移除。当文件过期，或者构建它所用的 LADD 列表超过 14 天时，Live Track Aircraft 会删除它的副本，因此它永远不会显示按旧列表过滤的航线。
