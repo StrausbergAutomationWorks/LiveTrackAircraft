@@ -22,7 +22,7 @@ ook zijn, en uitkijken naar militaire vliegtuigen in gebieden die je opgeeft.
 > [Stel het voor](#help-het-groeien), of voeg het zelf toe: we helpen je
 > daarbij.
 
-**Status: 0.1.11, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.12, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
 Eigen werk van StrausbergAutomationWorks. Niet verbonden met, en niet gesteund
@@ -457,6 +457,12 @@ van twee plaatsen:
    `route_check` is `implausible`: het bestand wordt elke dag opnieuw gemaakt,
    dus een route die erin ontbreekt, is meestal nieuw. Is het bestand een dag
    oud, dan verschijnt geen van beide.
+   Een route die past maar waarschijnlijk fout is, wordt ook niet getoond; in
+   plaats daarvan staan het type en de registratie van het vliegtuig er, en
+   `route_check` is `doubtful`. Dat is zo als de roepnaam vier of meer
+   bestemmingen in het bestand heeft en de vlucht buiten de gepubliceerde
+   tijden valt, of als de route meer dan 12% langer zou zijn dan de directe
+   weg. Het gebeurt vooral bij charter- en privévluchten.
 2. **adsbdb**, alleen gevraagd als FiledRoutesDB geen route voor de roepnaam
    heeft, één keer per roepnaam. Zijn antwoord wordt alleen getoond als het
    past bij waar het vliegtuig werkelijk is.

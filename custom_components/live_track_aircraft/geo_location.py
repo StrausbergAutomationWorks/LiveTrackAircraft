@@ -114,7 +114,8 @@ _PASSTHROUGH = (
     "route_source",
     # route verification (route_check.choose_leg) and the airport table's zones. When no leg on file fits, the
     # first two and route_candidates are the only route keys, and only while the file is under a day old
-    # (route_check.no_fit_fields, backlog 281)
+    # (route_check.no_fit_fields, backlog 281). A route that is probably wrong leaves those and route_time_check,
+    # with route_check "doubtful" (route_check.doubtful_fields, backlog 392)
     "route_check",
     "route_check_rule",
     "route_time_check",

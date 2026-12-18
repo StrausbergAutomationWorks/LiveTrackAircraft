@@ -21,7 +21,7 @@ for military aircraft in areas you name.
 > aircraft information. Is yours missing? [Suggest it](#help-it-grow), or add
 > it yourself: we will help you do it.
 
-**Status: 0.1.11, released.** In the Marketplace's catalog ([install it
+**Status: 0.1.12, released.** In the Marketplace's catalog ([install it
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed
@@ -429,6 +429,12 @@ airports' names, and an estimated arrival time. It comes from two places:
    **New route < 24hrs old** instead, and `route_check` reads `implausible`:
    the file is rebuilt every day, so a route it lacks is usually a new one.
    Once the file is a day old, neither is shown.
+   A route that fits but is probably wrong is not shown either; the box gives
+   the aircraft's type and registration instead, and `route_check` reads
+   `doubtful`. That is when the call sign has been filed to four or more
+   destinations and the flight is outside its published times, or when the
+   route would mean flying more than 12% further than the direct way. Charter
+   and private flights are the ones this happens to most.
 2. **adsbdb**, asked only when FiledRoutesDB has no route for the call sign,
    once per call sign. Its answer is shown only when it fits where the
    aircraft actually is.

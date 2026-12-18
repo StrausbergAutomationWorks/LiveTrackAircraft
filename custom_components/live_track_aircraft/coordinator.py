@@ -46,7 +46,8 @@ from .airlines import airline_short, lookup_operator
 from .registrations import from_feed_flags, lookup_government, lookup_owner, prettify_owner
 from .routes import RouteStore
 from .airports import AirportStore
-from .route_check import FILED, IMPLAUSIBLE, choose_leg, no_fit_fields, set_loop_safe
+from .route_check import (FILED, IMPLAUSIBLE, choose_leg, doubtful_fields, no_fit_fields, set_loop_safe,
+                          why_doubtful)
 from .lookups import PollLookups, resolve as resolve_lookups
 from .airport_display import shown_code, shown_name
 from .eta import estimated_arrival
@@ -540,6 +541,11 @@ class AircraftCoordinator(DataUpdateCoordinator):
             now=latest[2],
             times=lk.leg_times(obs.callsign))
         source = "saw_filed_routes"
+        # A filed leg that fits and is still probably wrong is not published
+        # either (backlog 392, route_check.why_doubtful). Like an implausible
+        # one it does not fall through to adsbdb.
+        doubt = (why_doubtful(leg, lk.legs(obs.callsign), lk.airport, here[0], here[1])
+                 if leg and verdict != IMPLAUSIBLE else None)
         # ! ADSBDB ONLY WHEN FiledRoutesDB HAS NO ROUTE AT ALL (backlog 292).
         # FiledRoutesDB is US-filed flights only, so abroad it is always a
         # miss. Lee 2026-10-19: every miss falls through, in the US too. A
@@ -556,6 +562,8 @@ class AircraftCoordinator(DataUpdateCoordinator):
             source = ADSBDB_SOURCE
         if leg and verdict == IMPLAUSIBLE:
             rec.update(no_fit_fields(leg, considered, lk.routes_current))
+        elif doubt:
+            rec.update(doubtful_fields(leg, doubt, considered))
         elif leg:
             # ! The codes and names are what is SHOWN (airport_display.py,
             # Lee 2026-10-19: KDJT/DJT published as KPBI/PBI, named Palm Beach

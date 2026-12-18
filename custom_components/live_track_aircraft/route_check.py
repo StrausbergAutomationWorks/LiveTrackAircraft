@@ -265,6 +265,59 @@ def no_fit_fields(leg, considered, routes_current):
             "route_candidates": considered}
 
 
+# --------------------------------------------------------------------------
+# A FILED ROUTE THAT FITS AND IS STILL PROBABLY WRONG (backlog 392, 2026-12-17).
+#
+# Measured on the flights of 12-16 December 2026, the route shown against where
+# each aircraft came down: 13% of the time a filed route was shown it was wrong,
+# 5% for airlines and cargo, 35% for charter, 42% for private aircraft flying
+# under their registration. In two wrong flights of three the right destination
+# was not on file for the call sign, so no better choice of leg can mend it.
+# Two signs tell most of them apart:
+#
+#   MANY_DESTINATIONS - the call sign has been filed to this many airports or
+#     more, and the flight is in no published time window. The window is what
+#     says which of them it is; without one the leg shown is a guess. Charter
+#     and private call signs go somewhere new every day.
+#   LONG_WAY_ROUND - flying origin, aircraft, destination is over this much
+#     longer than the leg itself. Only where the position test said "on_route",
+#     that is, away from both ends: near an airport a turn says nothing.
+#
+# Then no route is published, and the map card shows the type and registration.
+# ! NEVER `implausible`: that is the word behind "New route < 24hrs old", and
+# it would be untrue here. Filed routes only: adsbdb's are judged by its own
+# stricter rules (saw_livetrack.adsbdb.choose).
+# --------------------------------------------------------------------------
+DOUBTFUL = "doubtful"
+MANY_DESTINATIONS, LONG_WAY_ROUND = "many_destinations", "long_way_round"
+MIN_DESTINATIONS = 4
+MAX_DETOUR = 0.12
+
+
+def why_doubtful(leg, legs, resolve, lat, lon):
+    """MANY_DESTINATIONS, LONG_WAY_ROUND or None, for the leg choose_leg returned.
+
+    leg      : choose_leg's leg, with route_check_rule and route_time_check
+    legs     : every leg on file for the call sign, as given to choose_leg
+    resolve  : as given to choose_leg; two codes of one airport count once
+    """
+    if leg["route_time_check"] != IN_WINDOW:
+        ends = {(resolve(arr) or {}).get("ident") or arr for _dep, arr, _n in legs}
+        if len(ends) >= MIN_DESTINATIONS:
+            return MANY_DESTINATIONS
+    if leg["route_check_rule"] == "on_route":
+        o, d = (leg["origin_lat"], leg["origin_lon"]), (leg["destination_lat"], leg["destination_lon"])
+        if _hav_km(*o, lat, lon) + _hav_km(lat, lon, *d) > _hav_km(*o, *d) * (1 + MAX_DETOUR):
+            return LONG_WAY_ROUND
+    return None
+
+
+def doubtful_fields(leg, reason, considered):
+    """What is published in place of a doubtful route: why, and nothing of the leg."""
+    return {"route_check": DOUBTFUL, "route_check_rule": reason,
+            "route_time_check": leg["route_time_check"], "route_candidates": considered}
+
+
 def _angle_diff(a, b):
     return abs((a - b + 180.0) % 360.0 - 180.0)
 

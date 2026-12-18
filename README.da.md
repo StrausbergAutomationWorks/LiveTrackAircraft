@@ -21,7 +21,7 @@ holde øje med militærfly i områder, du angiver.
 > fly. Mangler dit? [Foreslå det](#hjælp-den-med-at-vokse), eller tilføj det
 > selv: vi hjælper dig med det.
 
-**Status: 0.1.11, udgivet.** I Markedspladsens katalog ([installér den
+**Status: 0.1.12, udgivet.** I Markedspladsens katalog ([installér den
 nedenfor](#installation-trin-for-trin)).
 
 Originalt arbejde af StrausbergAutomationWorks. Ikke tilknyttet eller godkendt
@@ -441,6 +441,12 @@ lufthavnes navne, og en anslået ankomsttid. Den kommer fra to steder:
    24hrs old** (ny rute, under 24 timer gammel), og `route_check` er
    `implausible`: filen bygges på ny hver dag, så en rute, den mangler, er som
    regel ny. Når filen er et døgn gammel, vises ingen af delene.
+   En rute, der passer, men sandsynligvis er forkert, vises heller ikke;
+   boksen viser i stedet flyets type og registrering, og `route_check` er
+   `doubtful`. Det sker, når kaldesignalet har fire eller flere destinationer
+   i filen, og flyvningen er uden for de offentliggjorte tider, eller når ruten
+   ville være mere end 12 % længere end den direkte vej. Det rammer mest
+   charterfly og privatfly.
 2. **adsbdb**, som kun spørges, når FiledRoutesDB ikke har en rute for
    kaldesignalet, én gang pr. kaldesignal. Dens svar vises kun, når det passer
    med, hvor flyet faktisk er.

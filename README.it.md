@@ -22,7 +22,7 @@ sorvegliare gli aerei militari nelle zone che indichi.
 > [Suggeriscilo](#aiutaci-a-farlo-crescere), o aggiungilo tu: ti aiuteremo a
 > farlo.
 
-**Stato: 0.1.11, pubblicato.** Nel catalogo del Marketplace ([installalo più
+**Stato: 0.1.12, pubblicato.** Nel catalogo del Marketplace ([installalo più
 sotto](#installazione-passo-dopo-passo)).
 
 Opera originale di StrausbergAutomationWorks. Non affiliato a, né approvato da,
@@ -452,6 +452,12 @@ dei due aeroporti, e un orario di arrivo stimato. Viene da due posti:
    nuova, da meno di 24 ore) e `route_check` vale `implausible`: il file viene
    ricostruito ogni giorno, quindi una rotta che manca è di solito nuova.
    Quando il file ha un giorno, non compare né l'uno né l'altro.
+   Non è mostrata nemmeno una rotta che torna ma è probabilmente sbagliata; al
+   suo posto il riquadro dà il tipo e la matricola dell'aereo, e `route_check`
+   vale `doubtful`. Succede quando il nominativo ha quattro o più destinazioni
+   nel file e il volo è fuori dagli orari pubblicati, o quando la rotta sarebbe
+   più lunga di oltre il 12% rispetto alla via diretta. Capita soprattutto ai
+   voli charter e privati.
 2. **adsbdb**, interpellato solo quando FiledRoutesDB non ha una rotta per il
    nominativo, una volta per nominativo. La sua risposta è mostrata solo
    quando corrisponde a dove si trova davvero l'aereo.

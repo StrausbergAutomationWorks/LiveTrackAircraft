@@ -22,7 +22,7 @@ und in Gebieten, die Sie nennen, nach Militärflugzeugen Ausschau halten.
 > [Schlagen Sie es vor](#helfen-sie-mit-es-zu-erweitern), oder fügen Sie es
 > selbst hinzu: Wir helfen Ihnen dabei.
 
-**Status: 0.1.11, veröffentlicht.** Im Katalog des Marketplace ([Installation
+**Status: 0.1.12, veröffentlicht.** Im Katalog des Marketplace ([Installation
 unten](#installation-schritt-für-schritt)).
 
 Eigene Arbeit von StrausbergAutomationWorks. Nicht verbunden mit und nicht
@@ -467,6 +467,12 @@ Quellen:
    `route_check` lautet `implausible`: Die Datei wird jeden Tag neu erstellt,
    also ist eine Route, die in ihr fehlt, meist neu. Ist die Datei einen Tag
    alt, erscheint beides nicht mehr.
+   Eine Route, die passt, aber wahrscheinlich falsch ist, wird ebenfalls nicht
+   gezeigt; stattdessen stehen Typ und Kennzeichen des Flugzeugs im Feld, und
+   `route_check` lautet `doubtful`. Das ist so, wenn für das Rufzeichen vier
+   oder mehr Ziele in der Datei stehen und der Flug außerhalb der
+   veröffentlichten Zeiten liegt, oder wenn die Route mehr als 12 % länger wäre
+   als der direkte Weg. Das betrifft vor allem Charter- und Privatflüge.
 2. **adsbdb**, nur gefragt, wenn FiledRoutesDB für das Rufzeichen keine Route
    hat, einmal pro Rufzeichen. Seine Antwort wird nur gezeigt, wenn sie dazu
    passt, wo das Flugzeug tatsächlich ist.
