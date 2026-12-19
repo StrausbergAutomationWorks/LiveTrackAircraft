@@ -22,7 +22,7 @@ aviones militares en zonas que tú indiques.
 > [Sugiérelo](#ayúdanos-a-hacerlo-crecer), o añádelo tú mismo: te ayudaremos a
 > hacerlo.
 
-**Estado: 0.1.15, publicado.** En el catálogo del Marketplace ([instálalo más
+**Estado: 0.1.16, publicado.** En el catálogo del Marketplace ([instálalo más
 abajo](#instalarlo-paso-a-paso)).
 
 Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi, adsb.lol,
@@ -92,8 +92,10 @@ Cada una se consigue en unos minutos: [paso a paso abajo](#claves-gratuitas-que-
 
 Los aeropuertos con vuelos de línea que están cerrados a todos los vuelos ahora
 en los Estados Unidos, Canadá, el Reino Unido, Finlandia, Estonia, Letonia y
-Lituania, y los aeropuertos de los Estados Unidos con un ground stop. Es una
-entrada aparte, que funciona sin ninguna zona de aviones: [cómo
+Lituania, los aeropuertos de los Estados Unidos con un ground stop, y los
+aeropuertos cerrados solo en parte o a ratos. Con una clave propia, también en
+Polonia, Alemania, Dinamarca, Rumanía, Moldavia e Israel. Es una entrada aparte,
+que funciona sin ninguna zona de aviones: [cómo
 añadirla](#restricciones-en-aeropuertos).
 
 ### Se añade aparte: restricciones en aeropuertos rusos
@@ -114,6 +116,7 @@ ninguna zona de aviones: [cómo añadirla](#restricciones-en-aeropuertos-rusos).
 | **Norteamérica**: Estados Unidos | nombres de propietarios y operadores de aviones matriculados en los Estados Unidos, y los colores de los aviones del gobierno y de la policía | el registro de aeronaves de la FAA | nada |
 | **Norteamérica**: Estados Unidos | rutas de los vuelos presentados a la FAA, incluidos los vuelos internacionales desde y hacia los Estados Unidos | FiledRoutesDB | nada |
 | **Estados Unidos, Canadá, Reino Unido, Finlandia, Estonia, Letonia, Lituania** | los aeropuertos con vuelos de línea que están cerrados a todos los vuelos ahora, y los ground stops de los Estados Unidos | los avisos públicos de la FAA, NAV CANADA, NATS y Fintraffic ANS | una entrada propia ([cómo](#restricciones-en-aeropuertos)) |
+| **Polonia, Alemania, Dinamarca, Rumanía, Moldavia, Israel** | lo mismo: los aeropuertos con vuelos de línea que están cerrados ahora | el NOTAM Management Service de los Estados Unidos, con tu propia clave | la misma entrada ([cómo](#restricciones-en-aeropuertos)) |
 | **Rusia** | los aeropuertos que están cerrados o limitados ahora | el canal público de Telegram de Rosaviatsia, la agencia de aviación del país | una entrada propia ([cómo](#restricciones-en-aeropuertos-rusos)) |
 
 ¿No está en la lista? [Dínoslo](#ayúdanos-a-hacerlo-crecer). Donde alguien
@@ -665,14 +668,25 @@ sola petición a las fuentes, y ningún avión se dibuja dos veces.
 Marca los aeropuertos con vuelos de línea que están cerrados a todos los vuelos
 ahora en los Estados Unidos, Canadá, el Reino Unido, Finlandia, Estonia, Letonia
 y Lituania, y los aeropuertos de los Estados Unidos con un ground stop. Casi
-siempre hay pocos, y a menudo ninguno.
+siempre hay pocos, y a menudo ninguno. Polonia, Alemania, Dinamarca, Rumanía,
+Moldavia e Israel se pueden añadir con una clave propia. También se marcan los
+aeropuertos cerrados solo en parte o solo a ratos.
 
 1. Abre **Configuración → Dispositivos y servicios**, elige **Añadir
    integración** y busca **Live Track Aircraft**.
 2. Elige **Airport restrictions** (restricciones en aeropuertos).
-3. En **Countries** (países), deja marcados los que quieras y elige **Enviar**.
-   No necesitas cuenta ni clave.
-4. En [tu tarjeta de mapa](#poner-el-mapa-en-un-panel-de-control), añade la
+3. En **Countries** (países), marca los que quieras. Los siete primeros no
+   necesitan cuenta ni clave. En **Closures that are not full ones** (cierres
+   que no son totales), elige si también se muestran los cierres parciales.
+4. Solo para un país con la nota "needs a key" (necesita una clave): escribe tu
+   **NMS key** (clave) y tu **NMS secret** (secreto). Son del NOTAM Management
+   Service de los Estados Unidos, que los da también a particulares por correo
+   electrónico; su página <https://nms.aim.faa.gov/> dice adónde escribir. La
+   primera clave que recibes es para su sistema de pruebas. Aquí también
+   funciona, aunque puede aparecer un aviso de prueba. Cuando recibas más tarde
+   una clave para el sistema real, escríbela en **Configurar**.
+5. Elige **Enviar**.
+6. En [tu tarjeta de mapa](#poner-el-mapa-en-un-panel-de-control), añade la
    regla del paso 4 de [Restricciones en aeropuertos
    rusos](#restricciones-en-aeropuertos-rusos). Una sola regla sirve para las
    dos.
@@ -681,10 +695,13 @@ siempre hay pocos, y a menudo ninguno.
 |---|---|
 | rojo | cerrado a todos los vuelos, o a todos salvo los de emergencia, médicos, de rescate, de la policía, militares y de Estado |
 | ámbar | un ground stop en los Estados Unidos: los vuelos hacia el aeropuerto se retienen antes de salir |
+| ámbar | cerrado solo en parte, como el lado militar, o solo a ratos, como mientras vuela un dron; haz clic para ver cuál |
 
-**Se dejan fuera a propósito:** los cierres previstos, como los horarios de días
-festivos, las obras y los aeropuertos que cierran por la noche, y los cierres
-solo para algunos aviones. El sensor enumera ambos.
+**Se dejan fuera a propósito:** los cierres totales previstos, como los horarios
+de días festivos, las obras y los aeropuertos que cierran por la noche; las
+listas de horarios de apertura; y los cierres solo para algunos aviones, salvo
+que los marques en **Closures that are not full ones**. El sensor enumera lo que
+se dejó fuera.
 
 **Haz clic** en un marcador para leer el aviso y sus horas, en la zona horaria
 de tu Home Assistant, con un enlace a la fuente. El texto está en inglés. Puedes
@@ -694,7 +711,9 @@ cambiar los países más tarde en **Configurar**.
 marcador significa que no se encontró un aviso así, no que el aeropuerto esté
 abierto. Un cierre anunciado solo para el espacio aéreo alrededor de un
 aeropuerto no se muestra. Cuando una fuente no se puede leer durante una hora,
-sus marcadores desaparecen hasta que se pueda leer de nuevo.
+sus marcadores desaparecen hasta que se pueda leer de nuevo. El NOTAM Management
+Service no es la fuente oficial de los avisos de fuera de los Estados Unidos y
+no los recibe todos.
 
 ### Restricciones en aeropuertos rusos
 
@@ -795,7 +814,7 @@ Las restricciones en aeropuertos tienen las suyas:
 
 | Entidad | Qué es |
 |---|---|
-| `sensor.airport_restrictions` | **Airport restrictions**: cuántos aeropuertos están marcados ahora. Sus atributos dan sus códigos, `closed` y `ground_stops`, y los que se dejan fuera, `planned_not_shown` y `partial_not_shown`; `sources` dice `ok` o qué falló en cada país |
+| `sensor.airport_restrictions` | **Airport restrictions**: cuántos aeropuertos están marcados ahora. Sus atributos dan sus códigos, `closed`, `ground_stops` y `partly_closed`, y los que se dejan fuera, `planned_not_shown` y `partial_not_shown`; `sources` dice `ok` o qué falló en cada país |
 | `geo_location.airport_restriction_…` | una por cada aeropuerto marcado, con el nombre de su código (`geo_location.airport_restriction_vno`), como las rusas de abajo |
 
 Las restricciones en aeropuertos rusos tienen las suyas:
@@ -826,7 +845,8 @@ ve tu dirección de Internet, como cualquier sitio web.
 **Las restricciones en aeropuertos**, solo si las añades: tu Home Assistant lee
 los avisos públicos de los países que marcaste, directamente de la FAA, NAV
 CANADA, NATS y Fintraffic ANS. Cada uno ve tu dirección de Internet. No se envía
-nada sobre tu ubicación ni sobre tus aviones.
+nada sobre tu ubicación ni sobre tus aviones. Con una clave, lee también el
+NOTAM Management Service, el único sitio al que se envían tu clave y tu secreto.
 
 **Las restricciones en aeropuertos rusos**, solo si las añades: tu Home
 Assistant lee una página pública de Telegram cada 2 minutos, directamente o a
@@ -845,7 +865,7 @@ envía nada sobre tu ubicación ni sobre tus aviones.
 | AirportZones, desde GitHub | un pequeño archivo de sumas de comprobación una vez al día; la tabla en sí, unos 4,8 MB, solo si ha cambiado | se reintenta una hora después; tu copia sigue en uso |
 | EnforcementAircraft, desde GitHub | un pequeño archivo de sumas de comprobación una vez por hora; la lista en sí, pequeña, solo si ha cambiado | tu copia sigue en uso |
 | Registro de aeronaves de la FAA (Estados Unidos) | el registro, unos 73 MB, una vez cada 7 días, desde `registry.faa.gov` | se reintenta al día siguiente; tu copia sigue en uso |
-| Avisos de aeropuertos (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), solo con las restricciones en aeropuertos | Estados Unidos: unos 3 kB cada 2 minutos; Canadá: unos 0,3 MB cada 15 minutos; los demás: se pregunta cada 10 minutos, y el archivo, de 130 a 270 kB por país, solo cuando ha cambiado | espera más tras cada fallo, como mucho 30 minutos, o lo que pida el servicio, como mucho 1 hora |
+| Avisos de aeropuertos (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), solo con las restricciones en aeropuertos | Estados Unidos: unos 3 kB cada 2 minutos; Canadá: unos 0,3 MB cada 15 minutos; los demás: se pregunta cada 10 minutos, y el archivo, de 130 a 270 kB por país, solo cuando ha cambiado; con una clave de NMS (`api-nms.aim.faa.gov`, o `api-staging.cgifederal-aim.com` con una clave de prueba): unos 15 MB una vez al día y unos 0,1 MB cada 4 minutos | espera más tras cada fallo, como mucho 30 minutos, o lo que pida el servicio, como mucho 1 hora |
 | Telegram (`t.me`), solo con las restricciones en aeropuertos rusos | la página más reciente del canal, unos 10 kB, cada 2 minutos; al empezar, las páginas de los últimos dos días | tras un HTTP 429, espera el tiempo que pide Telegram, como mucho 1 hora; si no, pregunta de nuevo 2 minutos después |
 
 Los archivos descargados se comparten con otros módulos de Live Track, así que
@@ -916,12 +936,12 @@ Este README: [English](README.md), [Deutsch](README.de.md),
 Cada README traducido está completo.
 
 El diálogo de configuración y las opciones aparecen en el idioma de tu Home
-Assistant cuando es English, Українська o العربية. Cualquier otro idioma
-muestra el inglés. Si hablas otro idioma, puedes traducirlos tú mismo: es una
-lista corta de frases en un solo archivo, y [te ayudaremos a
-hacerlo](#añadirlo-tú-mismo-con-nuestra-ayuda). Las traducciones se escribieron
-sin un hablante nativo. Si uno de estos idiomas es el tuyo, dinos si se lee
-bien.
+Assistant cuando es English, Deutsch, Dansk, Polski, Română, עברית, Українська o
+العربية. Cualquier otro idioma muestra el inglés. Si hablas otro idioma, puedes
+traducirlos tú mismo: es una lista corta de frases en un solo archivo, y [te
+ayudaremos a hacerlo](#añadirlo-tú-mismo-con-nuestra-ayuda). Las traducciones se
+escribieron sin un hablante nativo. Si uno de estos idiomas es el tuyo, dinos si
+se lee bien.
 
 ¿Has encontrado un error en una traducción, o necesitas otro idioma?
 Dínoslo en <https://github.com/StrausbergAutomationWorks/LiveTrackAircraft/issues>,
@@ -986,6 +1006,11 @@ o [tradúcelo con nuestra ayuda](#añadirlo-tú-mismo-con-nuestra-ayuda).
   Lituania. Cada marcador nombra su fuente y enlaza a ella. Lo que se muestra no
   es una versión oficial, y ningún aviso se copia en este repositorio. Qué
   aeropuertos tienen vuelos de línea viene de OurAirports, de dominio público.
+* **NOTAM Management Service** (<https://nms.aim.faa.gov/>): las restricciones
+  en aeropuertos de Polonia, Alemania, Dinamarca, Rumanía, Moldavia e Israel,
+  solo si escribes una clave propia. El servicio no es la fuente oficial de los
+  avisos de fuera de los Estados Unidos. En este repositorio no hay ninguna
+  clave, y ningún aviso se copia en él.
 * **Rosaviatsia** (Agencia Federal de Transporte Aéreo, Rusia): las
   restricciones en aeropuertos, de su canal público de Telegram
   <https://t.me/favt_info>, solo si las añades. Cada marcador nombra a la

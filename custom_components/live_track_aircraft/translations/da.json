@@ -1,0 +1,191 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Live Track Aircraft",
+        "description": "Hvad vil du tilføje?",
+        "menu_options": {
+          "area": "Fly omkring et sted",
+          "airport_restrictions": "Lufthavnsrestriktioner",
+          "ru_airports": "Restriktioner i russiske lufthavne"
+        },
+        "menu_option_descriptions": {
+          "area": "Fly live inden for en cirkel, du vælger, hvor som helst i verden.",
+          "airport_restrictions": "Lufthavne, der er lukket lige nu i USA, Canada, Storbritannien, Finland, Estland, Letland og Litauen, og ground stops i USA; med din egen nøgle også i Polen, Tyskland, Danmark, Rumænien, Moldova og Israel. Virker også uden fly sat op.",
+          "ru_airports": "Lufthavne i Rusland, der er lukkede eller begrænsede nu, som landets luftfartsmyndighed melder det ud. Virker også uden fly sat op."
+        }
+      },
+      "area": {
+        "title": "Live Track Aircraft",
+        "description": "Fly inden for radius dukker selv op på kortet og forsvinder, når de flyver ud igen. Midtpunktet kan ligge hvor som helst: det begynder ved din Home Assistants placering, men du kan holde øje med ethvert luftrum i verden. Denne oversættelse er lavet uden en modersmålstaler: meld gerne fejl og forslag på {issues_url}.",
+        "data": {
+          "location": "Midtpunkt",
+          "radius_km": "Radius (km)",
+          "scan_interval": "Opdateringsinterval (sekunder)",
+          "max_aircraft": "Højeste antal fly",
+          "military_areas": "Militære overvågningsområder",
+          "follow_hexes": "Fly at følge (hex-koder)",
+          "follow_callsigns": "Flyvninger at følge (kaldesignaler)",
+          "adsblol_api_key": "API-nøgle til adsb.lol"
+        },
+        "data_description": {
+          "location": "Træk markøren til midten af det område, du vil holde øje med.",
+          "radius_km": "Hvor langt fra midtpunktet fly vises.",
+          "scan_interval": "Kilderne afviser forespørgsler, der kommer oftere end hvert 15. sekund.",
+          "max_aircraft": "En sikkerhedsgrænse, ikke en måde at vise færre på. Brug kortkortets filter til at vise færre.",
+          "military_areas": "Valgfrit. Hvert fly, der er markeret som militært, inden for disse cirkler vises, også ud over det højeste antal. latitude,longitude,km (bredde, længde, radius i km), cirkler adskilt af semikolon: 39.81,-84.04,150; 34.0,-117.8,463",
+          "follow_hexes": "Valgfrit. Én kode pr. fly er nok. Hvert fly vises, hvor end det flyver, også ud over det højeste antal. Mode S-koder på seks tegn, som i et flys egenskab identity, adskilt af komma. Højst 100.",
+          "follow_callsigns": "Valgfrit. Én kode pr. fly er nok. Det fly, der sender et af disse kaldesignaler, vises, hvor end det flyver, også ud over det højeste antal. Som det sendes, flyselskabets kode og nummer, adskilt af komma: UAL1234, DAL89. Et kaldesignal er navnet på en flyvning, ikke på et fly. Højst 100.",
+          "adsblol_api_key": "Valgfrit. Din egen nøgle fra adsb.lol, som kun sendes til adsb.lol, der spørges, når adsb.fi ikke svarer. Uden nøgle tillader adsb.lol 500 forespørgsler om dagen fra din adresse. Ryd feltet for at holde op med at bruge den."
+        }
+      },
+      "airport_restrictions": {
+        "title": "Lufthavnsrestriktioner",
+        "description": "Viser en markør på hver lufthavn med rutetrafik, der er lukket for al flyvning lige nu. Rød: lukket. Ravgul: et ground stop i USA, hvor fly til lufthavnen holdes tilbage før afgang, eller en lufthavn, der kun er lukket delvist eller til tider. Planlagte fulde lukninger, som om natten, i helligdage og under arbejder, er udeladt, og det samme er lukninger, der kun gælder nogle fly, medmindre du sætter flueben ved dem. En lufthavn uden markør er ikke nødvendigvis åben. Ikke til flyveplanlægning.\n\nMeddelelserne fra USA, Canada, Storbritannien, Finland og de baltiske lande er offentlige: du behøver hverken konto eller nøgle. Dem fra Polen, Tyskland, Danmark, Rumænien, Moldova og Israel kommer fra NOTAM Management Service i USA, som giver hver bruger en nøgle og en hemmelighed på anmodning: {nms_url}\n\nDenne oversættelse er lavet uden en modersmålstaler: meld gerne fejl og forslag på {issues_url}.",
+        "data": {
+          "countries": "Lande",
+          "partial": "Lukninger, der ikke er fulde",
+          "nms_key": "NMS-nøgle",
+          "nms_secret": "NMS-hemmelighed"
+        },
+        "data_description": {
+          "countries": "Kun disse landes meddelelser læses.",
+          "partial": "Vises med ravgult, og et klik fortæller, hvad der er lukket.",
+          "nms_key": "Kun til de lande, hvor der står „kræver en nøgle“. Din egen nøgle til NOTAM Management Service, som kun sendes til den tjeneste. Ryd begge felter for at holde op med at bruge den.",
+          "nms_secret": "Den hemmelighed, der fulgte med nøglen."
+        }
+      },
+      "ru_airports": {
+        "title": "Restriktioner i russiske lufthavne",
+        "description": "Viser en markør på hver lufthavn i Rusland, som Rosaviatsia, landets luftfartsmyndighed, har meldt lukket eller begrænset, indtil den melder, at det er slut. Rød: lukket. Ravgul: begrænset. Grå: ingen afslutning meldt i 24 timer; efter 48 forsvinder markøren. Meddelelserne læses hvert 2. minut fra myndighedens offentlige Telegram-kanal uden en konto. Denne oversættelse er lavet uden en modersmålstaler: meld gerne fejl og forslag på {issues_url}.",
+        "data": {
+          "proxy": "Proxy (valgfri)"
+        },
+        "data_description": {
+          "proxy": "Lad feltet stå tomt for at spørge Telegram direkte. Skriv din egen HTTP-proxy, {proxy_example}, hvis disse forespørgsler ikke skal komme fra din adresse: så går de kun gennem den, aldrig direkte. Den skal tillade t.me."
+        }
+      }
+    },
+    "error": {
+      "invalid_location": "Det punkt ligger ikke på jordkloden. Træk markøren ind på kortet.",
+      "invalid_military_areas": "Hver cirkel er latitude,longitude,km med 1 til 2000 km, højst ti, adskilt af semikolon.",
+      "invalid_follow_hexes": "Hver hex-kode er seks tegn, 0-9 og a-f, højst 100, adskilt af komma.",
+      "invalid_follow_callsigns": "Hvert kaldesignal er 2 til 8 bogstaver og cifre uden mellemrum, højst 100, adskilt af komma.",
+      "proxy_invalid": "Det er ikke en proxyadresse. Sådan ser en ud: {proxy_example}.",
+      "proxy_failed": "Kanalen kunne ikke læses gennem denne proxy. Tjek adressen og adgangskoden, og at proxyen tillader t.me.",
+      "cannot_connect": "Kanalen kunne ikke læses. Prøv igen senere, eller angiv en proxy.",
+      "no_country": "Vælg mindst ét land.",
+      "nms_needed": "Et land, du har valgt, kræver din egen NMS-nøgle og hemmelighed. Skriv dem, eller fjern fluebenet ved de lande, hvor der står „kræver en nøgle“.",
+      "nms_both": "Både nøglen og hemmeligheden skal bruges.",
+      "nms_refused": "NOTAM Management Service afviste nøglen og hemmeligheden. Tjek dem begge.",
+      "nms_no_answer": "NOTAM Management Service svarede ikke, så nøglen kunne ikke tjekkes. Prøv igen senere."
+    },
+    "abort": {
+      "already_configured": "Fly følges allerede for dette sted og denne radius.",
+      "airports_configured": "Lufthavnsrestriktioner er allerede sat op.",
+      "ru_airports_configured": "Restriktioner i russiske lufthavne er allerede sat op."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Live Track Aircraft",
+        "data": {
+          "location": "Midtpunkt",
+          "radius_km": "Radius (km)",
+          "scan_interval": "Opdateringsinterval (sekunder)",
+          "max_aircraft": "Højeste antal fly",
+          "military_areas": "Militære overvågningsområder",
+          "follow_hexes": "Fly at følge (hex-koder)",
+          "follow_callsigns": "Flyvninger at følge (kaldesignaler)",
+          "adsblol_api_key": "API-nøgle til adsb.lol"
+        },
+        "data_description": {
+          "location": "Træk markøren til midten af det område, du vil holde øje med.",
+          "radius_km": "Hvor langt fra midtpunktet fly vises.",
+          "scan_interval": "Kilderne afviser forespørgsler, der kommer oftere end hvert 15. sekund.",
+          "max_aircraft": "En sikkerhedsgrænse, ikke en måde at vise færre på. Brug kortkortets filter til at vise færre.",
+          "military_areas": "Valgfrit. Hvert fly, der er markeret som militært, inden for disse cirkler vises, også ud over det højeste antal. latitude,longitude,km (bredde, længde, radius i km), cirkler adskilt af semikolon: 39.81,-84.04,150; 34.0,-117.8,463",
+          "follow_hexes": "Valgfrit. Én kode pr. fly er nok. Hvert fly vises, hvor end det flyver, også ud over det højeste antal. Mode S-koder på seks tegn, som i et flys egenskab identity, adskilt af komma. Højst 100.",
+          "follow_callsigns": "Valgfrit. Én kode pr. fly er nok. Det fly, der sender et af disse kaldesignaler, vises, hvor end det flyver, også ud over det højeste antal. Som det sendes, flyselskabets kode og nummer, adskilt af komma: UAL1234, DAL89. Et kaldesignal er navnet på en flyvning, ikke på et fly. Højst 100.",
+          "adsblol_api_key": "Valgfrit. Din egen nøgle fra adsb.lol, som kun sendes til adsb.lol, der spørges, når adsb.fi ikke svarer. Uden nøgle tillader adsb.lol 500 forespørgsler om dagen fra din adresse. Ryd feltet for at holde op med at bruge den."
+        }
+      },
+      "airport_restrictions": {
+        "title": "Lufthavnsrestriktioner",
+        "description": "Vælg de lande, du vil holde øje med. Polen, Tyskland, Danmark, Rumænien, Moldova og Israel kræver din egen nøgle og hemmelighed til NOTAM Management Service: {nms_url}",
+        "data": {
+          "countries": "Lande",
+          "partial": "Lukninger, der ikke er fulde",
+          "nms_key": "NMS-nøgle",
+          "nms_secret": "NMS-hemmelighed"
+        },
+        "data_description": {
+          "countries": "Kun disse landes meddelelser læses.",
+          "partial": "Vises med ravgult, og et klik fortæller, hvad der er lukket.",
+          "nms_key": "Kun til de lande, hvor der står „kræver en nøgle“. Din egen nøgle til NOTAM Management Service, som kun sendes til den tjeneste. Ryd begge felter for at holde op med at bruge den.",
+          "nms_secret": "Den hemmelighed, der fulgte med nøglen."
+        }
+      },
+      "ru_airports": {
+        "title": "Restriktioner i russiske lufthavne",
+        "description": "Skift eller fjern proxyen. Meddelelserne læses én gang for at tjekke den.",
+        "data": {
+          "proxy": "Proxy (valgfri)"
+        },
+        "data_description": {
+          "proxy": "Lad feltet stå tomt for at spørge Telegram direkte. Skriv din egen HTTP-proxy, {proxy_example}, hvis disse forespørgsler ikke skal komme fra din adresse: så går de kun gennem den, aldrig direkte. Den skal tillade t.me."
+        }
+      }
+    },
+    "error": {
+      "invalid_location": "Det punkt ligger ikke på jordkloden. Træk markøren ind på kortet.",
+      "invalid_military_areas": "Hver cirkel er latitude,longitude,km med 1 til 2000 km, højst ti, adskilt af semikolon.",
+      "invalid_follow_hexes": "Hver hex-kode er seks tegn, 0-9 og a-f, højst 100, adskilt af komma.",
+      "invalid_follow_callsigns": "Hvert kaldesignal er 2 til 8 bogstaver og cifre uden mellemrum, højst 100, adskilt af komma.",
+      "proxy_invalid": "Det er ikke en proxyadresse. Sådan ser en ud: {proxy_example}.",
+      "proxy_failed": "Kanalen kunne ikke læses gennem denne proxy. Tjek adressen og adgangskoden, og at proxyen tillader t.me.",
+      "cannot_connect": "Kanalen kunne ikke læses. Prøv igen senere, eller angiv en proxy.",
+      "no_country": "Vælg mindst ét land.",
+      "nms_needed": "Et land, du har valgt, kræver din egen NMS-nøgle og hemmelighed. Skriv dem, eller fjern fluebenet ved de lande, hvor der står „kræver en nøgle“.",
+      "nms_both": "Både nøglen og hemmeligheden skal bruges.",
+      "nms_refused": "NOTAM Management Service afviste nøglen og hemmeligheden. Tjek dem begge.",
+      "nms_no_answer": "NOTAM Management Service svarede ikke, så nøglen kunne ikke tjekkes. Prøv igen senere."
+    }
+  },
+  "selector": {
+    "restriction_country": {
+      "options": {
+        "us": "USA",
+        "ca": "Canada",
+        "gb": "Storbritannien",
+        "fi": "Finland",
+        "ee": "Estland",
+        "lv": "Letland",
+        "lt": "Litauen",
+        "pl": "Polen (kræver en nøgle)",
+        "de": "Tyskland (kræver en nøgle)",
+        "dk": "Danmark (kræver en nøgle)",
+        "ro": "Rumænien (kræver en nøgle)",
+        "md": "Moldova (kræver en nøgle)",
+        "il": "Israel (kræver en nøgle)"
+      }
+    },
+    "restriction_partial": {
+      "options": {
+        "part": "Delvist lukket, eller kun lukket til tider (for eksempel mens en drone flyver)",
+        "some": "Kun lukket for nogle fly (for eksempel private)"
+      }
+    }
+  },
+  "issues": {
+    "map_card_yaml_resource": {
+      "title": "Føj Live Track-kortkortet til dine ressourcer",
+      "description": "Dine betjeningspanelers ressourcer er angivet i YAML, så kortkortet kan ikke tilføjes automatisk. Tilføj dette under lovelace: resources: i configuration.yaml, og genstart:\n\n- url: {url}\n  type: module"
+    },
+    "map_card_duplicate_resources": {
+      "title": "Live Track-kortkortet er tilføjet mere end én gang",
+      "description": "Disse ressourcer indlæser også kortkortet: {urls}. Kun én bruges, og de andre gør ingenting. Fjern dem under Indstillinger > Betjeningspaneler > Ressourcer."
+    }
+  }
+}

@@ -22,7 +22,7 @@ sorvegliare gli aerei militari nelle zone che indichi.
 > [Suggeriscilo](#aiutaci-a-farlo-crescere), o aggiungilo tu: ti aiuteremo a
 > farlo.
 
-**Stato: 0.1.15, pubblicato.** Nel catalogo del Marketplace ([installalo più
+**Stato: 0.1.16, pubblicato.** Nel catalogo del Marketplace ([installalo più
 sotto](#installazione-passo-dopo-passo)).
 
 Opera originale di StrausbergAutomationWorks. Non affiliato a, né approvato da,
@@ -92,8 +92,10 @@ Ognuna si ottiene in pochi minuti: [passo dopo passo più sotto](#chiavi-gratuit
 
 Gli aeroporti con voli di linea che adesso sono chiusi a tutti i voli negli
 Stati Uniti, in Canada, nel Regno Unito, in Finlandia, in Estonia, in Lettonia e
-in Lituania, e gli aeroporti statunitensi con un ground stop. È una voce a
-parte, che funziona anche senza una zona di aerei: [come
+in Lituania, gli aeroporti statunitensi con un ground stop, e gli aeroporti
+chiusi solo in parte o solo a tratti. Con una chiave tua, anche in Polonia,
+Germania, Danimarca, Romania, Moldavia e Israele. È una voce a parte, che
+funziona anche senza una zona di aerei: [come
 aggiungerla](#restrizioni-negli-aeroporti).
 
 ### Si aggiunge a parte: restrizioni negli aeroporti russi
@@ -114,6 +116,7 @@ una zona di aerei: [come aggiungerla](#restrizioni-negli-aeroporti-russi).
 | **Nord America**: Stati Uniti | nomi dei proprietari e degli operatori degli aerei immatricolati negli Stati Uniti, e i colori per gli aerei governativi e della polizia | il registro degli aeromobili della FAA | niente |
 | **Nord America**: Stati Uniti | rotte dei voli presentati alla FAA, compresi i voli internazionali da e per gli Stati Uniti | FiledRoutesDB | niente |
 | **Stati Uniti, Canada, Regno Unito, Finlandia, Estonia, Lettonia, Lituania** | gli aeroporti con voli di linea che adesso sono chiusi a tutti i voli, e i ground stop negli Stati Uniti | gli avvisi pubblici di FAA, NAV CANADA, NATS e Fintraffic ANS | una voce propria ([come](#restrizioni-negli-aeroporti)) |
+| **Polonia, Germania, Danimarca, Romania, Moldavia, Israele** | lo stesso: gli aeroporti con voli di linea che adesso sono chiusi | il NOTAM Management Service negli Stati Uniti, con una chiave tua | la stessa voce ([come](#restrizioni-negli-aeroporti)) |
 | **Russia** | gli aeroporti che adesso sono chiusi o limitati | il canale Telegram pubblico di Rosaviatsia, l'agenzia dell'aviazione del paese | una voce propria ([come](#restrizioni-negli-aeroporti-russi)) |
 
 Non è nell'elenco? [Diccelo](#aiutaci-a-farlo-crescere). Dove qualcuno
@@ -670,14 +673,25 @@ richiesta alle fonti, e nessun aereo è disegnato due volte.
 Segna gli aeroporti con voli di linea che adesso sono chiusi a tutti i voli
 negli Stati Uniti, in Canada, nel Regno Unito, in Finlandia, in Estonia, in
 Lettonia e in Lituania, e gli aeroporti statunitensi con un ground stop. Di
-solito sono pochi, e spesso nessuno.
+solito sono pochi, e spesso nessuno. Polonia, Germania, Danimarca, Romania,
+Moldavia e Israele si possono aggiungere con una chiave tua. Sono segnati anche
+gli aeroporti chiusi solo in parte o solo a tratti.
 
 1. Apri **Impostazioni → Dispositivi e servizi**, scegli **Aggiungi
    integrazione** e cerca **Live Track Aircraft**.
 2. Scegli **Airport restrictions** (restrizioni negli aeroporti).
-3. In **Countries** (paesi) lascia spuntati quelli che vuoi, e scegli **Invia**.
-   Non serve né un account né una chiave.
-4. Nella [tua scheda mappa](#mettere-la-mappa-su-una-plancia), aggiungi la
+3. In **Countries** (paesi) spunta quelli che vuoi. I primi sette non richiedono
+   né un account né una chiave. In **Closures that are not full ones** (chiusure
+   non totali) scegli se mostrare anche le chiusure parziali.
+4. Solo per un paese con la nota "needs a key" (serve una chiave): inserisci la
+   tua **NMS key** (chiave) e il tuo **NMS secret** (segreto). Sono del NOTAM
+   Management Service negli Stati Uniti, che li dà anche ai privati via e-mail;
+   la sua pagina <https://nms.aim.faa.gov/> dice a chi scrivere. La prima chiave
+   che ricevi è per il suo sistema di prova. Funziona anche qui, ma può
+   comparire un avviso di prova. Quando più tardi riceverai una chiave per il
+   sistema vero, inseriscila in **Configura**.
+5. Scegli **Invia**.
+6. Nella [tua scheda mappa](#mettere-la-mappa-su-una-plancia), aggiungi la
    regola del passo 4 di [Restrizioni negli aeroporti
    russi](#restrizioni-negli-aeroporti-russi). Una sola regola vale per
    entrambe.
@@ -686,10 +700,13 @@ solito sono pochi, e spesso nessuno.
 |---|---|
 | rosso | chiuso a tutti i voli, o a tutti tranne quelli di emergenza, sanitari, di soccorso, della polizia, militari e di Stato |
 | ambra | un ground stop negli Stati Uniti: i voli diretti all'aeroporto sono trattenuti prima della partenza |
+| ambra | chiuso solo in parte, come il lato militare, o solo a tratti, come mentre vola un drone; fai clic per sapere quale |
 
-**Lasciate fuori apposta:** le chiusure previste, come gli orari dei giorni
-festivi, i lavori e gli aeroporti che chiudono per la notte, e le chiusure solo
-per alcuni aerei. Il sensore elenca entrambe.
+**Lasciate fuori apposta:** le chiusure totali previste, come gli orari dei
+giorni festivi, i lavori e gli aeroporti che chiudono per la notte; gli elenchi
+di orari di apertura; e le chiusure solo per alcuni aerei, a meno che tu non le
+spunti in **Closures that are not full ones**. Il sensore elenca quello che è
+stato lasciato fuori.
 
 **Fai clic** su un segnaposto per leggere l'avviso e i suoi orari, nel fuso
 orario del tuo Home Assistant, con un link alla fonte. Il testo è in inglese.
@@ -699,7 +716,9 @@ Puoi cambiare i paesi più tardi in **Configura**.
 segnaposto vuol dire che non è stato trovato un avviso del genere, non che
 l'aeroporto è aperto. Una chiusura annunciata solo per lo spazio aereo intorno a
 un aeroporto non è mostrata. Quando una fonte non si può leggere per un'ora, i
-suoi segnaposto spariscono finché non si può leggere di nuovo.
+suoi segnaposto spariscono finché non si può leggere di nuovo. Il NOTAM
+Management Service non è la fonte ufficiale degli avvisi di paesi diversi dagli
+Stati Uniti e non li riceve tutti.
 
 ### Restrizioni negli aeroporti russi
 
@@ -801,7 +820,7 @@ Le restrizioni negli aeroporti hanno le proprie:
 
 | Entità | Cos'è |
 |---|---|
-| `sensor.airport_restrictions` | **Airport restrictions**: quanti aeroporti sono segnati adesso. I suoi attributi danno i loro codici, `closed` e `ground_stops`, e quelli lasciati fuori, `planned_not_shown` e `partial_not_shown`; `sources` dice `ok` o che cosa è andato storto per ogni paese |
+| `sensor.airport_restrictions` | **Airport restrictions**: quanti aeroporti sono segnati adesso. I suoi attributi danno i loro codici, `closed`, `ground_stops` e `partly_closed`, e quelli lasciati fuori, `planned_not_shown` e `partial_not_shown`; `sources` dice `ok` o che cosa è andato storto per ogni paese |
 | `geo_location.airport_restriction_…` | una per ogni aeroporto segnato, con il nome del suo codice (`geo_location.airport_restriction_vno`), come quelle russe qui sotto |
 
 Le restrizioni negli aeroporti russi hanno le proprie:
@@ -833,7 +852,9 @@ sito web.
 **Le restrizioni negli aeroporti**, solo se le aggiungi: il tuo Home Assistant
 legge gli avvisi pubblici dei paesi che hai spuntato, direttamente da FAA, NAV
 CANADA, NATS e Fintraffic ANS. Ognuno vede il tuo indirizzo internet. Non è
-inviato nulla sulla tua posizione o sui tuoi aerei.
+inviato nulla sulla tua posizione o sui tuoi aerei. Con una chiave, legge anche
+il NOTAM Management Service, l'unico posto a cui sono inviati la tua chiave e il
+tuo segreto.
 
 **Le restrizioni negli aeroporti russi**, solo se le aggiungi: il tuo Home
 Assistant legge una pagina pubblica di Telegram ogni 2 minuti, direttamente o
@@ -852,7 +873,7 @@ proxy. Non è inviato nulla sulla tua posizione o sui tuoi aerei.
 | AirportZones, da GitHub | un piccolo file di checksum una volta al giorno; la tabella stessa, circa 4,8 MB, solo quando è cambiata | si riprova un'ora dopo; la copia che hai resta in uso |
 | EnforcementAircraft, da GitHub | un piccolo file di checksum una volta all'ora; l'elenco stesso, piccolo, solo quando è cambiato | la copia che hai resta in uso |
 | Registro degli aeromobili della FAA (Stati Uniti) | il registro, circa 73 MB, una volta ogni 7 giorni, da `registry.faa.gov` | si riprova il giorno dopo; la copia che hai resta in uso |
-| Avvisi degli aeroporti (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), solo con le restrizioni negli aeroporti | Stati Uniti: circa 3 kB ogni 2 minuti; Canada: circa 0,3 MB ogni 15 minuti; gli altri: una richiesta ogni 10 minuti, e il file, da 130 a 270 kB per paese, solo quando è cambiato | aspetta di più dopo ogni errore, al massimo 30 minuti, o quanto chiede il servizio, al massimo 1 ora |
+| Avvisi degli aeroporti (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), solo con le restrizioni negli aeroporti | Stati Uniti: circa 3 kB ogni 2 minuti; Canada: circa 0,3 MB ogni 15 minuti; gli altri: una richiesta ogni 10 minuti, e il file, da 130 a 270 kB per paese, solo quando è cambiato; con una chiave NMS (`api-nms.aim.faa.gov`, o `api-staging.cgifederal-aim.com` con una chiave di prova): circa 15 MB una volta al giorno e circa 0,1 MB ogni 4 minuti | aspetta di più dopo ogni errore, al massimo 30 minuti, o quanto chiede il servizio, al massimo 1 ora |
 | Telegram (`t.me`), solo con le restrizioni negli aeroporti russi | la pagina più recente del canale, circa 10 kB, ogni 2 minuti; all'avvio, le pagine degli ultimi due giorni | dopo un HTTP 429 aspetta il tempo che chiede Telegram, al massimo 1 ora; altrimenti chiede di nuovo 2 minuti dopo |
 
 I file scaricati sono condivisi con gli altri moduli di Live Track, quindi
@@ -922,9 +943,9 @@ Questo README: [English](README.md), [Deutsch](README.de.md),
 Ogni README tradotto è completo.
 
 La finestra di configurazione e le opzioni appaiono nella lingua del tuo Home
-Assistant quando è English, Українська o العربية. Qualsiasi altra lingua mostra
-l'inglese. Se parli un'altra lingua, puoi tradurle tu: è un breve elenco di
-frasi in un solo file, e [ti aiuteremo a
+Assistant quando è English, Deutsch, Dansk, Polski, Română, עברית, Українська o
+العربية. Qualsiasi altra lingua mostra l'inglese. Se parli un'altra lingua, puoi
+tradurle tu: è un breve elenco di frasi in un solo file, e [ti aiuteremo a
 farlo](#aggiungerlo-tu-con-il-nostro-aiuto). Le traduzioni sono state scritte
 senza un madrelingua. Se una di queste lingue è la tua, dicci se si legge bene.
 
@@ -993,6 +1014,11 @@ su <https://github.com/StrausbergAutomationWorks/LiveTrackAircraft/issues>, o
   che è mostrato non è una versione ufficiale, e nessun avviso è copiato in
   questo repository. Quali aeroporti hanno voli di linea viene da OurAirports,
   di pubblico dominio.
+* **NOTAM Management Service** (<https://nms.aim.faa.gov/>): le restrizioni
+  negli aeroporti di Polonia, Germania, Danimarca, Romania, Moldavia e Israele,
+  solo se inserisci una chiave tua. Il servizio non è la fonte ufficiale degli
+  avvisi di paesi diversi dagli Stati Uniti. In questo repository non c'è alcuna
+  chiave, e nessun avviso vi è copiato.
 * **Rosaviatsia** (Agenzia federale per il trasporto aereo, Russia): le
   restrizioni negli aeroporti, dal suo canale Telegram pubblico
   <https://t.me/favt_info>, solo se le aggiungi. Ogni segnaposto nomina

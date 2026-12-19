@@ -29,7 +29,7 @@ class Translations(unittest.TestCase):
     def test_each_language_is_complete(self):
         english = load(COMPONENT / "strings.json")
         files = sorted((COMPONENT / "translations").glob("*.json"))
-        self.assertTrue({"ar", "en", "uk"} <= {f.stem for f in files})
+        self.assertTrue({"ar", "da", "de", "en", "he", "pl", "ro", "uk"} <= {f.stem for f in files})
         for path in files:
             other = load(path)
             with self.subTest(language=path.stem):

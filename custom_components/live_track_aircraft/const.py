@@ -48,6 +48,15 @@ CONF_PROXY = "proxy"
 # Both values are stored and PERMANENT, and so are the country codes (notam_sources.COUNTRIES).
 KIND_AIRPORTS = "airport_restrictions"
 CONF_COUNTRIES = "countries"
+# Which closures that are not full ones are drawn, amber (notam_rules.limit): "part", closed in part or at times, unless the
+# user says otherwise; "some", closed to some aircraft only, if asked for. The values are stored and PERMANENT.
+CONF_PARTIAL = "partial"
+PARTIAL_SHOWN = ("part", "some")
+DEFAULT_PARTIAL = ["part"]
+# The user's own key and secret for the NOTAM Management Service (nms.py), and which of its two systems they are for.
+CONF_NMS_KEY = "nms_key"
+CONF_NMS_SECRET = "nms_secret"
+CONF_NMS_SYSTEM = "nms_system"
 
 # --- radius -------------------------------------------------------------
 # 56 km matches the flights_above entry already running, so the first

@@ -1,0 +1,191 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Live Track Aircraft",
+        "description": "Co chcesz dodać?",
+        "menu_options": {
+          "area": "Samoloty wokół miejsca",
+          "airport_restrictions": "Ograniczenia na lotniskach",
+          "ru_airports": "Ograniczenia na lotniskach w Rosji"
+        },
+        "menu_option_descriptions": {
+          "area": "Samoloty na żywo w wybranym przez Ciebie okręgu, w dowolnym miejscu na świecie.",
+          "airport_restrictions": "Lotniska zamknięte w tej chwili w USA, Kanadzie, Wielkiej Brytanii, Finlandii, Estonii, na Łotwie i Litwie oraz wstrzymania odlotów (ground stop) w USA; z własnym kluczem także w Polsce, Niemczech, Danii, Rumunii, Mołdawii i Izraelu. Działa też bez skonfigurowanych samolotów.",
+          "ru_airports": "Lotniska w Rosji, które są teraz zamknięte lub ograniczone, zgodnie z komunikatami tamtejszej agencji lotniczej. Działa też bez skonfigurowanych samolotów."
+        }
+      },
+      "area": {
+        "title": "Live Track Aircraft",
+        "description": "Samoloty w promieniu same pojawiają się na mapie i znikają, gdy go opuszczą. Środek może być gdziekolwiek: na początku jest to lokalizacja Twojego Home Assistanta, ale możesz obserwować dowolną przestrzeń powietrzną na świecie. To tłumaczenie powstało bez udziału rodzimego użytkownika języka: błędy i propozycje zgłaszaj na {issues_url}.",
+        "data": {
+          "location": "Środek",
+          "radius_km": "Promień (km)",
+          "scan_interval": "Częstotliwość aktualizacji (sekundy)",
+          "max_aircraft": "Maksymalna liczba samolotów",
+          "military_areas": "Obszary obserwacji samolotów wojskowych",
+          "follow_hexes": "Samoloty do śledzenia (kody hex)",
+          "follow_callsigns": "Loty do śledzenia (znaki wywoławcze)",
+          "adsblol_api_key": "Klucz API adsb.lol"
+        },
+        "data_description": {
+          "location": "Przeciągnij znacznik na środek obszaru, który chcesz obserwować.",
+          "radius_km": "Jak daleko od środka pokazywać samoloty.",
+          "scan_interval": "Źródła odrzucają zapytania częstsze niż co 15 sekund.",
+          "max_aircraft": "Granica bezpieczeństwa, a nie sposób na pokazanie mniejszej liczby. Do tego służy filtr karty mapy.",
+          "military_areas": "Opcjonalne. Każdy samolot oznaczony jako wojskowy w tych okręgach jest pokazywany, także ponad maksymalną liczbę. latitude,longitude,km (szerokość, długość, promień w km), okręgi oddzielone średnikiem: 39.81,-84.04,150; 34.0,-117.8,463",
+          "follow_hexes": "Opcjonalne. Wystarczy jeden kod na samolot. Każdy samolot jest pokazywany, gdziekolwiek leci, także ponad maksymalną liczbę. Sześcioznakowe kody Mode S, jak w atrybucie identity samolotu, oddzielone przecinkami. Najwyżej 100.",
+          "follow_callsigns": "Opcjonalne. Wystarczy jeden kod na samolot. Samolot, który nadaje jeden z tych znaków wywoławczych, jest pokazywany, gdziekolwiek leci, także ponad maksymalną liczbę. W nadawanej postaci, kod linii i numer, oddzielone przecinkami: UAL1234, DAL89. Znak wywoławczy oznacza lot, a nie samolot. Najwyżej 100.",
+          "adsblol_api_key": "Opcjonalne. Twój własny klucz z adsb.lol, wysyłany tylko do adsb.lol, które jest pytane, gdy adsb.fi nie odpowiada. Bez klucza adsb.lol pozwala na 500 zapytań dziennie z Twojego adresu. Wyczyść pole, aby przestać go używać."
+        }
+      },
+      "airport_restrictions": {
+        "title": "Ograniczenia na lotniskach",
+        "description": "Pokazuje znacznik na każdym lotnisku obsługiwanym przez linie lotnicze, które jest w tej chwili zamknięte dla wszystkich lotów. Czerwony: zamknięte. Bursztynowy: ground stop w USA, czyli wstrzymanie lotów na to lotnisko przed odlotem, albo lotnisko zamknięte tylko częściowo lub czasowo. Planowane pełne zamknięcia, na przykład na noc, w święta i na czas prac, są pomijane, podobnie jak zamknięcia tylko dla niektórych statków powietrznych, chyba że je zaznaczysz. Lotnisko bez znacznika nie musi być otwarte. Nie służy do planowania lotów.\n\nKomunikaty USA, Kanady, Wielkiej Brytanii, Finlandii i państw bałtyckich są publiczne: nie potrzeba konta ani klucza. Komunikaty Polski, Niemiec, Danii, Rumunii, Mołdawii i Izraela pochodzą z NOTAM Management Service w USA, która na prośbę daje każdemu użytkownikowi klucz i sekret: {nms_url}\n\nTo tłumaczenie powstało bez udziału rodzimego użytkownika języka: błędy i propozycje zgłaszaj na {issues_url}.",
+        "data": {
+          "countries": "Kraje",
+          "partial": "Zamknięcia niepełne",
+          "nms_key": "Klucz NMS",
+          "nms_secret": "Sekret NMS"
+        },
+        "data_description": {
+          "countries": "Odczytywane są komunikaty tylko z tych krajów.",
+          "partial": "Pokazywane na bursztynowo, a kliknięcie wyjaśnia, co jest zamknięte.",
+          "nms_key": "Tylko dla krajów z dopiskiem „wymaga klucza”. Twój własny klucz do NOTAM Management Service, wysyłany tylko do tej usługi. Wyczyść oba pola, aby przestać go używać.",
+          "nms_secret": "Sekret otrzymany razem z kluczem."
+        }
+      },
+      "ru_airports": {
+        "title": "Ograniczenia na lotniskach w Rosji",
+        "description": "Pokazuje znacznik na każdym lotnisku w Rosji, które Rosawiacja, tamtejsza agencja lotnicza, ogłosiła jako zamknięte lub ograniczone, do czasu ogłoszenia końca. Czerwony: zamknięte. Bursztynowy: ograniczone. Szary: od 24 godzin nie ogłoszono końca; po 48 znacznik znika. Komunikaty są odczytywane co 2 minuty z publicznego kanału agencji w Telegramie, bez konta. To tłumaczenie powstało bez udziału rodzimego użytkownika języka: błędy i propozycje zgłaszaj na {issues_url}.",
+        "data": {
+          "proxy": "Proxy (opcjonalne)"
+        },
+        "data_description": {
+          "proxy": "Zostaw puste, aby pytać Telegram bezpośrednio. Podaj własne proxy HTTP, {proxy_example}, jeśli te zapytania nie mają wychodzić z Twojego adresu: idą wtedy tylko przez nie, nigdy bezpośrednio. Musi zezwalać na t.me."
+        }
+      }
+    },
+    "error": {
+      "invalid_location": "Ten punkt nie leży na kuli ziemskiej. Przeciągnij znacznik na mapę.",
+      "invalid_military_areas": "Każdy okrąg to latitude,longitude,km, od 1 do 2000 km, najwyżej dziesięć, oddzielone średnikiem.",
+      "invalid_follow_hexes": "Każdy kod hex ma sześć znaków, 0-9 i a-f, najwyżej 100, oddzielone przecinkami.",
+      "invalid_follow_callsigns": "Każdy znak wywoławczy ma od 2 do 8 liter i cyfr, bez spacji, najwyżej 100, oddzielone przecinkami.",
+      "proxy_invalid": "To nie jest adres proxy. Wygląda on tak: {proxy_example}.",
+      "proxy_failed": "Nie udało się odczytać kanału przez to proxy. Sprawdź adres i hasło oraz czy proxy zezwala na t.me.",
+      "cannot_connect": "Nie udało się odczytać kanału. Spróbuj później albo ustaw proxy.",
+      "no_country": "Wybierz co najmniej jeden kraj.",
+      "nms_needed": "Zaznaczony kraj wymaga Twojego własnego klucza i sekretu NMS. Wpisz je albo odznacz kraje z dopiskiem „wymaga klucza”.",
+      "nms_both": "Potrzebne są i klucz, i sekret.",
+      "nms_refused": "NOTAM Management Service odrzuciła ten klucz i sekret. Sprawdź oba.",
+      "nms_no_answer": "NOTAM Management Service nie odpowiedziała, więc nie udało się sprawdzić klucza. Spróbuj później."
+    },
+    "abort": {
+      "already_configured": "Samoloty są już śledzone dla tego miejsca i promienia.",
+      "airports_configured": "Ograniczenia na lotniskach są już skonfigurowane.",
+      "ru_airports_configured": "Ograniczenia na lotniskach w Rosji są już skonfigurowane."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Live Track Aircraft",
+        "data": {
+          "location": "Środek",
+          "radius_km": "Promień (km)",
+          "scan_interval": "Częstotliwość aktualizacji (sekundy)",
+          "max_aircraft": "Maksymalna liczba samolotów",
+          "military_areas": "Obszary obserwacji samolotów wojskowych",
+          "follow_hexes": "Samoloty do śledzenia (kody hex)",
+          "follow_callsigns": "Loty do śledzenia (znaki wywoławcze)",
+          "adsblol_api_key": "Klucz API adsb.lol"
+        },
+        "data_description": {
+          "location": "Przeciągnij znacznik na środek obszaru, który chcesz obserwować.",
+          "radius_km": "Jak daleko od środka pokazywać samoloty.",
+          "scan_interval": "Źródła odrzucają zapytania częstsze niż co 15 sekund.",
+          "max_aircraft": "Granica bezpieczeństwa, a nie sposób na pokazanie mniejszej liczby. Do tego służy filtr karty mapy.",
+          "military_areas": "Opcjonalne. Każdy samolot oznaczony jako wojskowy w tych okręgach jest pokazywany, także ponad maksymalną liczbę. latitude,longitude,km (szerokość, długość, promień w km), okręgi oddzielone średnikiem: 39.81,-84.04,150; 34.0,-117.8,463",
+          "follow_hexes": "Opcjonalne. Wystarczy jeden kod na samolot. Każdy samolot jest pokazywany, gdziekolwiek leci, także ponad maksymalną liczbę. Sześcioznakowe kody Mode S, jak w atrybucie identity samolotu, oddzielone przecinkami. Najwyżej 100.",
+          "follow_callsigns": "Opcjonalne. Wystarczy jeden kod na samolot. Samolot, który nadaje jeden z tych znaków wywoławczych, jest pokazywany, gdziekolwiek leci, także ponad maksymalną liczbę. W nadawanej postaci, kod linii i numer, oddzielone przecinkami: UAL1234, DAL89. Znak wywoławczy oznacza lot, a nie samolot. Najwyżej 100.",
+          "adsblol_api_key": "Opcjonalne. Twój własny klucz z adsb.lol, wysyłany tylko do adsb.lol, które jest pytane, gdy adsb.fi nie odpowiada. Bez klucza adsb.lol pozwala na 500 zapytań dziennie z Twojego adresu. Wyczyść pole, aby przestać go używać."
+        }
+      },
+      "airport_restrictions": {
+        "title": "Ograniczenia na lotniskach",
+        "description": "Wybierz kraje do obserwowania. Polska, Niemcy, Dania, Rumunia, Mołdawia i Izrael wymagają Twojego własnego klucza i sekretu do NOTAM Management Service: {nms_url}",
+        "data": {
+          "countries": "Kraje",
+          "partial": "Zamknięcia niepełne",
+          "nms_key": "Klucz NMS",
+          "nms_secret": "Sekret NMS"
+        },
+        "data_description": {
+          "countries": "Odczytywane są komunikaty tylko z tych krajów.",
+          "partial": "Pokazywane na bursztynowo, a kliknięcie wyjaśnia, co jest zamknięte.",
+          "nms_key": "Tylko dla krajów z dopiskiem „wymaga klucza”. Twój własny klucz do NOTAM Management Service, wysyłany tylko do tej usługi. Wyczyść oba pola, aby przestać go używać.",
+          "nms_secret": "Sekret otrzymany razem z kluczem."
+        }
+      },
+      "ru_airports": {
+        "title": "Ograniczenia na lotniskach w Rosji",
+        "description": "Zmień lub usuń proxy. Komunikaty zostaną odczytane raz, aby je sprawdzić.",
+        "data": {
+          "proxy": "Proxy (opcjonalne)"
+        },
+        "data_description": {
+          "proxy": "Zostaw puste, aby pytać Telegram bezpośrednio. Podaj własne proxy HTTP, {proxy_example}, jeśli te zapytania nie mają wychodzić z Twojego adresu: idą wtedy tylko przez nie, nigdy bezpośrednio. Musi zezwalać na t.me."
+        }
+      }
+    },
+    "error": {
+      "invalid_location": "Ten punkt nie leży na kuli ziemskiej. Przeciągnij znacznik na mapę.",
+      "invalid_military_areas": "Każdy okrąg to latitude,longitude,km, od 1 do 2000 km, najwyżej dziesięć, oddzielone średnikiem.",
+      "invalid_follow_hexes": "Każdy kod hex ma sześć znaków, 0-9 i a-f, najwyżej 100, oddzielone przecinkami.",
+      "invalid_follow_callsigns": "Każdy znak wywoławczy ma od 2 do 8 liter i cyfr, bez spacji, najwyżej 100, oddzielone przecinkami.",
+      "proxy_invalid": "To nie jest adres proxy. Wygląda on tak: {proxy_example}.",
+      "proxy_failed": "Nie udało się odczytać kanału przez to proxy. Sprawdź adres i hasło oraz czy proxy zezwala na t.me.",
+      "cannot_connect": "Nie udało się odczytać kanału. Spróbuj później albo ustaw proxy.",
+      "no_country": "Wybierz co najmniej jeden kraj.",
+      "nms_needed": "Zaznaczony kraj wymaga Twojego własnego klucza i sekretu NMS. Wpisz je albo odznacz kraje z dopiskiem „wymaga klucza”.",
+      "nms_both": "Potrzebne są i klucz, i sekret.",
+      "nms_refused": "NOTAM Management Service odrzuciła ten klucz i sekret. Sprawdź oba.",
+      "nms_no_answer": "NOTAM Management Service nie odpowiedziała, więc nie udało się sprawdzić klucza. Spróbuj później."
+    }
+  },
+  "selector": {
+    "restriction_country": {
+      "options": {
+        "us": "Stany Zjednoczone",
+        "ca": "Kanada",
+        "gb": "Wielka Brytania",
+        "fi": "Finlandia",
+        "ee": "Estonia",
+        "lv": "Łotwa",
+        "lt": "Litwa",
+        "pl": "Polska (wymaga klucza)",
+        "de": "Niemcy (wymaga klucza)",
+        "dk": "Dania (wymaga klucza)",
+        "ro": "Rumunia (wymaga klucza)",
+        "md": "Mołdawia (wymaga klucza)",
+        "il": "Izrael (wymaga klucza)"
+      }
+    },
+    "restriction_partial": {
+      "options": {
+        "part": "Zamknięte częściowo lub tylko czasowo (na przykład podczas lotu drona)",
+        "some": "Zamknięte tylko dla niektórych statków powietrznych (na przykład prywatnych)"
+      }
+    }
+  },
+  "issues": {
+    "map_card_yaml_resource": {
+      "title": "Dodaj kartę mapy Live Track do swoich zasobów",
+      "description": "Zasoby Twoich dashboardów są ustawione w YAML, więc karty mapy nie można zarejestrować automatycznie. Dodaj to pod lovelace: resources: w configuration.yaml i uruchom ponownie:\n\n- url: {url}\n  type: module"
+    },
+    "map_card_duplicate_resources": {
+      "title": "Karta mapy Live Track jest zarejestrowana więcej niż raz",
+      "description": "Te zasoby dashboardu również wczytują kartę mapy: {urls}. Używana jest tylko jedna, pozostałe nic nie robią. Usuń je w Ustawienia > Dashboardy > Zasoby."
+    }
+  }
+}

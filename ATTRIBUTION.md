@@ -31,15 +31,16 @@ Mason (Glasgow), and that copying it, publishing it or adding it to another
 database needs David Taylor's explicit permission. Every aircraft showing an
 adsbdb route credits adsbdb and both compilers in its attribution.
 
-## Airport restrictions: FAA, NAV CANADA, NATS and Fintraffic ANS
+## Airport restrictions: FAA, NAV CANADA, NATS, Fintraffic ANS and the NOTAM Management Service
 
 Only when a user adds the "Airport restrictions" entry, the integration reads
-the public notices of the countries that user chose, at runtime, without an
-account or a key. Each Home Assistant asks for its own user, and the requests
-carry a User-Agent naming this integration and its repository. No notice is
-shipped in this repository. The notices are held in memory; the only thing
-written to a file is the number and the end of each planned closure, so that it
-stays left out after a restart.
+the notices of the countries that user chose, at runtime. Each Home Assistant
+asks for its own user, and the requests carry a User-Agent naming this
+integration and its repository. No notice and no key is shipped in this
+repository. Two things are written to files on the user's own Home Assistant:
+the number and the end of each planned closure, so that it stays left out after
+a restart, and the closures received from the NOTAM Management Service, so that
+a restart does not need its full load again. Deleting the entry deletes both.
 
 * **United States:** the **Federal Aviation Administration**'s airport status,
   https://nasstatus.faa.gov.
@@ -53,9 +54,17 @@ stays left out after a restart.
   NOTAMs at https://pibs.nats.co.uk/operational/pibs/PIB.xml.
 * **Finland, Estonia, Latvia and Lithuania:** the bulletins of **Fintraffic
   ANS**, https://www.ais.fi/en/pre-flight-information-bulletins.
+* **Poland, Germany, Denmark, Romania, Moldova and Israel:** the **NOTAM
+  Management Service** in the United States, https://nms.aim.faa.gov/, with a
+  key and a secret that each user asks the service for. None is shared or
+  shipped. Its terms of service (read 19 December 2026) let the data be
+  redistributed, but not described as FAA data. The service says it is not the
+  authoritative source for notices from outside the United States and does not
+  receive all of them. Its rate limits are one request every three minutes and
+  one full load a day, and the integration stays inside them.
 
-What is shown is the airport, whether it is closed or has a ground stop, the
-times, and the words of the notice. Every marker names its source, links to it,
+What is shown is the airport, whether it is closed, in whole or in part, or
+has a ground stop, the times, and the words of the notice. Every marker names its source, links to it,
 and says that it is not an official version and not for flight planning. None of
 these organizations made or endorsed this integration.
 

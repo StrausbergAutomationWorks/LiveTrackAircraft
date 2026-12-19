@@ -22,7 +22,7 @@ ook zijn, en uitkijken naar militaire vliegtuigen in gebieden die je opgeeft.
 > [Stel het voor](#help-het-groeien), of voeg het zelf toe: we helpen je
 > daarbij.
 
-**Status: 0.1.15, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.16, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
 Eigen werk van StrausbergAutomationWorks. Niet verbonden met, en niet gesteund
@@ -93,8 +93,10 @@ Elk ervan heb je in een paar minuten: [stap voor stap hieronder](#gratis-sleutel
 
 Luchthavens met lijnvluchten die nu voor alle vluchten gesloten zijn in de
 Verenigde Staten, Canada, het Verenigd Koninkrijk, Finland, Estland, Letland en
-Litouwen, en Amerikaanse luchthavens met een ground stop. Het is een apart item,
-dat ook werkt zonder een gebied met vliegtuigen: [zo voeg je het
+Litouwen, Amerikaanse luchthavens met een ground stop, en luchthavens die alleen
+gedeeltelijk of af en toe gesloten zijn. Met een eigen sleutel ook in Polen,
+Duitsland, Denemarken, Roemenië, Moldavië en Israël. Het is een apart item, dat
+ook werkt zonder een gebied met vliegtuigen: [zo voeg je het
 toe](#beperkingen-op-luchthavens).
 
 ### Apart toe te voegen: beperkingen op Russische luchthavens
@@ -116,6 +118,7 @@ toe](#beperkingen-op-russische-luchthavens).
 | **Noord-Amerika**: Verenigde Staten | namen van eigenaren en gebruikers van in de Verenigde Staten geregistreerde vliegtuigen, en de kleuren voor overheids- en politievliegtuigen | het luchtvaartuigregister van de FAA | niets |
 | **Noord-Amerika**: Verenigde Staten | routes van vluchten die bij de FAA zijn ingediend, ook internationale vluchten van en naar de Verenigde Staten | FiledRoutesDB | niets |
 | **Verenigde Staten, Canada, Verenigd Koninkrijk, Finland, Estland, Letland, Litouwen** | luchthavens met lijnvluchten die nu voor alle vluchten gesloten zijn, en ground stops in de Verenigde Staten | de openbare berichten van de FAA, NAV CANADA, NATS en Fintraffic ANS | een eigen item ([hoe](#beperkingen-op-luchthavens)) |
+| **Polen, Duitsland, Denemarken, Roemenië, Moldavië, Israël** | hetzelfde: luchthavens met lijnvluchten die nu gesloten zijn | de NOTAM Management Service in de Verenigde Staten, met je eigen sleutel | hetzelfde item ([hoe](#beperkingen-op-luchthavens)) |
 | **Rusland** | de luchthavens die nu gesloten of beperkt zijn | het openbare Telegram-kanaal van Rosaviatsia, de luchtvaartdienst van het land | een eigen item ([hoe](#beperkingen-op-russische-luchthavens)) |
 
 Niet op de lijst? [Laat het ons weten](#help-het-groeien). Waar iemand de
@@ -677,14 +680,26 @@ getekend.
 Markeert de luchthavens met lijnvluchten die nu voor alle vluchten gesloten zijn
 in de Verenigde Staten, Canada, het Verenigd Koninkrijk, Finland, Estland,
 Letland en Litouwen, en de Amerikaanse luchthavens met een ground stop. Meestal
-zijn het er weinig, en vaak geen enkele.
+zijn het er weinig, en vaak geen enkele. Polen, Duitsland, Denemarken, Roemenië,
+Moldavië en Israël kun je toevoegen met een eigen sleutel. Luchthavens die
+alleen gedeeltelijk of alleen af en toe gesloten zijn, worden ook gemarkeerd.
 
 1. Open **Instellingen → Apparaten en diensten**, kies **Voeg integratie toe**
    en zoek naar **Live Track Aircraft**.
 2. Kies **Airport restrictions** (beperkingen op luchthavens).
-3. Laat onder **Countries** (landen) de landen aangevinkt die je wilt, en kies
-   **Verzend**. Je hebt geen account of sleutel nodig.
-4. Voeg in [je kaart](#de-kaart-op-een-dashboard-zetten) de regel uit stap 4 van
+3. Vink onder **Countries** (landen) de landen aan die je wilt. Voor de eerste
+   zeven heb je geen account of sleutel nodig. Kies onder **Closures that are
+   not full ones** (sluitingen die niet volledig zijn) of gedeeltelijke
+   sluitingen ook getoond worden.
+4. Alleen voor een land met de toevoeging "needs a key" (sleutel nodig): vul je
+   **NMS key** (sleutel) en je **NMS secret** (geheim) in. Ze zijn voor de NOTAM
+   Management Service in de Verenigde Staten, die ze ook aan particulieren geeft
+   via e-mail; op zijn pagina <https://nms.aim.faa.gov/> staat waar je heen
+   schrijft. De eerste sleutel die je krijgt, is voor het testsysteem. Die werkt
+   hier ook, al kan er een testbericht verschijnen. Krijg je later een sleutel
+   voor het echte systeem, vul die dan in onder **Configureer**.
+5. Kies **Verzend**.
+6. Voeg in [je kaart](#de-kaart-op-een-dashboard-zetten) de regel uit stap 4 van
    [Beperkingen op Russische luchthavens](#beperkingen-op-russische-luchthavens)
    toe. Eén regel is genoeg voor beide.
 
@@ -692,10 +707,13 @@ zijn het er weinig, en vaak geen enkele.
 |---|---|
 | rood | gesloten voor alle vluchten, of voor alle behalve nood-, ambulance-, reddings-, politie-, militaire en staatsvluchten |
 | amber | een ground stop in de Verenigde Staten: vluchten naar de luchthaven worden voor vertrek vastgehouden |
+| amber | alleen gedeeltelijk gesloten, zoals de militaire kant, of alleen af en toe, zoals terwijl er een drone vliegt; klik erop om te zien welke |
 
-**Met opzet weggelaten:** sluitingen die vooraf gepland zijn, zoals
+**Met opzet weggelaten:** volledige sluitingen die vooraf gepland zijn, zoals
 openingstijden op feestdagen, werkzaamheden en luchthavens die 's nachts
-sluiten, en sluitingen voor alleen sommige vliegtuigen. De sensor noemt beide.
+sluiten; lijsten met openingstijden; en sluitingen voor alleen sommige
+vliegtuigen, tenzij je ze aanvinkt onder **Closures that are not full ones**. De
+sensor noemt wat is weggelaten.
 
 **Klik** op een markering om het bericht en de tijden te lezen, in de tijdzone
 van je Home Assistant, met een link naar de bron. De tekst is in het Engels.
@@ -705,7 +723,9 @@ Onder **Configureer** kun je de landen later wijzigen.
 betekent dat er geen bericht van die soort is gevonden, niet dat de luchthaven
 open is. Een sluiting die alleen voor het luchtruim rond een luchthaven is
 gemeld, wordt niet getoond. Als een bron een uur lang niet gelezen kan worden,
-verdwijnen zijn markeringen tot het weer lukt.
+verdwijnen zijn markeringen tot het weer lukt. De NOTAM Management Service is
+niet de officiële bron voor berichten van buiten de Verenigde Staten en ontvangt
+ze niet allemaal.
 
 ### Beperkingen op Russische luchthavens
 
@@ -809,7 +829,7 @@ De beperkingen op luchthavens hebben hun eigen:
 
 | Entiteit | Wat het is |
 |---|---|
-| `sensor.airport_restrictions` | **Airport restrictions**: hoeveel luchthavens nu gemarkeerd zijn. Zijn attributen noemen hun codes, `closed` en `ground_stops`, en de weggelaten, `planned_not_shown` en `partial_not_shown`; `sources` toont per land `ok` of wat er misging |
+| `sensor.airport_restrictions` | **Airport restrictions**: hoeveel luchthavens nu gemarkeerd zijn. Zijn attributen noemen hun codes, `closed`, `ground_stops` en `partly_closed`, en de weggelaten, `planned_not_shown` en `partial_not_shown`; `sources` toont per land `ok` of wat er misging |
 | `geo_location.airport_restriction_…` | één voor elke gemarkeerde luchthaven, genoemd naar zijn code (`geo_location.airport_restriction_vno`), zoals de Russische hieronder |
 
 De beperkingen op Russische luchthavens hebben hun eigen:
@@ -841,7 +861,9 @@ internetadres, zoals elke website.
 **De beperkingen op luchthavens**, alleen als je ze toevoegt: je Home Assistant
 leest de openbare berichten van de landen die je hebt aangevinkt, rechtstreeks
 bij de FAA, NAV CANADA, NATS en Fintraffic ANS. Elk ziet je internetadres. Over
-je locatie of je vliegtuigen wordt niets verstuurd.
+je locatie of je vliegtuigen wordt niets verstuurd. Met een sleutel leest hij
+ook de NOTAM Management Service, de enige plek waar je sleutel en geheim naartoe
+gaan.
 
 **De beperkingen op Russische luchthavens**, alleen als je ze toevoegt: je Home
 Assistant leest elke 2 minuten een openbare Telegram-pagina, rechtstreeks of via
@@ -860,7 +882,7 @@ of je vliegtuigen wordt niets verstuurd.
 | AirportZones, van GitHub | een klein controlesombestand één keer per dag; de tabel zelf, ongeveer 4,8 MB, alleen als hij veranderd is | een uur later opnieuw geprobeerd; je kopie blijft in gebruik |
 | EnforcementAircraft, van GitHub | een klein controlesombestand één keer per uur; de lijst zelf, klein, alleen als hij veranderd is | je kopie blijft in gebruik |
 | Luchtvaartuigregister van de FAA (Verenigde Staten) | het register, ongeveer 73 MB, één keer per 7 dagen, van `registry.faa.gov` | de volgende dag opnieuw geprobeerd; je kopie blijft in gebruik |
-| Berichten over luchthavens (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), alleen met de beperkingen op luchthavens | Verenigde Staten: ongeveer 3 kB elke 2 minuten; Canada: ongeveer 0,3 MB elke 15 minuten; de andere: elke 10 minuten gevraagd, en het bestand, 130 tot 270 kB per land, alleen als het veranderd is | wacht na elke fout langer, hoogstens 30 minuten, of zo lang als de dienst vraagt, hoogstens 1 uur |
+| Berichten over luchthavens (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), alleen met de beperkingen op luchthavens | Verenigde Staten: ongeveer 3 kB elke 2 minuten; Canada: ongeveer 0,3 MB elke 15 minuten; de andere: elke 10 minuten gevraagd, en het bestand, 130 tot 270 kB per land, alleen als het veranderd is; met een NMS-sleutel (`api-nms.aim.faa.gov`, of `api-staging.cgifederal-aim.com` met een testsleutel): ongeveer 15 MB één keer per dag en ongeveer 0,1 MB elke 4 minuten | wacht na elke fout langer, hoogstens 30 minuten, of zo lang als de dienst vraagt, hoogstens 1 uur |
 | Telegram (`t.me`), alleen met de beperkingen op Russische luchthavens | de nieuwste pagina van het kanaal, ongeveer 10 kB, elke 2 minuten; bij het starten de pagina's van de laatste twee dagen | na HTTP 429 wordt gewacht zolang Telegram vraagt, hoogstens 1 uur; anders wordt het 2 minuten later opnieuw gevraagd |
 
 De gedownloade bestanden worden gedeeld met andere Live Track-modules, dus elk
@@ -930,9 +952,9 @@ Deze README: [English](README.md), [Deutsch](README.de.md),
 volledig.
 
 De instellingsdialoog en de opties verschijnen in de taal van je Home Assistant
-als dat English, Українська of العربية is. Elke andere taal toont Engels.
-Spreek je een andere taal, dan kun je ze zelf vertalen: het is een korte lijst
-zinnen in één bestand, en [we helpen je
+als dat English, Deutsch, Dansk, Polski, Română, עברית, Українська of العربية
+is. Elke andere taal toont Engels. Spreek je een andere taal, dan kun je ze zelf
+vertalen: het is een korte lijst zinnen in één bestand, en [we helpen je
 daarbij](#zelf-iets-toevoegen-met-onze-hulp). De vertalingen zijn geschreven
 zonder moedertaalspreker. Is een van deze talen de jouwe, laat ons dan weten of
 hij goed leest.
@@ -1005,6 +1027,11 @@ of [vertaal het met onze hulp](#zelf-iets-toevoegen-met-onze-hulp).
   Wat je ziet is geen officiële versie, en er is geen bericht in deze repository
   gekopieerd. Welke luchthavens lijnvluchten hebben, komt van OurAirports en
   behoort tot het publieke domein.
+* **NOTAM Management Service** (<https://nms.aim.faa.gov/>): de beperkingen op
+  luchthavens in Polen, Duitsland, Denemarken, Roemenië, Moldavië en Israël,
+  alleen als je een eigen sleutel invult. De dienst is niet de officiële bron
+  voor berichten van buiten de Verenigde Staten. Er staat geen sleutel in deze
+  repository, en er is geen bericht in gekopieerd.
 * **Rosaviatsia** (Federaal Agentschap voor Luchtvervoer, Rusland): de
   beperkingen op luchthavens, uit zijn openbare Telegram-kanaal
   <https://t.me/favt_info>, alleen als je ze toevoegt. Elke markering noemt de

@@ -1,7 +1,7 @@
 """The "Airport restrictions" entry: airports closed now in the countries chosen, and US ground stops (backlog 393).
 
 The third KIND of entry, one per instance. Russia keeps its own (ru_restrictions.py): it has one channel, a proxy, and its own
-permanent names. notam_sources.py reads, notam_rules.py decides, this module polls and draws.
+permanent names. notam_sources.py and nms.py read, notam_rules.py decides, this module polls and draws.
 
 ! THE SAME MARKER AS RUSSIA'S, and the same entity_id form, geo_location.airport_restriction_ewr, PERMANENT: the IATA code, or
 the airport's own identifier where it has none. No unique_id (06_MAP_CONTRACT.md D1): they come and go like the aircraft.
@@ -27,10 +27,11 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 from homeassistant.util.location import distance as ha_distance
 
-from .const import CONF_COUNTRIES, DOMAIN
+from .const import CONF_COUNTRIES, CONF_NMS_KEY, CONF_NMS_SECRET, CONF_NMS_SYSTEM, CONF_PARTIAL, DEFAULT_PARTIAL, DOMAIN
+from .nms import Nms
 from .notam_marker import Airport, attributes, name
-from .notam_rules import CLOSURE, Ledger, Notice
-from .notam_sources import COUNTRIES, CREDIT, Source, make
+from .notam_rules import AT_TIMES, CLOSURE, GROUND_STOP, PART, SOME, Ledger, Notice
+from .notam_sources import COUNTRIES, CREDIT, KEYED, Source, make
 from .ru_channel import ReadFailed
 
 _LOGGER = logging.getLogger(__name__)
@@ -40,6 +41,10 @@ STALE_AFTER = dt.timedelta(hours=1)
 BACKOFF_MAX = dt.timedelta(minutes=30)
 _STORE = f"{DOMAIN}_airport_restrictions"
 _SESSION_KEY = f"{DOMAIN}_notam_session"
+# NMS's board, so that a restart does not need the day's one full load again. Saved after a full load, then hourly: what
+# happened since is in the updates, which reach back a day.
+_NMS_STORE = f"{DOMAIN}_nms"
+_NMS_SAVE = dt.timedelta(hours=1)
 
 
 def _table() -> dict[tuple[str, str], Airport]:
@@ -48,7 +53,7 @@ def _table() -> dict[tuple[str, str], Airport]:
     return {(r[5], r[6]): Airport(r[1] or r[0], r[2], r[3], r[4]) for r in rows}
 
 
-def _session(hass: HomeAssistant):
+def notam_session(hass: HomeAssistant):
     """One session for every source, which keeps no cookies (NAV CANADA sets five a visit)."""
     import aiohttp  # noqa: PLC0415 - Home Assistant's own dependency
 
@@ -59,9 +64,9 @@ def _session(hass: HomeAssistant):
 
 
 class _Feed:
-    """A source and how its reads went."""
+    """A source and how its reads went. NMS's is one feed for several countries."""
 
-    def __init__(self, source: Source) -> None:
+    def __init__(self, source: Source | Nms) -> None:
         self.source = source
         self.read_at: dt.datetime | None = None
         self.due: dt.datetime | None = None
@@ -77,23 +82,38 @@ class AirportCoordinator(DataUpdateCoordinator):
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         super().__init__(hass, _LOGGER, name="Airport restrictions", update_interval=TICK, config_entry=entry)
-        chosen = {**entry.data, **entry.options}.get(CONF_COUNTRIES) or []
+        self._options = {**entry.data, **entry.options}
+        chosen = self._options.get(CONF_COUNTRIES) or []
         self.countries = [c for c in COUNTRIES if c in chosen]
+        partial = self._options.get(CONF_PARTIAL, DEFAULT_PARTIAL)
+        self.show = ((PART, AT_TIMES) if "part" in partial else ()) + ((SOME,) if "some" in partial else ())
         self.airports: dict[tuple[str, str], Airport] = {}
         self.feeds: dict[str, _Feed] = {}
         self._store: Store = Store(hass, 1, _STORE)
         self._ledger = Ledger()
+        self._nms: _Feed | None = None
+        self._nms_store: Store = Store(hass, 1, _NMS_STORE)
+        self._nms_saved: tuple[int, dt.datetime | None] = (0, None)
 
     async def _async_setup(self) -> None:
         self.airports = await self.hass.async_add_executor_job(_table)
-        self.feeds = {c: _Feed(make(c, [code for land, code in self.airports if land == c])) for c in self.countries}
+        self.feeds = {c: _Feed(make(c, [code for land, code in self.airports if land == c]))
+                      for c in self.countries if c not in KEYED}
+        keyed = [c for c in self.countries if c in KEYED]
+        if keyed:
+            # ! EVERY KEYED COUNTRY'S AIRPORTS, chosen or not: ticking another one must not need a second full load that day
+            source = Nms({code: land for land, code in self.airports if land in KEYED}, self._options.get(CONF_NMS_KEY) or "",
+                         self._options.get(CONF_NMS_SECRET) or "", self._options.get(CONF_NMS_SYSTEM) or "",
+                         await self._nms_store.async_load())
+            self._nms = _Feed(source)
+            self.feeds.update((c, self._nms) for c in keyed)
         self._ledger = Ledger((await self._store.async_load() or {}).get("planned"))
 
     async def _read(self, feed: _Feed, now: dt.datetime) -> None:
         if feed.due is not None and now < feed.due:
             return
         try:
-            await feed.source.read(_session(self.hass), self.hass.async_add_executor_job, now)
+            await feed.source.read(notam_session(self.hass), self.hass.async_add_executor_job, now)
         except ReadFailed as err:
             feed.fails += 1
             wait = min(feed.source.every * 2 ** min(feed.fails - 1, 5), max(BACKOFF_MAX, feed.source.every))
@@ -107,12 +127,16 @@ class AirportCoordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self) -> dict[str, Any]:
         now = dt_util.utcnow()
-        await asyncio.gather(*(self._read(f, now) for f in self.feeds.values()))
-        live = [f for f in self.feeds.values() if f.fresh(now)]
+        feeds = list(dict.fromkeys(self.feeds.values()))
+        await asyncio.gather(*(self._read(f, now) for f in feeds))
+        await self._save_nms(now)
+        live = [f for f in feeds if f.fresh(now)]
         if not live:
             raise UpdateFailed("; ".join("%s %s" % (c, f.status) for c, f in self.feeds.items()) or "no country chosen")
-        notices: list[Notice] = [n for f in live for n in f.source.notices if (n.country, n.code) in self.airports]
-        state = self._ledger.sort(notices, now)
+        notices: list[Notice] = [
+            n._replace(longitude=self.airports[n.country, n.code].longitude) for f in live for n in f.source.notices
+            if n.country in self.countries and (n.country, n.code) in self.airports]
+        state = self._ledger.sort(notices, now, self.show)
         if self._ledger.changed:
             self._ledger.changed = False
             self._store.async_delay_save(lambda: {"planned": dict(self._ledger.kept)}, 30)
@@ -123,12 +147,20 @@ class AirportCoordinator(DataUpdateCoordinator):
 
         return {"found": found, "planned": codes(state["planned"]), "partial": codes(state["partial"])}
 
+    async def _save_nms(self, now: dt.datetime) -> None:
+        if self._nms is None or self._nms.read_at != now:
+            return
+        loads, saved = self._nms_saved
+        if self._nms.source.loads != loads or saved is None or now - saved >= _NMS_SAVE:
+            self._nms_saved = (self._nms.source.loads, now)
+            await self._nms_store.async_save(self._nms.source.save())
+
     def held(self, key: str) -> tuple[Airport, Notice] | None:
         return ((self.data or {}).get("found") or {}).get(key)
 
 
 class AirportMarker(GeolocationEvent):
-    """One airport that is closed, or under a ground stop."""
+    """One airport that is closed, wholly or in part, or under a ground stop."""
 
     _attr_should_poll = False
     _attr_source = DOMAIN
@@ -171,9 +203,9 @@ class AirportMarker(GeolocationEvent):
 
 
 class RestrictedAirportCount(SensorEntity):
-    """How many airports are closed or under a ground stop now, and what was left out and why."""
+    """How many airports are marked now, why, and what was left out."""
 
-    _attr_attribution = "FAA; NAV CANADA; NATS; Fintraffic ANS"
+    _attr_attribution = "FAA; NAV CANADA; NATS; Fintraffic ANS; NOTAM Management Service"
     _attr_should_poll = False
     _attr_icon = "mdi:airplane-alert"
     _attr_name = "Airport restrictions"
@@ -184,9 +216,9 @@ class RestrictedAirportCount(SensorEntity):
         self._coordinator = coordinator
         self._attr_unique_id = f"{entry.entry_id}_airport_restrictions"
 
-    def _labels(self, closed: bool) -> list[str]:
+    def _labels(self, *kinds: str) -> list[str]:
         found = (self._coordinator.data or {}).get("found") or {}
-        return sorted(a.label for a, n in found.values() if (n.kind == CLOSURE) == closed)
+        return sorted(a.label for a, n in found.values() if n.kind in kinds)
 
     @property
     def available(self) -> bool:
@@ -199,7 +231,8 @@ class RestrictedAirportCount(SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         data = self._coordinator.data or {}
-        return {"closed": self._labels(True), "ground_stops": self._labels(False),
+        return {"closed": self._labels(CLOSURE), "ground_stops": self._labels(GROUND_STOP),
+                "partly_closed": self._labels(PART, AT_TIMES, SOME),
                 "planned_not_shown": data.get("planned", []), "partial_not_shown": data.get("partial", []),
                 "sources": {c: f.status for c, f in self._coordinator.feeds.items()}}
 
@@ -234,5 +267,6 @@ def add_airport_markers(hass: HomeAssistant, entry: ConfigEntry, async_add_entit
 
 
 async def async_forget(hass: HomeAssistant) -> None:
-    """The entry was deleted: so is the list of planned closures."""
+    """The entry was deleted: so are the list of planned closures and NMS's board."""
     await Store(hass, 1, _STORE).async_remove()
+    await Store(hass, 1, _NMS_STORE).async_remove()

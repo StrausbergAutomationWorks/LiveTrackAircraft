@@ -334,7 +334,7 @@ class Marker(unittest.TestCase):
                             "From NATS, the UK's notice service. Not an official version, and not for flight planning.")
 
     def test_every_country_has_credit_and_links_that_are_https(self):
-        self.assertEqual(S.COUNTRIES, ("us", "ca", "gb", "fi", "ee", "lv", "lt"))
+        self.assertEqual(S.COUNTRIES, ("us", "ca", "gb", "fi", "ee", "lv", "lt", "pl", "de", "dk", "ro", "md", "il"))
         for credit in S.CREDIT.values():
             self.assertIn("https://", credit[0])
             self.assertTrue(credit[3].startswith("https://"))
@@ -347,7 +347,7 @@ class Table(unittest.TestCase):
         self.assertEqual(len(set(labels)), len(labels))
         self.assertEqual({r[5] for r in rows}, set(S.COUNTRIES))
         self.assertFalse({x.upper() for x in labels} & set(load("ru_airports").AIRPORTS))
-        self.assertTrue({"LAX", "EWR", "YYZ", "LHR", "HEL", "TLL", "RIX", "VNO"} <= {r[1] for r in rows})
+        self.assertTrue({"LAX", "EWR", "YYZ", "LHR", "HEL", "TLL", "RIX", "VNO", "LUZ", "RZE", "FRA", "CPH", "OTP", "RMO", "TLV"} <= {r[1] for r in rows})
 
     def test_the_dialog_names_every_country(self):
         names = json.loads(source("strings.json"))["selector"]["restriction_country"]["options"]

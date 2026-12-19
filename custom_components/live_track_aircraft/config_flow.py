@@ -27,10 +27,15 @@ from .const import (
     CONF_LONGITUDE,
     CONF_MAX_AIRCRAFT,
     CONF_MILITARY_AREAS,
+    CONF_NMS_KEY,
+    CONF_NMS_SECRET,
+    CONF_NMS_SYSTEM,
+    CONF_PARTIAL,
     CONF_PROXY,
     CONF_RADIUS_KM,
     CONF_SCAN_INTERVAL,
     DEFAULT_MAX_AIRCRAFT,
+    DEFAULT_PARTIAL,
     DEFAULT_RADIUS_KM,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -43,9 +48,12 @@ from .const import (
     MIN_MAX_AIRCRAFT,
     MIN_RADIUS_KM,
     MIN_SCAN_INTERVAL,
+    PARTIAL_SHOWN,
 )
-from .notam_sources import COUNTRIES
-from .ru_channel import check as check_channel, parse_proxy
+from .airport_restrictions import notam_session
+from .nms import Refused, check as check_nms
+from .notam_sources import COUNTRIES, KEYED, NMS_URL
+from .ru_channel import ReadFailed, check as check_channel, parse_proxy
 from .ru_restrictions import channel_session
 
 RU_TITLE = "Russian airport restrictions"
@@ -175,16 +183,44 @@ async def _check_proxy(hass, user_input: dict[str, Any]) -> tuple[str, dict[str,
     return text, {}
 
 
-def _countries_schema(chosen: list[str]) -> vol.Schema:
-    """A checkbox per country (backlog 393)."""
-    return vol.Schema({vol.Required(CONF_COUNTRIES, default=chosen): SelectSelector(SelectSelectorConfig(
-        options=list(COUNTRIES), multiple=True, mode=SelectSelectorMode.LIST, translation_key="restriction_country"))})
+def _countries_schema(values: dict[str, Any]) -> vol.Schema:
+    """A checkbox per country and per kind of partial closure, and the user's own NMS key and secret, masked (backlog 393). suggested_value, so that
+    clearing them removes them."""
+    secret = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+    return vol.Schema({
+        vol.Required(CONF_COUNTRIES, default=values.get(CONF_COUNTRIES) or []): SelectSelector(SelectSelectorConfig(
+            options=list(COUNTRIES), multiple=True, mode=SelectSelectorMode.LIST, translation_key="restriction_country")),
+        vol.Optional(CONF_PARTIAL, default=values.get(CONF_PARTIAL, DEFAULT_PARTIAL)): SelectSelector(SelectSelectorConfig(
+            options=list(PARTIAL_SHOWN), multiple=True, mode=SelectSelectorMode.LIST, translation_key="restriction_partial")),
+        vol.Optional(CONF_NMS_KEY, description={"suggested_value": values.get(CONF_NMS_KEY, "")}): secret,
+        vol.Optional(CONF_NMS_SECRET, description={"suggested_value": values.get(CONF_NMS_SECRET, "")}): secret,
+    })
 
 
-def _chosen(user_input: dict[str, Any]) -> tuple[list[str], dict[str, str]]:
-    """(the countries in their own order, errors)."""
-    chosen = [c for c in COUNTRIES if c in (user_input.get(CONF_COUNTRIES) or [])]
-    return chosen, {} if chosen else {CONF_COUNTRIES: "no_country"}
+async def _check_countries(hass, user_input: dict[str, Any], stored: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    """(what to store, errors). A new key is tried once, which also tells which of NMS's two systems it is for. While NMS does
+    not answer, a key already accepted is kept, so that the countries can still be changed."""
+    values = {CONF_COUNTRIES: [c for c in COUNTRIES if c in (user_input.get(CONF_COUNTRIES) or [])],
+              CONF_PARTIAL: [p for p in PARTIAL_SHOWN if p in user_input.get(CONF_PARTIAL, DEFAULT_PARTIAL)],
+              CONF_NMS_KEY: (user_input.get(CONF_NMS_KEY) or "").strip(),
+              CONF_NMS_SECRET: (user_input.get(CONF_NMS_SECRET) or "").strip(), CONF_NMS_SYSTEM: ""}
+    if not values[CONF_COUNTRIES]:
+        return values, {CONF_COUNTRIES: "no_country"}
+    if not values[CONF_NMS_KEY] and not values[CONF_NMS_SECRET]:
+        needed = any(c in KEYED for c in values[CONF_COUNTRIES])
+        return values, {CONF_NMS_KEY: "nms_needed"} if needed else {}
+    for field in (CONF_NMS_KEY, CONF_NMS_SECRET):
+        if not values[field]:
+            return values, {field: "nms_both"}
+    try:
+        values[CONF_NMS_SYSTEM] = await check_nms(notam_session(hass), values[CONF_NMS_KEY], values[CONF_NMS_SECRET])
+    except Refused:
+        return values, {CONF_NMS_KEY: "nms_refused"}
+    except ReadFailed:
+        if not stored.get(CONF_NMS_SYSTEM) or any(stored.get(f) != values[f] for f in (CONF_NMS_KEY, CONF_NMS_SECRET)):
+            return values, {"base": "nms_no_answer"}
+        values[CONF_NMS_SYSTEM] = stored[CONF_NMS_SYSTEM]
+    return values, {}
 
 
 class LiveTrackAircraftConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -201,18 +237,18 @@ class LiveTrackAircraftConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_airport_restrictions(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        # One per instance, so that no airport is drawn twice. Every country is ticked to begin with.
+        # One per instance, so that no airport is drawn twice. Every country that needs no key is ticked to begin with.
         await self.async_set_unique_id(KIND_AIRPORTS)
         self._abort_if_unique_id_configured(error="airports_configured")
-        chosen, errors = list(COUNTRIES), {}
+        values: dict[str, Any] = {CONF_COUNTRIES: [c for c in COUNTRIES if c not in KEYED]}
+        errors: dict[str, str] = {}
         if user_input is not None:
-            chosen, errors = _chosen(user_input)
+            values, errors = await _check_countries(self.hass, user_input, {})
             if not errors:
-                return self.async_create_entry(
-                    title=AIRPORTS_TITLE, data={CONF_KIND: KIND_AIRPORTS, CONF_COUNTRIES: chosen})
+                return self.async_create_entry(title=AIRPORTS_TITLE, data={CONF_KIND: KIND_AIRPORTS, **values})
         return self.async_show_form(
-            step_id=KIND_AIRPORTS, data_schema=_countries_schema(chosen), errors=errors,
-            description_placeholders={"issues_url": ISSUES_URL})
+            step_id=KIND_AIRPORTS, data_schema=_countries_schema(values), errors=errors,
+            description_placeholders={"issues_url": ISSUES_URL, "nms_url": NMS_URL})
 
     async def async_step_ru_airports(
         self, user_input: dict[str, Any] | None = None
@@ -268,7 +304,7 @@ class LiveTrackAircraftConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class AirportsOptionsFlow(OptionsFlow):
-    """The countries can be changed after setup."""
+    """The countries and the NMS key can be changed after setup."""
 
     def __init__(self, entry: ConfigEntry) -> None:
         self._entry = entry
@@ -277,12 +313,15 @@ class AirportsOptionsFlow(OptionsFlow):
         return await self.async_step_airport_restrictions()
 
     async def async_step_airport_restrictions(self, user_input: dict[str, Any] | None = None) -> FlowResult:
-        chosen, errors = list({**self._entry.data, **self._entry.options}.get(CONF_COUNTRIES) or []), {}
+        stored = {**self._entry.data, **self._entry.options}
+        values, errors = stored, {}
         if user_input is not None:
-            chosen, errors = _chosen(user_input)
+            values, errors = await _check_countries(self.hass, user_input, stored)
             if not errors:
-                return self.async_create_entry(title="", data={CONF_COUNTRIES: chosen})
-        return self.async_show_form(step_id=KIND_AIRPORTS, data_schema=_countries_schema(chosen), errors=errors)
+                return self.async_create_entry(title="", data=values)
+        return self.async_show_form(
+            step_id=KIND_AIRPORTS, data_schema=_countries_schema(values), errors=errors,
+            description_placeholders={"nms_url": NMS_URL})
 
 
 class RussianAirportsOptionsFlow(OptionsFlow):

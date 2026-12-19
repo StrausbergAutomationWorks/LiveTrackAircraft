@@ -11,7 +11,7 @@
         },
         "menu_option_descriptions": {
           "area": "Live aircraft inside a circle you choose, anywhere in the world.",
-          "airport_restrictions": "Airports closed right now in the US, Canada, the UK, Finland, Estonia, Latvia and Lithuania, and US ground stops. Works without any aircraft set up.",
+          "airport_restrictions": "Airports closed right now in the US, Canada, the UK, Finland, Estonia, Latvia and Lithuania, and US ground stops; with a key of your own, also in Poland, Germany, Denmark, Romania, Moldova and Israel. Works without any aircraft set up.",
           "ru_airports": "Airports in Russia that are closed or limited now, as announced by the country's aviation agency. Works without any aircraft set up."
         }
       },
@@ -41,12 +41,18 @@
       },
       "airport_restrictions": {
         "title": "Airport restrictions",
-        "description": "Shows a marker on each airport with airline service that is closed to all flights right now. Red: closed. Amber: a US ground stop, when flights to the airport are held before departure. Planned closures, such as holiday hours and works, and closures that affect only some aircraft are left out. The notices are the public ones of the FAA, NAV CANADA, NATS and Fintraffic ANS: no account or key is needed. An airport without a marker is not necessarily open. Not for flight planning. Please report mistakes in this dialog, and suggestions of what to add, at {issues_url}.",
+        "description": "Shows a marker on each airport with airline service that is closed to all flights right now. Red: closed. Amber: a US ground stop, when flights to the airport are held before departure, or an airport closed only in part or at times. Planned full closures, such as nights, holiday hours and works, are left out, and so are closures to some aircraft only, unless you tick them. An airport without a marker is not necessarily open. Not for flight planning.\n\nThe notices of the US, Canada, the UK, Finland and the Baltic states are public: no account or key is needed. Those of Poland, Germany, Denmark, Romania, Moldova and Israel come from the NOTAM Management Service in the US, which gives each user a key and a secret on request: {nms_url}\n\nPlease report mistakes in this dialog, and suggestions of what to add, at {issues_url}.",
         "data": {
-          "countries": "Countries"
+          "countries": "Countries",
+          "partial": "Closures that are not full ones",
+          "nms_key": "NMS key",
+          "nms_secret": "NMS secret"
         },
         "data_description": {
-          "countries": "Only these countries' notices are read."
+          "countries": "Only these countries' notices are read.",
+          "partial": "Drawn amber, and the click box says what is closed.",
+          "nms_key": "Only for the countries marked \"needs a key\". Your own key for the NOTAM Management Service, sent only to that service. Clear both fields to stop using it.",
+          "nms_secret": "The secret that came with the key."
         }
       },
       "ru_airports": {
@@ -68,7 +74,11 @@
       "proxy_invalid": "This is not a proxy address. It looks like {proxy_example}.",
       "proxy_failed": "The channel could not be read through this proxy. Check the address and password, and that the proxy allows t.me.",
       "cannot_connect": "The channel could not be read. Try again later, or set a proxy.",
-      "no_country": "Choose at least one country."
+      "no_country": "Choose at least one country.",
+      "nms_needed": "A country you ticked needs your own NMS key and secret. Enter them, or untick the countries marked \"needs a key\".",
+      "nms_both": "The key and the secret are both needed.",
+      "nms_refused": "The NOTAM Management Service refused this key and secret. Check both.",
+      "nms_no_answer": "The NOTAM Management Service did not answer, so the key could not be checked. Try again later."
     },
     "abort": {
       "already_configured": "Aircraft are already tracked for this location and radius.",
@@ -103,12 +113,18 @@
       },
       "airport_restrictions": {
         "title": "Airport restrictions",
-        "description": "Choose the countries to watch.",
+        "description": "Choose the countries to watch. Poland, Germany, Denmark, Romania, Moldova and Israel need your own key and secret for the NOTAM Management Service: {nms_url}",
         "data": {
-          "countries": "Countries"
+          "countries": "Countries",
+          "partial": "Closures that are not full ones",
+          "nms_key": "NMS key",
+          "nms_secret": "NMS secret"
         },
         "data_description": {
-          "countries": "Only these countries' notices are read."
+          "countries": "Only these countries' notices are read.",
+          "partial": "Drawn amber, and the click box says what is closed.",
+          "nms_key": "Only for the countries marked \"needs a key\". Your own key for the NOTAM Management Service, sent only to that service. Clear both fields to stop using it.",
+          "nms_secret": "The secret that came with the key."
         }
       },
       "ru_airports": {
@@ -130,7 +146,11 @@
       "proxy_invalid": "This is not a proxy address. It looks like {proxy_example}.",
       "proxy_failed": "The channel could not be read through this proxy. Check the address and password, and that the proxy allows t.me.",
       "cannot_connect": "The channel could not be read. Try again later, or set a proxy.",
-      "no_country": "Choose at least one country."
+      "no_country": "Choose at least one country.",
+      "nms_needed": "A country you ticked needs your own NMS key and secret. Enter them, or untick the countries marked \"needs a key\".",
+      "nms_both": "The key and the secret are both needed.",
+      "nms_refused": "The NOTAM Management Service refused this key and secret. Check both.",
+      "nms_no_answer": "The NOTAM Management Service did not answer, so the key could not be checked. Try again later."
     }
   },
   "selector": {
@@ -142,7 +162,19 @@
         "fi": "Finland",
         "ee": "Estonia",
         "lv": "Latvia",
-        "lt": "Lithuania"
+        "lt": "Lithuania",
+        "pl": "Poland (needs a key)",
+        "de": "Germany (needs a key)",
+        "dk": "Denmark (needs a key)",
+        "ro": "Romania (needs a key)",
+        "md": "Moldova (needs a key)",
+        "il": "Israel (needs a key)"
+      }
+    },
+    "restriction_partial": {
+      "options": {
+        "part": "Closed in part, or only at times (for example while a drone is flying)",
+        "some": "Closed to some aircraft only (for example private ones)"
       }
     }
   },

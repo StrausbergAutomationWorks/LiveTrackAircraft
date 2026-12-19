@@ -1,0 +1,191 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Live Track Aircraft",
+        "description": "Was möchten Sie hinzufügen?",
+        "menu_options": {
+          "area": "Flugzeuge um einen Ort",
+          "airport_restrictions": "Einschränkungen an Flughäfen",
+          "ru_airports": "Einschränkungen an russischen Flughäfen"
+        },
+        "menu_option_descriptions": {
+          "area": "Flugzeuge live in einem Kreis Ihrer Wahl, überall auf der Welt.",
+          "airport_restrictions": "Flughäfen, die gerade geschlossen sind, in den USA, Kanada, dem Vereinigten Königreich, Finnland, Estland, Lettland und Litauen, und Ground Stops in den USA; mit einem eigenen Schlüssel auch in Polen, Deutschland, Dänemark, Rumänien, Moldau und Israel. Funktioniert auch ohne eingerichtete Flugzeuge.",
+          "ru_airports": "Flughäfen in Russland, die jetzt geschlossen oder eingeschränkt sind, wie von der Luftfahrtbehörde des Landes bekannt gegeben. Funktioniert auch ohne eingerichtete Flugzeuge."
+        }
+      },
+      "area": {
+        "title": "Live Track Aircraft",
+        "description": "Flugzeuge im Umkreis erscheinen von selbst auf der Karte und verschwinden, wenn sie ihn verlassen. Der Mittelpunkt kann überall liegen: Voreingestellt ist der Standort Ihres Home Assistant, aber Sie können jeden Luftraum der Welt beobachten. Diese Übersetzung entstand ohne Muttersprachler: Bitte melden Sie Fehler und Vorschläge unter {issues_url}.",
+        "data": {
+          "location": "Mittelpunkt",
+          "radius_km": "Radius (km)",
+          "scan_interval": "Aktualisierungsabstand (Sekunden)",
+          "max_aircraft": "Höchstzahl der Flugzeuge",
+          "military_areas": "Militärische Beobachtungsgebiete",
+          "follow_hexes": "Flugzeuge, denen gefolgt wird (Hex-Codes)",
+          "follow_callsigns": "Flüge, denen gefolgt wird (Rufzeichen)",
+          "adsblol_api_key": "API-Schlüssel für adsb.lol"
+        },
+        "data_description": {
+          "location": "Ziehen Sie die Markierung in die Mitte des Gebiets, das Sie beobachten möchten.",
+          "radius_km": "Wie weit vom Mittelpunkt Flugzeuge gezeigt werden.",
+          "scan_interval": "Häufigere Anfragen als alle 15 Sekunden lehnen die Quellen ab.",
+          "max_aircraft": "Eine Sicherheitsgrenze, kein Weg, weniger zu zeigen. Dafür gibt es den Filter der Kartenkarte.",
+          "military_areas": "Freiwillig. Jedes als militärisch gekennzeichnete Flugzeug in diesen Kreisen wird gezeigt, auch über die Höchstzahl hinaus. latitude,longitude,km (Breite, Länge, Radius in km), Kreise durch Semikolon getrennt: 39.81,-84.04,150; 34.0,-117.8,463",
+          "follow_hexes": "Freiwillig. Ein Code pro Flugzeug genügt. Jedes Flugzeug wird gezeigt, wo immer es fliegt, auch über die Höchstzahl hinaus. Sechsstellige Mode-S-Codes, wie im Attribut identity eines Flugzeugs, durch Komma getrennt. Höchstens 100.",
+          "follow_callsigns": "Freiwillig. Ein Code pro Flugzeug genügt. Das Flugzeug, das eines dieser Rufzeichen sendet, wird gezeigt, wo immer es fliegt, auch über die Höchstzahl hinaus. So, wie es gesendet wird, Code der Fluggesellschaft und Nummer, durch Komma getrennt: UAL1234, DAL89. Ein Rufzeichen bezeichnet einen Flug, kein Flugzeug. Höchstens 100.",
+          "adsblol_api_key": "Freiwillig. Ihr eigener Schlüssel von adsb.lol, nur an adsb.lol gesendet, das gefragt wird, wenn adsb.fi nicht antwortet. Ohne Schlüssel erlaubt adsb.lol 500 Anfragen am Tag von Ihrer Adresse. Leeren Sie das Feld, um ihn nicht mehr zu verwenden."
+        }
+      },
+      "airport_restrictions": {
+        "title": "Einschränkungen an Flughäfen",
+        "description": "Zeigt eine Markierung an jedem Flughafen mit Linienverkehr, der gerade für alle Flüge geschlossen ist. Rot: geschlossen. Bernsteinfarben: ein Ground Stop in den USA, bei dem Flüge zu diesem Flughafen vor dem Abflug zurückgehalten werden, oder ein Flughafen, der nur teilweise oder zeitweise geschlossen ist. Geplante vollständige Schließungen, etwa über Nacht, an Feiertagen oder für Bauarbeiten, werden weggelassen, ebenso Schließungen nur für manche Flugzeuge, sofern Sie diese nicht ankreuzen. Ein Flughafen ohne Markierung ist nicht unbedingt offen. Nicht für die Flugplanung.\n\nDie Meldungen der USA, Kanadas, des Vereinigten Königreichs, Finnlands und der baltischen Staaten sind öffentlich: Sie brauchen weder Konto noch Schlüssel. Die von Polen, Deutschland, Dänemark, Rumänien, Moldau und Israel kommen vom NOTAM Management Service in den USA, der jeder Person auf Anfrage einen Schlüssel und ein Geheimnis gibt: {nms_url}\n\nDiese Übersetzung entstand ohne Muttersprachler: Bitte melden Sie Fehler und Vorschläge unter {issues_url}.",
+        "data": {
+          "countries": "Länder",
+          "partial": "Schließungen, die nicht vollständig sind",
+          "nms_key": "NMS-Schlüssel",
+          "nms_secret": "NMS-Geheimnis"
+        },
+        "data_description": {
+          "countries": "Nur die Meldungen dieser Länder werden gelesen.",
+          "partial": "Werden bernsteinfarben gezeigt, und ein Klick sagt, was geschlossen ist.",
+          "nms_key": "Nur für die Länder mit dem Zusatz „braucht einen Schlüssel“. Ihr eigener Schlüssel für den NOTAM Management Service, nur an diesen Dienst gesendet. Leeren Sie beide Felder, um ihn nicht mehr zu verwenden.",
+          "nms_secret": "Das Geheimnis, das Sie mit dem Schlüssel bekommen haben."
+        }
+      },
+      "ru_airports": {
+        "title": "Einschränkungen an russischen Flughäfen",
+        "description": "Zeigt eine Markierung an jedem Flughafen in Russland, den Rosawiazija, die Luftfahrtbehörde des Landes, als geschlossen oder eingeschränkt gemeldet hat, bis sie das Ende meldet. Rot: geschlossen. Bernsteinfarben: eingeschränkt. Grau: seit 24 Stunden kein Ende gemeldet; nach 48 verschwindet die Markierung. Die Meldungen werden alle 2 Minuten aus dem öffentlichen Telegram-Kanal der Behörde gelesen, ohne Konto. Diese Übersetzung entstand ohne Muttersprachler: Bitte melden Sie Fehler und Vorschläge unter {issues_url}.",
+        "data": {
+          "proxy": "Proxy (freiwillig)"
+        },
+        "data_description": {
+          "proxy": "Lassen Sie das Feld leer, um Telegram direkt zu fragen. Tragen Sie Ihren eigenen HTTP-Proxy ein, {proxy_example}, wenn diese Anfragen nicht von Ihrer Adresse kommen sollen: Sie gehen dann nur über ihn, nie direkt. Er muss t.me erlauben."
+        }
+      }
+    },
+    "error": {
+      "invalid_location": "Dieser Punkt liegt nicht auf der Erde. Ziehen Sie die Markierung auf die Karte.",
+      "invalid_military_areas": "Jeder Kreis ist latitude,longitude,km mit 1 bis 2000 km, höchstens zehn, durch Semikolon getrennt.",
+      "invalid_follow_hexes": "Jeder Hex-Code hat sechs Zeichen, 0-9 und a-f, höchstens 100, durch Komma getrennt.",
+      "invalid_follow_callsigns": "Jedes Rufzeichen hat 2 bis 8 Buchstaben und Ziffern ohne Leerzeichen, höchstens 100, durch Komma getrennt.",
+      "proxy_invalid": "Das ist keine Proxy-Adresse. Sie sieht so aus: {proxy_example}.",
+      "proxy_failed": "Der Kanal ließ sich über diesen Proxy nicht lesen. Prüfen Sie Adresse und Passwort und ob der Proxy t.me erlaubt.",
+      "cannot_connect": "Der Kanal ließ sich nicht lesen. Versuchen Sie es später noch einmal, oder tragen Sie einen Proxy ein.",
+      "no_country": "Wählen Sie mindestens ein Land.",
+      "nms_needed": "Ein angekreuztes Land braucht Ihren eigenen NMS-Schlüssel mit Geheimnis. Tragen Sie beide ein, oder entfernen Sie die Häkchen bei den Ländern mit dem Zusatz „braucht einen Schlüssel“.",
+      "nms_both": "Schlüssel und Geheimnis werden beide gebraucht.",
+      "nms_refused": "Der NOTAM Management Service hat Schlüssel und Geheimnis abgelehnt. Prüfen Sie beide.",
+      "nms_no_answer": "Der NOTAM Management Service hat nicht geantwortet, der Schlüssel konnte daher nicht geprüft werden. Versuchen Sie es später noch einmal."
+    },
+    "abort": {
+      "already_configured": "Für diesen Ort und Radius werden Flugzeuge bereits verfolgt.",
+      "airports_configured": "Einschränkungen an Flughäfen sind bereits eingerichtet.",
+      "ru_airports_configured": "Einschränkungen an russischen Flughäfen sind bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Live Track Aircraft",
+        "data": {
+          "location": "Mittelpunkt",
+          "radius_km": "Radius (km)",
+          "scan_interval": "Aktualisierungsabstand (Sekunden)",
+          "max_aircraft": "Höchstzahl der Flugzeuge",
+          "military_areas": "Militärische Beobachtungsgebiete",
+          "follow_hexes": "Flugzeuge, denen gefolgt wird (Hex-Codes)",
+          "follow_callsigns": "Flüge, denen gefolgt wird (Rufzeichen)",
+          "adsblol_api_key": "API-Schlüssel für adsb.lol"
+        },
+        "data_description": {
+          "location": "Ziehen Sie die Markierung in die Mitte des Gebiets, das Sie beobachten möchten.",
+          "radius_km": "Wie weit vom Mittelpunkt Flugzeuge gezeigt werden.",
+          "scan_interval": "Häufigere Anfragen als alle 15 Sekunden lehnen die Quellen ab.",
+          "max_aircraft": "Eine Sicherheitsgrenze, kein Weg, weniger zu zeigen. Dafür gibt es den Filter der Kartenkarte.",
+          "military_areas": "Freiwillig. Jedes als militärisch gekennzeichnete Flugzeug in diesen Kreisen wird gezeigt, auch über die Höchstzahl hinaus. latitude,longitude,km (Breite, Länge, Radius in km), Kreise durch Semikolon getrennt: 39.81,-84.04,150; 34.0,-117.8,463",
+          "follow_hexes": "Freiwillig. Ein Code pro Flugzeug genügt. Jedes Flugzeug wird gezeigt, wo immer es fliegt, auch über die Höchstzahl hinaus. Sechsstellige Mode-S-Codes, wie im Attribut identity eines Flugzeugs, durch Komma getrennt. Höchstens 100.",
+          "follow_callsigns": "Freiwillig. Ein Code pro Flugzeug genügt. Das Flugzeug, das eines dieser Rufzeichen sendet, wird gezeigt, wo immer es fliegt, auch über die Höchstzahl hinaus. So, wie es gesendet wird, Code der Fluggesellschaft und Nummer, durch Komma getrennt: UAL1234, DAL89. Ein Rufzeichen bezeichnet einen Flug, kein Flugzeug. Höchstens 100.",
+          "adsblol_api_key": "Freiwillig. Ihr eigener Schlüssel von adsb.lol, nur an adsb.lol gesendet, das gefragt wird, wenn adsb.fi nicht antwortet. Ohne Schlüssel erlaubt adsb.lol 500 Anfragen am Tag von Ihrer Adresse. Leeren Sie das Feld, um ihn nicht mehr zu verwenden."
+        }
+      },
+      "airport_restrictions": {
+        "title": "Einschränkungen an Flughäfen",
+        "description": "Wählen Sie die Länder. Polen, Deutschland, Dänemark, Rumänien, Moldau und Israel brauchen Ihren eigenen Schlüssel mit Geheimnis für den NOTAM Management Service: {nms_url}",
+        "data": {
+          "countries": "Länder",
+          "partial": "Schließungen, die nicht vollständig sind",
+          "nms_key": "NMS-Schlüssel",
+          "nms_secret": "NMS-Geheimnis"
+        },
+        "data_description": {
+          "countries": "Nur die Meldungen dieser Länder werden gelesen.",
+          "partial": "Werden bernsteinfarben gezeigt, und ein Klick sagt, was geschlossen ist.",
+          "nms_key": "Nur für die Länder mit dem Zusatz „braucht einen Schlüssel“. Ihr eigener Schlüssel für den NOTAM Management Service, nur an diesen Dienst gesendet. Leeren Sie beide Felder, um ihn nicht mehr zu verwenden.",
+          "nms_secret": "Das Geheimnis, das Sie mit dem Schlüssel bekommen haben."
+        }
+      },
+      "ru_airports": {
+        "title": "Einschränkungen an russischen Flughäfen",
+        "description": "Ändern oder entfernen Sie den Proxy. Die Meldungen werden zur Prüfung einmal gelesen.",
+        "data": {
+          "proxy": "Proxy (freiwillig)"
+        },
+        "data_description": {
+          "proxy": "Lassen Sie das Feld leer, um Telegram direkt zu fragen. Tragen Sie Ihren eigenen HTTP-Proxy ein, {proxy_example}, wenn diese Anfragen nicht von Ihrer Adresse kommen sollen: Sie gehen dann nur über ihn, nie direkt. Er muss t.me erlauben."
+        }
+      }
+    },
+    "error": {
+      "invalid_location": "Dieser Punkt liegt nicht auf der Erde. Ziehen Sie die Markierung auf die Karte.",
+      "invalid_military_areas": "Jeder Kreis ist latitude,longitude,km mit 1 bis 2000 km, höchstens zehn, durch Semikolon getrennt.",
+      "invalid_follow_hexes": "Jeder Hex-Code hat sechs Zeichen, 0-9 und a-f, höchstens 100, durch Komma getrennt.",
+      "invalid_follow_callsigns": "Jedes Rufzeichen hat 2 bis 8 Buchstaben und Ziffern ohne Leerzeichen, höchstens 100, durch Komma getrennt.",
+      "proxy_invalid": "Das ist keine Proxy-Adresse. Sie sieht so aus: {proxy_example}.",
+      "proxy_failed": "Der Kanal ließ sich über diesen Proxy nicht lesen. Prüfen Sie Adresse und Passwort und ob der Proxy t.me erlaubt.",
+      "cannot_connect": "Der Kanal ließ sich nicht lesen. Versuchen Sie es später noch einmal, oder tragen Sie einen Proxy ein.",
+      "no_country": "Wählen Sie mindestens ein Land.",
+      "nms_needed": "Ein angekreuztes Land braucht Ihren eigenen NMS-Schlüssel mit Geheimnis. Tragen Sie beide ein, oder entfernen Sie die Häkchen bei den Ländern mit dem Zusatz „braucht einen Schlüssel“.",
+      "nms_both": "Schlüssel und Geheimnis werden beide gebraucht.",
+      "nms_refused": "Der NOTAM Management Service hat Schlüssel und Geheimnis abgelehnt. Prüfen Sie beide.",
+      "nms_no_answer": "Der NOTAM Management Service hat nicht geantwortet, der Schlüssel konnte daher nicht geprüft werden. Versuchen Sie es später noch einmal."
+    }
+  },
+  "selector": {
+    "restriction_country": {
+      "options": {
+        "us": "Vereinigte Staaten",
+        "ca": "Kanada",
+        "gb": "Vereinigtes Königreich",
+        "fi": "Finnland",
+        "ee": "Estland",
+        "lv": "Lettland",
+        "lt": "Litauen",
+        "pl": "Polen (braucht einen Schlüssel)",
+        "de": "Deutschland (braucht einen Schlüssel)",
+        "dk": "Dänemark (braucht einen Schlüssel)",
+        "ro": "Rumänien (braucht einen Schlüssel)",
+        "md": "Moldau (braucht einen Schlüssel)",
+        "il": "Israel (braucht einen Schlüssel)"
+      }
+    },
+    "restriction_partial": {
+      "options": {
+        "part": "Teilweise oder nur zeitweise geschlossen (zum Beispiel, solange eine Drohne fliegt)",
+        "some": "Nur für manche Flugzeuge geschlossen (zum Beispiel private)"
+      }
+    }
+  },
+  "issues": {
+    "map_card_yaml_resource": {
+      "title": "Fügen Sie die Live-Track-Kartenkarte Ihren Ressourcen hinzu",
+      "description": "Die Ressourcen Ihrer Dashboards sind in YAML festgelegt, daher lässt sich die Kartenkarte nicht automatisch eintragen. Fügen Sie dies in configuration.yaml unter lovelace: resources: ein und starten Sie neu:\n\n- url: {url}\n  type: module"
+    },
+    "map_card_duplicate_resources": {
+      "title": "Die Live-Track-Kartenkarte ist mehr als einmal eingetragen",
+      "description": "Auch diese Dashboard-Ressourcen laden die Kartenkarte: {urls}. Nur eine wird verwendet, die anderen bewirken nichts. Entfernen Sie sie unter Einstellungen > Dashboards > Ressourcen."
+    }
+  }
+}

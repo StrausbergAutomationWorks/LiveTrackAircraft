@@ -21,7 +21,7 @@ holde øje med militærfly i områder, du angiver.
 > fly. Mangler dit? [Foreslå det](#hjælp-den-med-at-vokse), eller tilføj det
 > selv: vi hjælper dig med det.
 
-**Status: 0.1.15, udgivet.** I Markedspladsens katalog ([installér den
+**Status: 0.1.16, udgivet.** I Markedspladsens katalog ([installér den
 nedenfor](#installation-trin-for-trin)).
 
 Originalt arbejde af StrausbergAutomationWorks. Ikke tilknyttet eller godkendt
@@ -89,9 +89,11 @@ Hver tager få minutter at få: [trin for trin nedenfor](#gratis-nøgler-der-sl�
 ### Tilføjes for sig: lufthavnsrestriktioner
 
 Lufthavne med rutetrafik, der er lukket for al flyvning nu i USA, Canada,
-Storbritannien, Finland, Estland, Letland og Litauen, og lufthavne i USA med et
-ground stop. Det er en post for sig, og den virker også uden et område med fly:
-[sådan tilføjer du den](#lufthavnsrestriktioner).
+Storbritannien, Finland, Estland, Letland og Litauen, lufthavne i USA med et
+ground stop, og lufthavne, der kun er lukket delvist eller til tider. Med din
+egen nøgle også i Polen, Tyskland, Danmark, Rumænien, Moldova og Israel. Det er
+en post for sig, og den virker også uden et område med fly: [sådan tilføjer du
+den](#lufthavnsrestriktioner).
 
 ### Tilføjes for sig: restriktioner i russiske lufthavne
 
@@ -112,6 +114,7 @@ den](#restriktioner-i-russiske-lufthavne).
 | **Nordamerika**: USA | ejer- og operatørnavne for fly registreret i USA, og farverne for regerings- og politifly | FAA's luftfartøjsregister | intet |
 | **Nordamerika**: USA | ruter for flyvninger indleveret til FAA, også internationale flyvninger til og fra USA | FiledRoutesDB | intet |
 | **USA, Canada, Storbritannien, Finland, Estland, Letland, Litauen** | lufthavne med rutetrafik, der er lukket for al flyvning nu, og ground stops i USA | de offentlige meddelelser fra FAA, NAV CANADA, NATS og Fintraffic ANS | en post for sig ([hvordan](#lufthavnsrestriktioner)) |
+| **Polen, Tyskland, Danmark, Rumænien, Moldova, Israel** | det samme: lufthavne med rutetrafik, der er lukket nu | NOTAM Management Service i USA, med din egen nøgle | den samme post ([hvordan](#lufthavnsrestriktioner)) |
 | **Rusland** | de lufthavne, der er lukkede eller begrænsede nu | den offentlige Telegram-kanal fra Rosaviatsia, landets luftfartsmyndighed | en post for sig ([hvordan](#restriktioner-i-russiske-lufthavne)) |
 
 Ikke på listen? [Fortæl os det](#hjælp-den-med-at-vokse). Hvor nogen
@@ -208,21 +211,21 @@ og genstarte.
 
 ## Opsætning, trin for trin
 
-Opsætningsdialogen er på engelsk. Dens felter er nævnt her, som den viser dem.
+Opsætningsdialogen vises på dansk, når din Home Assistant er på dansk.
 
 1. Åbn **Indstillinger → Enheder & tjenester**.
 2. Vælg **Tilføj integration** (nederst til højre), og søg efter **Live Track
    Aircraft**.
-3. Vælg **Aircraft around a place** (fly omkring et sted). De andre valg,
-   **Airport restrictions** og **Russian airport restrictions**, er forklaret
+3. Vælg **Fly omkring et sted**. De andre valg,
+   **Lufthavnsrestriktioner** og **Restriktioner i russiske lufthavne**, er forklaret
    [længere nede](#lufthavnsrestriktioner).
-4. **Centre** (midtpunkt): træk markøren til midten af den himmel, du vil
+4. **Midtpunkt**: træk markøren til midten af den himmel, du vil
    holde øje med. Den begynder ved dit hjem.
-5. **Radius (km)** (radius): hvor langt fra midtpunktet fly vises, fra 1 til
+5. **Radius (km)**: hvor langt fra midtpunktet fly vises, fra 1 til
    463 km (0,6 til 288 miles). Er du i tvivl, så behold 56 km (35 miles).
-6. **Update interval (seconds)** (opdateringsinterval i sekunder): behold 15.
+6. **Opdateringsinterval (sekunder)**: behold 15.
    Kilderne afviser hyppigere forespørgsler.
-7. **Maximum aircraft published** (højeste antal viste fly): behold 250. Det
+7. **Højeste antal fly**: behold 250. Det
    er en sikkerhedsgrænse, ikke en måde at vise færre fly på.
 8. Lad de fire valgfrie felter stå tomme indtil videre. Hvert er forklaret
    nedenfor.
@@ -246,14 +249,14 @@ ord:
 
 | Indstilling | Hvad den gør | Standard |
 |---|---|---|
-| **Centre** | flytter området; dets titel følger med | dit hjem |
+| **Midtpunkt** | flytter området; dets titel følger med | dit hjem |
 | **Radius (km)** | hvor langt fra midtpunktet fly vises, 1 til 463 km (0,6 til 288 miles) | 56 km (35 miles) |
-| **Update interval (seconds)** | hvor ofte der spørges efter positioner, 15 til 3.600 sekunder | 15 |
-| **Maximum aircraft published** | en sikkerhedsgrænse, 1 til 1.000; er der flere fly i cirklen, beholdes de nærmeste. Fly, du følger, fly i dine militære overvågningsområder og fly på EnforcementAircraft-listen beholdes altid | 250 |
-| **Military watch areas** | cirkler, hvor hvert militærfly vises ([sådan](#militære-overvågningsområder)) | tom |
-| **Aircraft to follow (hex codes)** | fly, der følges overalt, efter deres hex-kode ([sådan](#fly-og-flyvninger-du-følger)) | tom |
-| **Flights to follow (call signs)** | flyvninger, der følges overalt, efter deres kaldesignal (samme afsnit) | tom |
-| **adsb.lol API key** | din egen nøgle til adsb.lol ([sådan får du en](#gratis-nøgler-der-slår-mere-til-trin-for-trin)) | tom |
+| **Opdateringsinterval (sekunder)** | hvor ofte der spørges efter positioner, 15 til 3.600 sekunder | 15 |
+| **Højeste antal fly** | en sikkerhedsgrænse, 1 til 1.000; er der flere fly i cirklen, beholdes de nærmeste. Fly, du følger, fly i dine militære overvågningsområder og fly på EnforcementAircraft-listen beholdes altid | 250 |
+| **Militære overvågningsområder** | cirkler, hvor hvert militærfly vises ([sådan](#militære-overvågningsområder)) | tom |
+| **Fly at følge (hex-koder)** | fly, der følges overalt, efter deres hex-kode ([sådan](#fly-og-flyvninger-du-følger)) | tom |
+| **Flyvninger at følge (kaldesignaler)** | flyvninger, der følges overalt, efter deres kaldesignal (samme afsnit) | tom |
+| **API-nøgle til adsb.lol** | din egen nøgle til adsb.lol ([sådan får du en](#gratis-nøgler-der-slår-mere-til-trin-for-trin)) | tom |
 
 Ryd et af de fire valgfrie felter for at slå den del fra.
 
@@ -279,7 +282,7 @@ timer. En nøgle hæver den grænse. Du behøver ikke én for at begynde.
    din feeder-nøgle: adsb.lol's dokumentation giver den 7.200 forespørgsler om
    dagen. Dine nøgler står under **My keys** på adsb.lol
    (<https://www.adsb.lol/mmb>).
-3. Indsæt nøglen i **adsb.lol API key**, og vælg **Indsend**.
+3. Indsæt nøglen i **API-nøgle til adsb.lol**, og vælg **Indsend**.
 
 Nøglen sendes kun til adsb.lol. Hvis adsb.lol afviser den (forkert eller
 udløbet), fortsætter Live Track Aircraft uden den, og områdets
@@ -483,7 +486,7 @@ hvor som helst i verden, også når dit område er fuldt.
 
 1. Åbn **Indstillinger → Enheder & tjenester → Live Track Aircraft →
    Konfigurér** på et område.
-2. Skriv i **Military watch areas** hver cirkel som `latitude,longitude,km`
+2. Skriv i **Militære overvågningsområder** hver cirkel som `latitude,longitude,km`
    (breddegrad, længdegrad, kilometer), og adskil cirklerne med semikolon,
    for eksempel `39.81,-84.04,150; 34.0,-117.8,463`. Op til ti cirkler, hver
    fra 1 til 2.000 km (0,6 til 1.243 miles). Skriv decimaler med punktum.
@@ -506,8 +509,7 @@ eller den flyvning, et familiemedlem er med.
 
 1. Åbn **Indstillinger → Enheder & tjenester → Live Track Aircraft →
    Konfigurér** på det område, du vil have dem vist sammen med.
-2. Udfyld **Aircraft to follow (hex codes)** (fly at følge, hex-koder),
-   **Flights to follow (call signs)** (flyvninger at følge, kaldesignaler)
+2. Udfyld **Fly at følge (hex-koder)**, **Flyvninger at følge (kaldesignaler)**
    eller begge.
 3. Vælg **Indsend**. De vises inden for cirka et minut.
 
@@ -652,14 +654,24 @@ fly tegnes to gange.
 
 Markerer de lufthavne med rutetrafik, der er lukket for al flyvning nu i USA,
 Canada, Storbritannien, Finland, Estland, Letland og Litauen, og de lufthavne i
-USA, der har et ground stop. Som regel er der få, og ofte slet ingen.
+USA, der har et ground stop. Som regel er der få, og ofte slet ingen. Polen,
+Tyskland, Danmark, Rumænien, Moldova og Israel kan tilføjes med din egen nøgle.
+Lufthavne, der kun er lukket delvist eller til tider, markeres også.
 
 1. Åbn **Indstillinger → Enheder & tjenester**, vælg **Tilføj integration**, og
    søg efter **Live Track Aircraft**.
-2. Vælg **Airport restrictions** (lufthavnsrestriktioner).
-3. Lad de lande, du vil have med, være markeret under **Countries** (lande), og
-   vælg **Indsend**. Du behøver hverken konto eller nøgle.
-4. Tilføj i [dit kortkort](#sæt-kortet-på-et-betjeningspanel) den regel, der
+2. Vælg **Lufthavnsrestriktioner**.
+3. Sæt flueben ved de lande, du vil have med, under **Lande**. De første syv
+   kræver hverken konto eller nøgle. Under **Lukninger, der ikke er fulde**
+   vælger du, om delvise lukninger også skal vises.
+4. Kun for et land, hvor der står „kræver en nøgle“: skriv din **NMS-nøgle** og
+   **NMS-hemmelighed**. De er til NOTAM Management Service i USA, som også giver
+   dem til privatpersoner via e-mail; dens side <https://nms.aim.faa.gov/>
+   siger, hvor du skal skrive hen. Den første nøgle, du får, er til dens
+   testsystem. Den virker også her, men en testmeddelelse kan dukke op. Får du
+   senere en nøgle til det rigtige system, skriver du den under **Konfigurér**.
+5. Vælg **Indsend**.
+6. Tilføj i [dit kortkort](#sæt-kortet-på-et-betjeningspanel) den regel, der
    står i trin 4 under [Restriktioner i russiske
    lufthavne](#restriktioner-i-russiske-lufthavne). Én regel dækker begge.
 
@@ -667,10 +679,13 @@ USA, der har et ground stop. Som regel er der få, og ofte slet ingen.
 |---|---|
 | rød | lukket for al flyvning, eller for alt undtagen nød-, ambulance-, rednings-, politi-, militær- og statsflyvning |
 | ravgul | et ground stop i USA: fly til lufthavnen holdes tilbage før afgang |
+| ravgul | kun lukket delvist, for eksempel den militære side, eller kun til tider, for eksempel mens en drone flyver; klik på den for at se hvilket |
 
-**Udeladt med vilje:** lukninger, der er planlagt i forvejen, som åbningstider i
-helligdagene, arbejder og lufthavne, der lukker for natten, og lukninger, der
-kun gælder nogle fly. Sensoren giver en liste over begge dele.
+**Udeladt med vilje:** fulde lukninger, der er planlagt i forvejen, som
+åbningstider i helligdagene, arbejder og lufthavne, der lukker for natten;
+lister over åbningstider; og lukninger, der kun gælder nogle fly, medmindre du
+sætter flueben ved dem under **Lukninger, der ikke er fulde**. Sensoren giver en
+liste over det udeladte.
 
 **Klik** på en markør for at læse meddelelsen og dens tidspunkter i din Home
 Assistants tidszone, med et link til kilden. Teksten er på engelsk. Du kan ændre
@@ -680,7 +695,8 @@ landene senere under **Konfigurér**.
 markør betyder, at der ikke er fundet en sådan meddelelse, ikke at lufthavnen er
 åben. En lukning, der kun er meldt ud for luftrummet omkring en lufthavn, vises
 ikke. Når en kilde ikke kan læses i en time, forsvinder dens markører, indtil
-den kan læses igen.
+den kan læses igen. NOTAM Management Service er ikke den officielle kilde til
+meddelelser fra lande uden for USA og modtager ikke dem alle.
 
 ### Restriktioner i russiske lufthavne
 
@@ -693,8 +709,8 @@ slet ingen.
 
 1. Åbn **Indstillinger → Enheder & tjenester**, vælg **Tilføj integration**, og
    søg efter **Live Track Aircraft**.
-2. Vælg **Russian airport restrictions** (restriktioner i russiske lufthavne).
-3. Lad **Proxy (optional)** stå tom, og vælg **Indsend**. Du behøver ingen
+2. Vælg **Restriktioner i russiske lufthavne**.
+3. Lad **Proxy (valgfri)** stå tom, og vælg **Indsend**. Du behøver ingen
    Telegram-konto.
 4. Indsæt denne regel i [dit kortkort](#sæt-kortet-på-et-betjeningspanel) lige
    under `include:`, over den regel, der allerede står der. Uden den bliver
@@ -781,7 +797,7 @@ Lufthavnsrestriktionerne har deres egne:
 
 | Entitet | Hvad det er |
 |---|---|
-| `sensor.airport_restrictions` | **Airport restrictions**: hvor mange lufthavne der er markeret nu. Dens egenskaber giver deres koder, `closed` og `ground_stops`, og dem, der er udeladt, `planned_not_shown` og `partial_not_shown`; `sources` siger `ok` eller hvad der gik galt for hvert land |
+| `sensor.airport_restrictions` | **Airport restrictions**: hvor mange lufthavne der er markeret nu. Dens egenskaber giver deres koder, `closed`, `ground_stops` og `partly_closed`, og dem, der er udeladt, `planned_not_shown` og `partial_not_shown`; `sources` siger `ok` eller hvad der gik galt for hvert land |
 | `geo_location.airport_restriction_…` | én for hver markeret lufthavn, opkaldt efter dens kode (`geo_location.airport_restriction_vno`), som de russiske nedenfor |
 
 Restriktionerne i russiske lufthavne har deres egne:
@@ -799,7 +815,7 @@ Restriktionerne i russiske lufthavne har deres egne:
 adsb.fi ved hver opdatering, som standard hvert 15. sekund, og til adsb.lol,
 når adsb.fi ikke svarer. Midtpunktet sendes, som du har sat det, og det
 begynder ved dit hjem: for at holde op med at sende dit hjem skal du flytte
-midtpunktet væk fra det (**Konfigurér** → **Centre**) eller slette området.
+midtpunktet væk fra det (**Konfigurér** → **Midtpunkt**) eller slette området.
 De hex-koder og kaldesignaler, du følger, sendes til adsb.fi (eller adsb.lol)
 én gang i minuttet, og din adsb.lol-nøgle kun til adsb.lol. Kaldesignalerne
 for rutefly i dit område sendes til adsbdb, når FiledRoutesDB ikke har en rute
@@ -812,7 +828,8 @@ som enhver hjemmeside gør.
 **Lufthavnsrestriktionerne**, kun hvis du tilføjer dem: din Home Assistant læser
 de offentlige meddelelser for de lande, du har valgt, direkte fra FAA, NAV
 CANADA, NATS og Fintraffic ANS. Hver af dem ser din internetadresse. Intet om
-din placering eller dine fly sendes.
+din placering eller dine fly sendes. Med en nøgle læser den også NOTAM
+Management Service, det eneste sted, din nøgle og hemmelighed sendes til.
 
 **Restriktionerne i russiske lufthavne**, kun hvis du tilføjer dem: din Home
 Assistant læser en offentlig Telegram-side hvert 2. minut, direkte eller gennem
@@ -831,7 +848,7 @@ placering eller dine fly sendes.
 | AirportZones, fra GitHub | en lille kontrolsumfil én gang om dagen; selve tabellen, omkring 4,8 MB, kun når den er ændret | prøves igen en time senere; den kopi, du har, bliver brugt |
 | EnforcementAircraft, fra GitHub | en lille kontrolsumfil én gang i timen; selve listen, lille, kun når den er ændret | den kopi, du har, bliver brugt |
 | FAA's luftfartøjsregister (USA) | registret, omkring 73 MB, én gang hver 7. dag, fra `registry.faa.gov` | prøves igen næste dag; den kopi, du har, bliver brugt |
-| Lufthavnsmeddelelser (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), kun med lufthavnsrestriktionerne | USA: cirka 3 kB hvert 2. minut; Canada: cirka 0,3 MB hvert 15. minut; de andre: spørges hvert 10. minut, og filen, 130 til 270 kB pr. land, hentes kun, når den er ændret | venter længere efter hver fejl, højst 30 minutter, eller så længe tjenesten beder om, højst 1 time |
+| Lufthavnsmeddelelser (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), kun med lufthavnsrestriktionerne | USA: cirka 3 kB hvert 2. minut; Canada: cirka 0,3 MB hvert 15. minut; de andre: spørges hvert 10. minut, og filen, 130 til 270 kB pr. land, hentes kun, når den er ændret; med en NMS-nøgle (`api-nms.aim.faa.gov`, eller `api-staging.cgifederal-aim.com` med en testnøgle): cirka 15 MB en gang om dagen og cirka 0,1 MB hvert 4. minut | venter længere efter hver fejl, højst 30 minutter, eller så længe tjenesten beder om, højst 1 time |
 | Telegram (`t.me`), kun med restriktionerne i russiske lufthavne | kanalens nyeste side, cirka 10 kB, hvert 2. minut; ved start siderne fra de seneste to døgn | efter HTTP 429 ventes der, så længe Telegram beder om, højst 1 time; ellers spørges der igen 2 minutter senere |
 
 De hentede filer deles med andre Live Track-moduler, så hver hentes én gang,
@@ -900,9 +917,9 @@ Denne README: [English](README.md), [Deutsch](README.de.md),
 README er komplet.
 
 Opsætningsdialogen og indstillingerne vises på din Home Assistants sprog, når
-det er English, Українська eller العربية. Alle andre sprog viser engelsk. Taler
-du et andet sprog, kan du selv oversætte dem: det er en kort liste med
-sætninger i én fil, og [vi hjælper dig med
+det er English, Deutsch, Dansk, Polski, Română, עברית, Українська eller العربية.
+Alle andre sprog viser engelsk. Taler du et andet sprog, kan du selv oversætte
+dem: det er en kort liste med sætninger i én fil, og [vi hjælper dig med
 det](#tilføj-det-selv-med-vores-hjælp). Oversættelserne er skrevet uden en
 modersmålstaler. Er et af disse sprog dit, så fortæl os, om det læser godt.
 
@@ -967,6 +984,11 @@ eller [oversæt det med vores hjælp](#tilføj-det-selv-med-vores-hjælp).
   Det viste er ikke en officiel udgave, og ingen meddelelse er kopieret ind i
   dette repository. Hvilke lufthavne der har rutetrafik, kommer fra OurAirports
   og er frit tilgængeligt (public domain).
+* **NOTAM Management Service** (<https://nms.aim.faa.gov/>):
+  lufthavnsrestriktionerne for Polen, Tyskland, Danmark, Rumænien, Moldova og
+  Israel, kun hvis du skriver din egen nøgle. Tjenesten er ikke den officielle
+  kilde til meddelelser fra lande uden for USA. Der ligger ingen nøgle i dette
+  repository, og ingen meddelelse er kopieret ind i det.
 * **Rosaviatsia** (det føderale agentur for lufttransport, Rusland):
   lufthavnsrestriktionerne, fra dens offentlige Telegram-kanal
   <https://t.me/favt_info>, kun hvis du tilføjer dem. Hver markør nævner

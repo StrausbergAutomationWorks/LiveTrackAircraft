@@ -1,7 +1,8 @@
-"""Reading the notices: the FAA, NAV CANADA, the UK's NOTAM file and Finland's public bulletins (backlog 393).
+"""Reading the notices: the FAA, NAV CANADA, the UK's NOTAM file and Finland's public bulletins (backlog 393). The countries in
+KEYED are read by nms.py, with the user's own key.
 
 Each parse function turns one source's answer into notam_rules.Notice rows and does no I/O; each Source fetches and knows how
-often to ask. No source needs a key. Measured 2026-12-18:
+often to ask. None of these needs a key. Measured 2026-12-18:
 
   us  nasstatus.faa.gov/api/airport-events   12 kB, `no-store`. The FAA's status page reads the same address.
   ca  plan.navcanada.ca/weather/api/alpha/   280 airports in six requests, about 900 notices.
@@ -264,6 +265,11 @@ def make(country: str, codes: list[str]) -> Source:
     return Source(country, _FI % PAGES[country], parse_bulletin(country), dt.timedelta(minutes=10), dated=True)
 
 
+# Read from the NOTAM Management Service, with a key of the user's own (nms.py). Its terms: not to be called the FAA's data; it
+# asks that people are told it is not the authority on notices from outside the US.
+KEYED = ("pl", "de", "dk", "ro", "md", "il")
+NMS_URL = "https://nms.aim.faa.gov/"
+
 # who to credit, and where a person can look: [credit on the map, name in the text, link's label, link]
 CREDIT = {
     "us": ("Airport restrictions: FAA, https://nasstatus.faa.gov", "the FAA", "FAA airport status", "https://nasstatus.faa.gov/"),
@@ -272,5 +278,8 @@ CREDIT = {
     "gb": ("Airport restrictions: NATS, https://nats.aero/ais", "NATS, the UK's notice service", "UK notices", "https://nats.aero/ais"),
     **{c: ("Airport restrictions: Fintraffic ANS, https://www.ais.fi", "Fintraffic ANS, Finland's notice service", "Bulletin",
            (_FI % (p + "-fr"))) for c, p in PAGES.items()},
+    **{c: ("Airport restrictions: NOTAM Management Service, https://nms.aim.faa.gov",
+           "the NOTAM Management Service in the US, which is not the authority on notices from other countries",
+           "NOTAM Management Service", NMS_URL) for c in KEYED},
 }
 COUNTRIES = tuple(CREDIT)

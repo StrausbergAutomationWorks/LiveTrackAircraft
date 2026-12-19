@@ -1,0 +1,191 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Live Track Aircraft",
+        "description": "Ce doriți să adăugați?",
+        "menu_options": {
+          "area": "Aeronave în jurul unui loc",
+          "airport_restrictions": "Restricții pe aeroporturi",
+          "ru_airports": "Restricții pe aeroporturile din Rusia"
+        },
+        "menu_option_descriptions": {
+          "area": "Aeronave în timp real într-un cerc ales de dumneavoastră, oriunde în lume.",
+          "airport_restrictions": "Aeroporturile închise chiar acum în SUA, Canada, Regatul Unit, Finlanda, Estonia, Letonia și Lituania și opririle decolărilor (ground stop) din SUA; cu o cheie proprie, și în Polonia, Germania, Danemarca, România, Moldova și Israel. Funcționează și fără aeronave configurate.",
+          "ru_airports": "Aeroporturile din Rusia care sunt închise sau limitate acum, așa cum anunță agenția de aviație a țării. Funcționează și fără aeronave configurate."
+        }
+      },
+      "area": {
+        "title": "Live Track Aircraft",
+        "description": "Aeronavele din rază apar singure pe hartă și dispar când ies din ea. Centrul poate fi oriunde: la început este locul Home Assistant al dumneavoastră, dar puteți urmări orice spațiu aerian din lume. Această traducere a fost făcută fără un vorbitor nativ: vă rugăm să semnalați greșelile și sugestiile la {issues_url}.",
+        "data": {
+          "location": "Centru",
+          "radius_km": "Rază (km)",
+          "scan_interval": "Interval de actualizare (secunde)",
+          "max_aircraft": "Numărul maxim de aeronave",
+          "military_areas": "Zone de urmărire a aeronavelor militare",
+          "follow_hexes": "Aeronave de urmărit (coduri hex)",
+          "follow_callsigns": "Zboruri de urmărit (indicative de apel)",
+          "adsblol_api_key": "Cheie API adsb.lol"
+        },
+        "data_description": {
+          "location": "Trageți marcajul în mijlocul zonei pe care doriți să o urmăriți.",
+          "radius_km": "Cât de departe de centru sunt arătate aeronavele.",
+          "scan_interval": "Sursele refuză cererile mai dese de 15 secunde.",
+          "max_aircraft": "O limită de siguranță, nu un mod de a arăta mai puține. Pentru aceasta folosiți filtrul cardului de hartă.",
+          "military_areas": "Opțional. Fiecare aeronavă marcată ca militară din aceste cercuri este arătată, chiar și peste numărul maxim. latitude,longitude,km (latitudine, longitudine, rază în km), cercurile separate prin punct și virgulă: 39.81,-84.04,150; 34.0,-117.8,463",
+          "follow_hexes": "Opțional. Un singur cod pentru fiecare aeronavă este de ajuns. Fiecare aeronavă este arătată oriunde zboară, chiar și peste numărul maxim. Coduri Mode S de șase caractere, ca în atributul identity al unei aeronave, separate prin virgulă. Cel mult 100.",
+          "follow_callsigns": "Opțional. Un singur cod pentru fiecare aeronavă este de ajuns. Aeronava care transmite unul dintre aceste indicative de apel este arătată oriunde zboară, chiar și peste numărul maxim. Așa cum se transmite, codul companiei și numărul, separate prin virgulă: UAL1234, DAL89. Un indicativ de apel numește un zbor, nu o aeronavă. Cel mult 100.",
+          "adsblol_api_key": "Opțional. Cheia dumneavoastră de la adsb.lol, trimisă numai către adsb.lol, care este întrebat când adsb.fi nu răspunde. Fără cheie, adsb.lol permite 500 de cereri pe zi de la adresa dumneavoastră. Goliți câmpul pentru a nu o mai folosi."
+        }
+      },
+      "airport_restrictions": {
+        "title": "Restricții pe aeroporturi",
+        "description": "Arată un marcaj pe fiecare aeroport cu zboruri de linie care este închis chiar acum pentru toate zborurile. Roșu: închis. Chihlimbariu: un ground stop în SUA, când zborurile spre aeroport sunt reținute înainte de decolare, sau un aeroport închis doar parțial ori doar uneori. Închiderile totale planificate, precum cele de noapte, de sărbători și pentru lucrări, sunt lăsate deoparte, la fel și închiderile doar pentru unele aeronave, dacă nu le bifați. Un aeroport fără marcaj nu este neapărat deschis. Nu este pentru planificarea zborurilor.\n\nAnunțurile din SUA, Canada, Regatul Unit, Finlanda și țările baltice sunt publice: nu este nevoie de cont sau de cheie. Cele din Polonia, Germania, Danemarca, România, Moldova și Israel vin de la NOTAM Management Service din SUA, care dă fiecărui utilizator o cheie și un secret, la cerere: {nms_url}\n\nAceastă traducere a fost făcută fără un vorbitor nativ: vă rugăm să semnalați greșelile și sugestiile la {issues_url}.",
+        "data": {
+          "countries": "Țări",
+          "partial": "Închideri care nu sunt totale",
+          "nms_key": "Cheie NMS",
+          "nms_secret": "Secret NMS"
+        },
+        "data_description": {
+          "countries": "Sunt citite numai anunțurile acestor țări.",
+          "partial": "Sunt arătate în chihlimbariu, iar un clic spune ce este închis.",
+          "nms_key": "Numai pentru țările cu mențiunea „necesită o cheie”. Cheia dumneavoastră pentru NOTAM Management Service, trimisă numai către acest serviciu. Goliți ambele câmpuri pentru a nu o mai folosi.",
+          "nms_secret": "Secretul primit împreună cu cheia."
+        }
+      },
+      "ru_airports": {
+        "title": "Restricții pe aeroporturile din Rusia",
+        "description": "Arată un marcaj pe fiecare aeroport din Rusia pe care Rosaviația, agenția de aviație a țării, l-a anunțat ca închis sau limitat, până când anunță sfârșitul. Roșu: închis. Chihlimbariu: limitat. Gri: niciun sfârșit anunțat de 24 de ore; după 48 marcajul dispare. Anunțurile sunt citite la fiecare 2 minute din canalul public de Telegram al agenției, fără cont. Această traducere a fost făcută fără un vorbitor nativ: vă rugăm să semnalați greșelile și sugestiile la {issues_url}.",
+        "data": {
+          "proxy": "Proxy (opțional)"
+        },
+        "data_description": {
+          "proxy": "Lăsați câmpul gol pentru a întreba Telegram direct. Introduceți propriul proxy HTTP, {proxy_example}, dacă nu doriți ca aceste cereri să vină de la adresa dumneavoastră: atunci trec numai prin el, niciodată direct. Trebuie să permită t.me."
+        }
+      }
+    },
+    "error": {
+      "invalid_location": "Acest punct nu se află pe glob. Trageți marcajul pe hartă.",
+      "invalid_military_areas": "Fiecare cerc este latitude,longitude,km, de la 1 la 2000 km, cel mult zece, separate prin punct și virgulă.",
+      "invalid_follow_hexes": "Fiecare cod hex are șase caractere, 0-9 și a-f, cel mult 100, separate prin virgulă.",
+      "invalid_follow_callsigns": "Fiecare indicativ de apel are între 2 și 8 litere și cifre, fără spații, cel mult 100, separate prin virgulă.",
+      "proxy_invalid": "Aceasta nu este o adresă de proxy. Arată așa: {proxy_example}.",
+      "proxy_failed": "Canalul nu a putut fi citit prin acest proxy. Verificați adresa și parola și dacă proxy-ul permite t.me.",
+      "cannot_connect": "Canalul nu a putut fi citit. Încercați din nou mai târziu sau setați un proxy.",
+      "no_country": "Alegeți cel puțin o țară.",
+      "nms_needed": "O țară bifată necesită cheia și secretul dumneavoastră NMS. Introduceți-le sau debifați țările cu mențiunea „necesită o cheie”.",
+      "nms_both": "Sunt necesare atât cheia, cât și secretul.",
+      "nms_refused": "NOTAM Management Service a refuzat această cheie și acest secret. Verificați-le pe amândouă.",
+      "nms_no_answer": "NOTAM Management Service nu a răspuns, așa că cheia nu a putut fi verificată. Încercați din nou mai târziu."
+    },
+    "abort": {
+      "already_configured": "Aeronavele sunt deja urmărite pentru acest loc și această rază.",
+      "airports_configured": "Restricțiile pe aeroporturi sunt deja configurate.",
+      "ru_airports_configured": "Restricțiile pe aeroporturile din Rusia sunt deja configurate."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Live Track Aircraft",
+        "data": {
+          "location": "Centru",
+          "radius_km": "Rază (km)",
+          "scan_interval": "Interval de actualizare (secunde)",
+          "max_aircraft": "Numărul maxim de aeronave",
+          "military_areas": "Zone de urmărire a aeronavelor militare",
+          "follow_hexes": "Aeronave de urmărit (coduri hex)",
+          "follow_callsigns": "Zboruri de urmărit (indicative de apel)",
+          "adsblol_api_key": "Cheie API adsb.lol"
+        },
+        "data_description": {
+          "location": "Trageți marcajul în mijlocul zonei pe care doriți să o urmăriți.",
+          "radius_km": "Cât de departe de centru sunt arătate aeronavele.",
+          "scan_interval": "Sursele refuză cererile mai dese de 15 secunde.",
+          "max_aircraft": "O limită de siguranță, nu un mod de a arăta mai puține. Pentru aceasta folosiți filtrul cardului de hartă.",
+          "military_areas": "Opțional. Fiecare aeronavă marcată ca militară din aceste cercuri este arătată, chiar și peste numărul maxim. latitude,longitude,km (latitudine, longitudine, rază în km), cercurile separate prin punct și virgulă: 39.81,-84.04,150; 34.0,-117.8,463",
+          "follow_hexes": "Opțional. Un singur cod pentru fiecare aeronavă este de ajuns. Fiecare aeronavă este arătată oriunde zboară, chiar și peste numărul maxim. Coduri Mode S de șase caractere, ca în atributul identity al unei aeronave, separate prin virgulă. Cel mult 100.",
+          "follow_callsigns": "Opțional. Un singur cod pentru fiecare aeronavă este de ajuns. Aeronava care transmite unul dintre aceste indicative de apel este arătată oriunde zboară, chiar și peste numărul maxim. Așa cum se transmite, codul companiei și numărul, separate prin virgulă: UAL1234, DAL89. Un indicativ de apel numește un zbor, nu o aeronavă. Cel mult 100.",
+          "adsblol_api_key": "Opțional. Cheia dumneavoastră de la adsb.lol, trimisă numai către adsb.lol, care este întrebat când adsb.fi nu răspunde. Fără cheie, adsb.lol permite 500 de cereri pe zi de la adresa dumneavoastră. Goliți câmpul pentru a nu o mai folosi."
+        }
+      },
+      "airport_restrictions": {
+        "title": "Restricții pe aeroporturi",
+        "description": "Alegeți țările de urmărit. Polonia, Germania, Danemarca, România, Moldova și Israel necesită cheia și secretul dumneavoastră pentru NOTAM Management Service: {nms_url}",
+        "data": {
+          "countries": "Țări",
+          "partial": "Închideri care nu sunt totale",
+          "nms_key": "Cheie NMS",
+          "nms_secret": "Secret NMS"
+        },
+        "data_description": {
+          "countries": "Sunt citite numai anunțurile acestor țări.",
+          "partial": "Sunt arătate în chihlimbariu, iar un clic spune ce este închis.",
+          "nms_key": "Numai pentru țările cu mențiunea „necesită o cheie”. Cheia dumneavoastră pentru NOTAM Management Service, trimisă numai către acest serviciu. Goliți ambele câmpuri pentru a nu o mai folosi.",
+          "nms_secret": "Secretul primit împreună cu cheia."
+        }
+      },
+      "ru_airports": {
+        "title": "Restricții pe aeroporturile din Rusia",
+        "description": "Schimbați sau eliminați proxy-ul. Anunțurile sunt citite o dată pentru a-l verifica.",
+        "data": {
+          "proxy": "Proxy (opțional)"
+        },
+        "data_description": {
+          "proxy": "Lăsați câmpul gol pentru a întreba Telegram direct. Introduceți propriul proxy HTTP, {proxy_example}, dacă nu doriți ca aceste cereri să vină de la adresa dumneavoastră: atunci trec numai prin el, niciodată direct. Trebuie să permită t.me."
+        }
+      }
+    },
+    "error": {
+      "invalid_location": "Acest punct nu se află pe glob. Trageți marcajul pe hartă.",
+      "invalid_military_areas": "Fiecare cerc este latitude,longitude,km, de la 1 la 2000 km, cel mult zece, separate prin punct și virgulă.",
+      "invalid_follow_hexes": "Fiecare cod hex are șase caractere, 0-9 și a-f, cel mult 100, separate prin virgulă.",
+      "invalid_follow_callsigns": "Fiecare indicativ de apel are între 2 și 8 litere și cifre, fără spații, cel mult 100, separate prin virgulă.",
+      "proxy_invalid": "Aceasta nu este o adresă de proxy. Arată așa: {proxy_example}.",
+      "proxy_failed": "Canalul nu a putut fi citit prin acest proxy. Verificați adresa și parola și dacă proxy-ul permite t.me.",
+      "cannot_connect": "Canalul nu a putut fi citit. Încercați din nou mai târziu sau setați un proxy.",
+      "no_country": "Alegeți cel puțin o țară.",
+      "nms_needed": "O țară bifată necesită cheia și secretul dumneavoastră NMS. Introduceți-le sau debifați țările cu mențiunea „necesită o cheie”.",
+      "nms_both": "Sunt necesare atât cheia, cât și secretul.",
+      "nms_refused": "NOTAM Management Service a refuzat această cheie și acest secret. Verificați-le pe amândouă.",
+      "nms_no_answer": "NOTAM Management Service nu a răspuns, așa că cheia nu a putut fi verificată. Încercați din nou mai târziu."
+    }
+  },
+  "selector": {
+    "restriction_country": {
+      "options": {
+        "us": "Statele Unite",
+        "ca": "Canada",
+        "gb": "Regatul Unit",
+        "fi": "Finlanda",
+        "ee": "Estonia",
+        "lv": "Letonia",
+        "lt": "Lituania",
+        "pl": "Polonia (necesită o cheie)",
+        "de": "Germania (necesită o cheie)",
+        "dk": "Danemarca (necesită o cheie)",
+        "ro": "România (necesită o cheie)",
+        "md": "Moldova (necesită o cheie)",
+        "il": "Israel (necesită o cheie)"
+      }
+    },
+    "restriction_partial": {
+      "options": {
+        "part": "Închis parțial sau doar uneori (de exemplu cât timp zboară o dronă)",
+        "some": "Închis doar pentru unele aeronave (de exemplu cele private)"
+      }
+    }
+  },
+  "issues": {
+    "map_card_yaml_resource": {
+      "title": "Adăugați cardul de hartă Live Track la resurse",
+      "description": "Resursele tablourilor de bord sunt setate în YAML, așa că harta nu poate fi înregistrată automat. Adăugați aceasta sub lovelace: resources: în configuration.yaml, apoi reporniți:\n\n- url: {url}\n  type: module"
+    },
+    "map_card_duplicate_resources": {
+      "title": "Cardul de hartă Live Track este înregistrat de mai multe ori",
+      "description": "Și aceste resurse încarcă harta: {urls}. Numai una este folosită, iar celelalte nu fac nimic. Eliminați-le din Setări > Tablouri de bord > Resurse."
+    }
+  }
+}

@@ -21,7 +21,7 @@ for military aircraft in areas you name.
 > aircraft information. Is yours missing? [Suggest it](#help-it-grow), or add
 > it yourself: we will help you do it.
 
-**Status: 0.1.15, released.** In the Marketplace's catalog ([install it
+**Status: 0.1.16, released.** In the Marketplace's catalog ([install it
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed by,
@@ -89,9 +89,11 @@ Each takes a few minutes to get: [step by step below](#free-keys-that-switch-on-
 ### Added on its own: airport restrictions
 
 Airports with airline service that are closed to all flights now in the United
-States, Canada, the United Kingdom, Finland, Estonia, Latvia and Lithuania, and
-US airports with a ground stop. It is a separate entry, and it works without any
-area of aircraft: [how to add it](#airport-restrictions).
+States, Canada, the United Kingdom, Finland, Estonia, Latvia and Lithuania, US
+airports with a ground stop, and airports closed only in part or at times. With
+a key of your own, also Poland, Germany, Denmark, Romania, Moldova and Israel.
+It is a separate entry, and it works without any area of aircraft: [how to add
+it](#airport-restrictions).
 
 ### Added on its own: Russian airport restrictions
 
@@ -111,6 +113,7 @@ any area of aircraft: [how to add it](#russian-airport-restrictions).
 | **North America**: United States | owner and operator names for aircraft registered in the United States, and the colours for government and police aircraft | the FAA aircraft registry | nothing |
 | **North America**: United States | routes for flights filed with the FAA, including international flights to and from the United States | FiledRoutesDB | nothing |
 | **United States, Canada, United Kingdom, Finland, Estonia, Latvia, Lithuania** | airports with airline service that are closed to all flights now, and US ground stops | the public notices of the FAA, NAV CANADA, NATS and Fintraffic ANS | an entry of its own ([how](#airport-restrictions)) |
+| **Poland, Germany, Denmark, Romania, Moldova, Israel** | the same: airports with airline service that are closed now | the NOTAM Management Service in the US, with your own key | the same entry ([how](#airport-restrictions)) |
 | **Russia** | the airports that are closed or limited now | the public Telegram channel of Rosaviatsia, the country's aviation agency | an entry of its own ([how](#russian-airport-restrictions)) |
 
 Not on the list? [Tell us](#help-it-grow). Where someone publishes the data
@@ -207,8 +210,8 @@ To update by hand, replace the folder with the new release's and restart.
 
 ## Set it up, step by step
 
-The setup dialog is in English, or in Ukrainian or Arabic when your Home
-Assistant is.
+The setup dialog is in English, or in German, Danish, Polish, Romanian, Hebrew,
+Ukrainian or Arabic when your Home Assistant is.
 
 1. Open **Settings → Devices & services**.
 2. Choose **Add integration** (bottom right) and search for **Live Track
@@ -634,14 +637,24 @@ aircraft is drawn twice.
 Marks the airports with airline service that are closed to all flights now in
 the United States, Canada, the United Kingdom, Finland, Estonia, Latvia and
 Lithuania, and the US airports with a ground stop. Most of the time there are
-few, and often none.
+few, and often none. Poland, Germany, Denmark, Romania, Moldova and Israel can
+be added with a key of your own. Airports closed only in part, or only at times,
+are marked too.
 
 1. Open **Settings → Devices & services**, choose **Add integration** and search
    for **Live Track Aircraft**.
 2. Choose **Airport restrictions**.
-3. Under **Countries**, keep the ones you want ticked, and choose **Submit**.
-   You need no account or key.
-4. In [your map card](#put-the-map-on-a-dashboard), add the rule shown in step 4
+3. Under **Countries**, tick the ones you want. The first seven need no account
+   or key. Under **Closures that are not full ones**, choose whether partial
+   closures are shown too.
+4. Only for a country marked "needs a key": enter your **NMS key** and **NMS
+   secret**. They are for the NOTAM Management Service in the US, which gives
+   them to individuals by e-mail; its page <https://nms.aim.faa.gov/> says where
+   to write. The first key you get is for its test system. It works here too,
+   though a test notice can appear. When you get a production key later, enter
+   it under **Configure**.
+5. Choose **Submit**.
+6. In [your map card](#put-the-map-on-a-dashboard), add the rule shown in step 4
    of [Russian airport restrictions](#russian-airport-restrictions). One rule
    serves both.
 
@@ -649,10 +662,12 @@ few, and often none.
 |---|---|
 | red | closed to all flights, or to all but emergency, medical, rescue, police, military and state flights |
 | amber | a US ground stop: flights to the airport are held before departure |
+| amber | closed only in part, such as the military side, or only at times, such as while a drone is flying; click it to see which |
 
-**Left out on purpose:** closures planned ahead, such as holiday hours, works
-and airports closing for the night, and closures for only some aircraft. The
-sensor lists both.
+**Left out on purpose:** full closures planned ahead, such as holiday hours,
+works and airports closing for the night; lists of opening hours; and closures
+for only some aircraft, unless you tick them under **Closures that are not full
+ones**. The sensor lists what was left out.
 
 **Click** a marker to read the notice and its times, in your Home Assistant's
 time zone, with a link to the source. The text is in English. You can change the
@@ -661,7 +676,9 @@ countries later under **Configure**.
 ⚠ Do not plan a flight by it, and it is not an official version. No marker means
 that no such notice was found, not that the airport is open. A closure announced
 only for the airspace around an airport is not shown. When a source cannot be
-read for an hour, its markers go until it can be read again.
+read for an hour, its markers go until it can be read again. The NOTAM
+Management Service is not the authority on notices from outside the US and does
+not receive all of them.
 
 ### Russian airport restrictions
 
@@ -761,7 +778,7 @@ The airport restrictions have their own:
 
 | Entity | What it is |
 |---|---|
-| `sensor.airport_restrictions` | **Airport restrictions**: how many airports are marked now. Its attributes list their codes, `closed` and `ground_stops`, and those left out, `planned_not_shown` and `partial_not_shown`; `sources` says `ok` or what went wrong for each country |
+| `sensor.airport_restrictions` | **Airport restrictions**: how many airports are marked now. Its attributes list their codes, `closed`, `ground_stops` and `partly_closed`, and those left out, `planned_not_shown` and `partial_not_shown`; `sources` says `ok` or what went wrong for each country |
 | `geo_location.airport_restriction_…` | one for each marked airport, named from its code (`geo_location.airport_restriction_vno`), like the Russian ones below |
 
 The Russian airport restrictions have their own:
@@ -792,7 +809,8 @@ does.
 **The airport restrictions**, only if you add them: your Home Assistant reads
 the public notices of the countries you ticked, directly from the FAA, NAV
 CANADA, NATS and Fintraffic ANS. Each sees your internet address. Nothing about
-your location or your aircraft is sent.
+your location or your aircraft is sent. With a key, it also reads the NOTAM
+Management Service, the only place your key and secret are sent.
 
 **The Russian airport restrictions**, only if you add them: your Home
 Assistant reads a public Telegram page every 2 minutes, directly or through
@@ -811,7 +829,7 @@ your location or your aircraft is sent.
 | AirportZones, from GitHub | a small checksum file once a day; the table itself, about 4.8 MB, only when it has changed | tried again an hour later; the copy you have stays in use |
 | EnforcementAircraft, from GitHub | a small checksum file once an hour; the list itself, small, only when it has changed | the copy you have stays in use |
 | FAA aircraft registry (United States) | the registry, about 73 MB, once every 7 days, from `registry.faa.gov` | tried again the next day; the copy you have stays in use |
-| Airport notices (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), only with the airport restrictions | United States: about 3 kB every 2 minutes; Canada: about 0.3 MB every 15 minutes; the others: asked every 10 minutes, and the file, 130 to 270 kB a country, only when it has changed | waits longer after each failure, up to 30 minutes, or as long as the service asks, up to 1 hour |
+| Airport notices (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), only with the airport restrictions | United States: about 3 kB every 2 minutes; Canada: about 0.3 MB every 15 minutes; the others: asked every 10 minutes, and the file, 130 to 270 kB a country, only when it has changed; with an NMS key (`api-nms.aim.faa.gov`, or `api-staging.cgifederal-aim.com` with a test key): about 15 MB once a day and about 0.1 MB every 4 minutes | waits longer after each failure, up to 30 minutes, or as long as the service asks, up to 1 hour |
 | Telegram (`t.me`), only with the Russian airport restrictions | the channel's newest page, about 10 kB, every 2 minutes; when it starts, the pages of the last two days | after HTTP 429, waits as long as Telegram asks, up to 1 hour; otherwise asks again 2 minutes later |
 
 The downloaded files are shared with other Live Track modules, so each is
@@ -879,10 +897,10 @@ This README: **English**, [Deutsch](README.de.md), [Français](README.fr.md),
 [العربية](README.ar.md). Each translated README is complete.
 
 The setup dialog and the options appear in your Home Assistant language when it
-is English, Українська or العربية. Any other language shows English. If you
-speak another language, you can translate them yourself: it is a short list of
-phrases in one file, and [we will help you do
-it](#add-it-yourself-with-our-help). The translations were written without a
+is English, Deutsch, Dansk, Polski, Română, עברית, Українська or العربية. Any
+other language shows English. If you speak another language, you can translate
+them yourself: it is a short list of phrases in one file, and [we will help you
+do it](#add-it-yourself-with-our-help). The translations were written without a
 native speaker. If one of these languages is yours, tell us whether it reads
 well.
 
@@ -947,6 +965,11 @@ Found a mistake in a translation, or need another language? Tell us at
   Lithuania. Every marker names its source and links to it. What is shown is not
   an official version, and no notice is copied into this repository. Which
   airports have airline service comes from OurAirports, in the public domain.
+* **NOTAM Management Service** (<https://nms.aim.faa.gov/>): the airport
+  restrictions of Poland, Germany, Denmark, Romania, Moldova and Israel, only if
+  you enter a key of your own. The service is not the authoritative source for
+  notices from outside the US. No key is included in this repository, and no
+  notice is copied into it.
 * **Rosaviatsia** (the Federal Air Transport Agency, Russia): the airport
   restrictions, from its public Telegram channel <https://t.me/favt_info>,
   only if you add them. Every marker names the agency and links to its notice,

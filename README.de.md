@@ -22,7 +22,7 @@ und in Gebieten, die Sie nennen, nach Militärflugzeugen Ausschau halten.
 > [Schlagen Sie es vor](#helfen-sie-mit-es-zu-erweitern), oder fügen Sie es
 > selbst hinzu: Wir helfen Ihnen dabei.
 
-**Status: 0.1.15, veröffentlicht.** Im Katalog des Marketplace ([Installation
+**Status: 0.1.16, veröffentlicht.** Im Katalog des Marketplace ([Installation
 unten](#installation-schritt-für-schritt)).
 
 Eigene Arbeit von StrausbergAutomationWorks. Nicht verbunden mit und nicht
@@ -93,7 +93,9 @@ Jeder ist in wenigen Minuten beschafft: [Schritt für Schritt unten](#kostenlose
 
 Flughäfen mit Linienverkehr, die jetzt für alle Flüge geschlossen sind, in den
 Vereinigten Staaten, Kanada, dem Vereinigten Königreich, Finnland, Estland,
-Lettland und Litauen, und US-Flughäfen mit einem Ground Stop. Es ist ein eigener
+Lettland und Litauen, US-Flughäfen mit einem Ground Stop und Flughäfen, die nur
+teilweise oder zeitweise geschlossen sind. Mit einem eigenen Schlüssel auch in
+Polen, Deutschland, Dänemark, Rumänien, Moldau und Israel. Es ist ein eigener
 Eintrag, der auch ohne ein Gebiet mit Flugzeugen funktioniert: [so fügen Sie ihn
 hinzu](#einschränkungen-an-flughäfen).
 
@@ -116,6 +118,7 @@ hinzu](#einschränkungen-an-russischen-flughäfen).
 | **Nordamerika**: Vereinigte Staaten | Namen von Haltern und Betreibern der in den Vereinigten Staaten registrierten Flugzeuge, und die Farben für Regierungs- und Polizeiflugzeuge | das FAA-Luftfahrzeugregister | nichts |
 | **Nordamerika**: Vereinigte Staaten | Routen der bei der FAA aufgegebenen Flüge, auch internationaler Flüge von und nach den Vereinigten Staaten | FiledRoutesDB | nichts |
 | **Vereinigte Staaten, Kanada, Vereinigtes Königreich, Finnland, Estland, Lettland, Litauen** | Flughäfen mit Linienverkehr, die jetzt für alle Flüge geschlossen sind, und Ground Stops in den USA | die öffentlichen Meldungen von FAA, NAV CANADA, NATS und Fintraffic ANS | ein eigener Eintrag ([wie](#einschränkungen-an-flughäfen)) |
+| **Polen, Deutschland, Dänemark, Rumänien, Moldau, Israel** | dasselbe: Flughäfen mit Linienverkehr, die jetzt geschlossen sind | der NOTAM Management Service in den USA, mit Ihrem eigenen Schlüssel | derselbe Eintrag ([wie](#einschränkungen-an-flughäfen)) |
 | **Russland** | die Flughäfen, die jetzt geschlossen oder eingeschränkt sind | der öffentliche Telegram-Kanal von Rosawiazija, der Luftfahrtbehörde des Landes | einen eigenen Eintrag ([wie](#einschränkungen-an-russischen-flughäfen)) |
 
 Nicht auf der Liste? [Sagen Sie es uns](#helfen-sie-mit-es-zu-erweitern). Wo
@@ -221,22 +224,22 @@ Veröffentlichung und starten neu.
 
 ## Einrichtung, Schritt für Schritt
 
-Der Einrichtungsdialog ist auf Englisch. Seine Felder sind hier so genannt,
-wie er sie zeigt.
+Der Einrichtungsdialog erscheint auf Deutsch, wenn Ihr Home Assistant auf
+Deutsch läuft.
 
 1. Öffnen Sie **Einstellungen → Geräte & Dienste**.
 2. Wählen Sie **Integration hinzufügen** (unten rechts) und suchen Sie nach
    **Live Track Aircraft**.
-3. Wählen Sie **Aircraft around a place** (Flugzeuge um einen Ort). Die anderen
-   Möglichkeiten, **Airport restrictions** und **Russian airport restrictions**,
+3. Wählen Sie **Flugzeuge um einen Ort**. Die anderen
+   Möglichkeiten, **Einschränkungen an Flughäfen** und **Einschränkungen an russischen Flughäfen**,
    sind [weiter unten](#einschränkungen-an-flughäfen) erklärt.
-4. **Centre** (Mittelpunkt): Ziehen Sie die Markierung in die Mitte des
+4. **Mittelpunkt**: Ziehen Sie die Markierung in die Mitte des
    Himmels, den Sie beobachten möchten. Sie beginnt bei Ihrem Zuhause.
 5. **Radius (km)**: wie weit vom Mittelpunkt Flugzeuge gezeigt werden, von 1
    bis 463 km (0,6 bis 288 Meilen). Im Zweifel lassen Sie 56 km (35 Meilen).
-6. **Update interval (seconds)** (Aktualisierungsabstand): Lassen Sie 15. Die
+6. **Aktualisierungsabstand (Sekunden)**: Lassen Sie 15. Die
    Quellen lehnen häufigere Anfragen ab.
-7. **Maximum aircraft published** (höchstens veröffentlichte Flugzeuge):
+7. **Höchstzahl der Flugzeuge**:
    Lassen Sie 250. Es ist eine Sicherheitsgrenze, kein Weg, weniger Flugzeuge
    zu zeigen.
 8. Lassen Sie die vier freiwilligen Felder vorerst leer. Jedes ist unten
@@ -261,14 +264,14 @@ Option in einfachen Worten:
 
 | Option | Was sie bewirkt | Standard |
 |---|---|---|
-| **Centre** | verschiebt das Gebiet; sein Titel folgt | Ihr Zuhause |
+| **Mittelpunkt** | verschiebt das Gebiet; sein Titel folgt | Ihr Zuhause |
 | **Radius (km)** | wie weit vom Mittelpunkt Flugzeuge gezeigt werden, 1 bis 463 km (0,6 bis 288 Meilen) | 56 km (35 Meilen) |
-| **Update interval (seconds)** | wie oft Positionen abgefragt werden, 15 bis 3.600 Sekunden | 15 |
-| **Maximum aircraft published** | eine Sicherheitsgrenze, 1 bis 1.000; sind mehr Flugzeuge im Kreis, werden die nächsten behalten. Flugzeuge, denen Sie folgen, Flugzeuge in Ihren militärischen Beobachtungsgebieten und Flugzeuge auf der EnforcementAircraft-Liste werden immer behalten | 250 |
-| **Military watch areas** | Kreise, in denen jedes Militärflugzeug gezeigt wird ([wie](#militärische-beobachtungsgebiete)) | leer |
-| **Aircraft to follow (hex codes)** | Flugzeuge, denen überall gefolgt wird, nach ihrem Hex-Code ([wie](#flugzeuge-und-flüge-denen-sie-folgen)) | leer |
-| **Flights to follow (call signs)** | Flüge, denen überall gefolgt wird, nach ihrem Rufzeichen (derselbe Abschnitt) | leer |
-| **adsb.lol API key** | Ihr eigener Schlüssel für adsb.lol ([wie Sie einen bekommen](#kostenlose-schlüssel-die-mehr-freischalten-schritt-für-schritt)) | leer |
+| **Aktualisierungsabstand (Sekunden)** | wie oft Positionen abgefragt werden, 15 bis 3.600 Sekunden | 15 |
+| **Höchstzahl der Flugzeuge** | eine Sicherheitsgrenze, 1 bis 1.000; sind mehr Flugzeuge im Kreis, werden die nächsten behalten. Flugzeuge, denen Sie folgen, Flugzeuge in Ihren militärischen Beobachtungsgebieten und Flugzeuge auf der EnforcementAircraft-Liste werden immer behalten | 250 |
+| **Militärische Beobachtungsgebiete** | Kreise, in denen jedes Militärflugzeug gezeigt wird ([wie](#militärische-beobachtungsgebiete)) | leer |
+| **Flugzeuge, denen gefolgt wird (Hex-Codes)** | Flugzeuge, denen überall gefolgt wird, nach ihrem Hex-Code ([wie](#flugzeuge-und-flüge-denen-sie-folgen)) | leer |
+| **Flüge, denen gefolgt wird (Rufzeichen)** | Flüge, denen überall gefolgt wird, nach ihrem Rufzeichen (derselbe Abschnitt) | leer |
+| **API-Schlüssel für adsb.lol** | Ihr eigener Schlüssel für adsb.lol ([wie Sie einen bekommen](#kostenlose-schlüssel-die-mehr-freischalten-schritt-für-schritt)) | leer |
 
 Leeren Sie eines der vier freiwilligen Felder, um diesen Teil abzuschalten.
 
@@ -295,7 +298,7 @@ Sie keinen.
    stattdessen Ihren Feeder-Schlüssel: Die Dokumentation von adsb.lol gibt
    ihm 7.200 Anfragen am Tag. Ihre Schlüssel finden Sie unter **My keys** bei
    adsb.lol (<https://www.adsb.lol/mmb>).
-3. Fügen Sie den Schlüssel in **adsb.lol API key** ein und wählen Sie **OK**.
+3. Fügen Sie den Schlüssel in **API-Schlüssel für adsb.lol** ein und wählen Sie **OK**.
 
 Der Schlüssel wird nur an adsb.lol gesendet. Lehnt adsb.lol ihn ab (falsch
 oder abgelaufen), arbeitet Live Track Aircraft ohne ihn weiter, und
@@ -512,7 +515,7 @@ die Sie wählen, überall auf der Welt, auch wenn Ihr Gebiet voll ist.
 
 1. Öffnen Sie **Einstellungen → Geräte & Dienste → Live Track Aircraft →
    Konfigurieren** bei einem Gebiet.
-2. Tippen Sie in **Military watch areas** jeden Kreis als
+2. Tippen Sie in **Militärische Beobachtungsgebiete** jeden Kreis als
    `latitude,longitude,km` (Breite, Länge, Kilometer) und trennen Sie Kreise
    mit Semikolons, zum Beispiel `39.81,-84.04,150; 34.0,-117.8,463`. Bis zu
    zehn Kreise, jeder von 1 bis 2.000 km (0,6 bis 1.243 Meilen). Schreiben Sie
@@ -536,8 +539,8 @@ Vereins oder einer Firma, oder dem Flug eines Familienmitglieds.
 
 1. Öffnen Sie **Einstellungen → Geräte & Dienste → Live Track Aircraft →
    Konfigurieren** bei dem Gebiet, bei dem sie gezeigt werden sollen.
-2. Füllen Sie **Aircraft to follow (hex codes)**, **Flights to follow (call
-   signs)** oder beide aus.
+2. Füllen Sie **Flugzeuge, denen gefolgt wird (Hex-Codes)**,
+   **Flüge, denen gefolgt wird (Rufzeichen)** oder beide aus.
 3. Wählen Sie **OK**. Sie erscheinen innerhalb etwa einer Minute.
 
 **Ein Code pro Flugzeug genügt.** Wählen Sie danach, was Sie verfolgen
@@ -692,14 +695,25 @@ zweimal gezeichnet.
 Markiert die Flughäfen mit Linienverkehr, die jetzt für alle Flüge geschlossen
 sind, in den Vereinigten Staaten, Kanada, dem Vereinigten Königreich, Finnland,
 Estland, Lettland und Litauen, und die US-Flughäfen mit einem Ground Stop. Meist
-sind es wenige, oft gar keiner.
+sind es wenige, oft gar keiner. Polen, Deutschland, Dänemark, Rumänien, Moldau
+und Israel lassen sich mit einem eigenen Schlüssel hinzufügen. Auch Flughäfen,
+die nur teilweise oder nur zeitweise geschlossen sind, werden markiert.
 
 1. Öffnen Sie **Einstellungen → Geräte & Dienste**, wählen Sie **Integration
    hinzufügen** und suchen Sie nach **Live Track Aircraft**.
-2. Wählen Sie **Airport restrictions** (Einschränkungen an Flughäfen).
-3. Lassen Sie unter **Countries** (Länder) die gewünschten Länder angekreuzt und
-   wählen Sie **OK**. Sie brauchen weder Konto noch Schlüssel.
-4. Fügen Sie in [Ihrer Kartenkarte](#die-karte-auf-ein-dashboard-bringen) die
+2. Wählen Sie **Einschränkungen an Flughäfen**.
+3. Kreuzen Sie unter **Länder** die gewünschten Länder an. Die ersten sieben
+   brauchen weder Konto noch Schlüssel. Unter **Schließungen, die nicht
+   vollständig sind** wählen Sie, ob auch teilweise Schließungen gezeigt werden.
+4. Nur für ein Land mit dem Zusatz „braucht einen Schlüssel“: Tragen Sie
+   **NMS-Schlüssel** und **NMS-Geheimnis** ein. Sie gelten für den NOTAM
+   Management Service in den USA, der sie auch Privatpersonen per E-Mail gibt;
+   wohin Sie schreiben, steht auf seiner Seite <https://nms.aim.faa.gov/>. Der
+   erste Schlüssel ist für sein Testsystem. Er funktioniert hier auch, es kann
+   aber eine Testmeldung erscheinen. Bekommen Sie später einen Schlüssel für das
+   echte System, tragen Sie ihn unter **Konfigurieren** ein.
+5. Wählen Sie **OK**.
+6. Fügen Sie in [Ihrer Kartenkarte](#die-karte-auf-ein-dashboard-bringen) die
    Regel aus Schritt 4 unter [Einschränkungen an russischen
    Flughäfen](#einschränkungen-an-russischen-flughäfen) ein. Eine Regel gilt für
    beide.
@@ -708,10 +722,13 @@ sind es wenige, oft gar keiner.
 |---|---|
 | rot | geschlossen für alle Flüge oder für alle außer Notfall-, Ambulanz-, Rettungs-, Polizei-, Militär- und Staatsflügen |
 | bernsteinfarben | ein Ground Stop in den USA: Flüge zu diesem Flughafen werden vor dem Abflug zurückgehalten |
+| bernsteinfarben | nur teilweise geschlossen, etwa die militärische Seite, oder nur zeitweise, etwa solange eine Drohne fliegt; ein Klick sagt, was zutrifft |
 
-**Absichtlich weggelassen:** im Voraus geplante Schließungen, etwa
-Feiertagszeiten, Bauarbeiten und Flughäfen, die über Nacht schließen, und
-Schließungen nur für manche Flugzeuge. Der Sensor listet beide auf.
+**Absichtlich weggelassen:** im Voraus geplante vollständige Schließungen, etwa
+Feiertagszeiten, Bauarbeiten und Flughäfen, die über Nacht schließen; Listen von
+Öffnungszeiten; und Schließungen nur für manche Flugzeuge, sofern Sie diese
+nicht unter **Schließungen, die nicht vollständig sind** ankreuzen. Der Sensor
+listet das Weggelassene auf.
 
 **Klicken** Sie auf eine Markierung, um die Meldung und ihre Zeiten zu lesen, in
 der Zeitzone Ihres Home Assistant, mit einem Link zur Quelle. Der Text ist auf
@@ -721,7 +738,9 @@ Englisch. Unter **Konfigurieren** können Sie die Länder später ändern.
 Markierung heißt, dass keine solche Meldung gefunden wurde, nicht, dass der
 Flughafen offen ist. Eine Schließung, die nur für den Luftraum um einen
 Flughafen gemeldet ist, wird nicht gezeigt. Lässt sich eine Quelle eine Stunde
-lang nicht lesen, verschwinden ihre Markierungen, bis sie wieder lesbar ist.
+lang nicht lesen, verschwinden ihre Markierungen, bis sie wieder lesbar ist. Der
+NOTAM Management Service ist nicht die maßgebliche Stelle für Meldungen von
+außerhalb der USA und erhält nicht alle.
 
 ### Einschränkungen an russischen Flughäfen
 
@@ -734,9 +753,8 @@ daher gibt es zeitweise keine einzige.
 
 1. Öffnen Sie **Einstellungen → Geräte & Dienste**, wählen Sie **Integration
    hinzufügen** und suchen Sie nach **Live Track Aircraft**.
-2. Wählen Sie **Russian airport restrictions** (Einschränkungen an russischen
-   Flughäfen).
-3. Lassen Sie **Proxy (optional)** leer und wählen Sie **OK**. Sie brauchen kein
+2. Wählen Sie **Einschränkungen an russischen Flughäfen**.
+3. Lassen Sie **Proxy (freiwillig)** leer und wählen Sie **OK**. Sie brauchen kein
    Telegram-Konto.
 4. Fügen Sie in [Ihrer Kartenkarte](#die-karte-auf-ein-dashboard-bringen) diese
    Regel direkt unter `include:` ein, über der Regel, die schon dort steht. Ohne
@@ -827,7 +845,7 @@ Die Einschränkungen an Flughäfen haben eigene:
 
 | Entität | Was sie ist |
 |---|---|
-| `sensor.airport_restrictions` | **Airport restrictions**: wie viele Flughäfen jetzt markiert sind. Seine Attribute nennen ihre Codes, `closed` und `ground_stops`, und die weggelassenen, `planned_not_shown` und `partial_not_shown`; `sources` zeigt für jedes Land `ok` oder was schiefging |
+| `sensor.airport_restrictions` | **Airport restrictions**: wie viele Flughäfen jetzt markiert sind. Seine Attribute nennen ihre Codes, `closed`, `ground_stops` und `partly_closed`, und die weggelassenen, `planned_not_shown` und `partial_not_shown`; `sources` zeigt für jedes Land `ok` oder was schiefging |
 | `geo_location.airport_restriction_…` | eine für jeden markierten Flughafen, benannt nach seinem Code (`geo_location.airport_restriction_vno`), wie die russischen unten |
 
 Die Einschränkungen an russischen Flughäfen haben eigene:
@@ -846,7 +864,7 @@ Aktualisierung an adsb.fi gesendet, standardmäßig alle 15 Sekunden, und an
 adsb.lol, wenn adsb.fi nicht antwortet. Der Mittelpunkt wird so gesendet, wie
 Sie ihn festgelegt haben, und er beginnt bei Ihrem Zuhause: Um Ihr Zuhause
 nicht mehr zu senden, verschieben Sie den Mittelpunkt davon weg
-(**Konfigurieren** → **Centre**) oder löschen Sie das Gebiet. Die Hex-Codes
+(**Konfigurieren** → **Mittelpunkt**) oder löschen Sie das Gebiet. Die Hex-Codes
 und Rufzeichen, denen Sie folgen, werden einmal pro Minute an adsb.fi (oder
 adsb.lol) gesendet, und Ihr adsb.lol-Schlüssel nur an adsb.lol. Die
 Rufzeichen von Linienflügen in Ihrem Gebiet werden an adsbdb gesendet, wenn
@@ -861,6 +879,8 @@ jede Website.
 Assistant liest die öffentlichen Meldungen der angekreuzten Länder direkt bei
 FAA, NAV CANADA, NATS und Fintraffic ANS. Jeder Dienst sieht Ihre
 Internetadresse. Über Ihren Standort oder Ihre Flugzeuge wird nichts gesendet.
+Mit einem Schlüssel liest er auch den NOTAM Management Service; nur dorthin
+werden Ihr Schlüssel und Ihr Geheimnis gesendet.
 
 **Die Einschränkungen an russischen Flughäfen**, nur wenn Sie sie hinzufügen:
 Ihr Home Assistant liest alle 2 Minuten eine öffentliche Telegram-Seite, direkt
@@ -879,7 +899,7 @@ oder über Ihren Proxy. Telegram sieht Ihre Internetadresse oder die des Proxys.
 | AirportZones, von GitHub | eine kleine Prüfsummendatei einmal am Tag; die Tabelle selbst, etwa 4,8 MB, nur wenn sie sich geändert hat | eine Stunde später erneut versucht; Ihre Kopie bleibt in Gebrauch |
 | EnforcementAircraft, von GitHub | eine kleine Prüfsummendatei einmal pro Stunde; die Liste selbst, klein, nur wenn sie sich geändert hat | Ihre Kopie bleibt in Gebrauch |
 | FAA-Luftfahrzeugregister (Vereinigte Staaten) | das Register, etwa 73 MB, einmal alle 7 Tage, von `registry.faa.gov` | am nächsten Tag erneut versucht; Ihre Kopie bleibt in Gebrauch |
-| Flughafenmeldungen (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), nur mit den Einschränkungen an Flughäfen | Vereinigte Staaten: etwa 3 kB alle 2 Minuten; Kanada: etwa 0,3 MB alle 15 Minuten; die anderen: Abfrage alle 10 Minuten, und die Datei, 130 bis 270 kB pro Land, nur wenn sie sich geändert hat | wartet nach jedem Fehler länger, höchstens 30 Minuten, oder so lange, wie der Dienst verlangt, höchstens 1 Stunde |
+| Flughafenmeldungen (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), nur mit den Einschränkungen an Flughäfen | Vereinigte Staaten: etwa 3 kB alle 2 Minuten; Kanada: etwa 0,3 MB alle 15 Minuten; die anderen: Abfrage alle 10 Minuten, und die Datei, 130 bis 270 kB pro Land, nur wenn sie sich geändert hat; mit einem NMS-Schlüssel (`api-nms.aim.faa.gov`, mit einem Testschlüssel `api-staging.cgifederal-aim.com`): etwa 15 MB einmal am Tag und etwa 0,1 MB alle 4 Minuten | wartet nach jedem Fehler länger, höchstens 30 Minuten, oder so lange, wie der Dienst verlangt, höchstens 1 Stunde |
 | Telegram (`t.me`), nur mit den Einschränkungen an russischen Flughäfen | die neueste Seite des Kanals, etwa 10 kB, alle 2 Minuten; beim Start die Seiten der letzten zwei Tage | nach HTTP 429 wird so lange gewartet, wie Telegram verlangt, höchstens 1 Stunde; sonst wird 2 Minuten später erneut gefragt |
 
 Die heruntergeladenen Dateien werden mit anderen Live-Track-Modulen geteilt,
@@ -950,12 +970,13 @@ Diese README: [English](README.md), **Deutsch**, [Français](README.fr.md),
 [العربية](README.ar.md). Jede übersetzte README ist vollständig.
 
 Der Einrichtungsdialog und die Optionen erscheinen in der Sprache Ihres Home
-Assistant, wenn sie English, Українська oder العربية ist. Jede andere Sprache
-zeigt Englisch. Wenn Sie eine andere Sprache sprechen, können Sie sie selbst
-übersetzen: Es ist eine kurze Liste von Sätzen in einer Datei, und [wir helfen
-Ihnen dabei](#selbst-etwas-hinzufügen-mit-unserer-hilfe). Die Übersetzungen
-wurden ohne Muttersprachler geschrieben. Ist eine dieser Sprachen Ihre, sagen
-Sie uns, ob sie sich gut liest.
+Assistant, wenn sie English, Deutsch, Dansk, Polski, Română, עברית, Українська
+oder العربية ist. Jede andere Sprache zeigt Englisch. Wenn Sie eine andere
+Sprache sprechen, können Sie sie selbst übersetzen: Es ist eine kurze Liste von
+Sätzen in einer Datei, und [wir helfen Ihnen
+dabei](#selbst-etwas-hinzufügen-mit-unserer-hilfe). Die Übersetzungen wurden
+ohne Muttersprachler geschrieben. Ist eine dieser Sprachen Ihre, sagen Sie uns,
+ob sie sich gut liest.
 
 Einen Fehler in einer Übersetzung gefunden, oder eine andere Sprache nötig?
 Sagen Sie es uns unter
@@ -1024,6 +1045,11 @@ Sagen Sie es uns unter
   verlinkt auf sie. Das Gezeigte ist keine amtliche Fassung, und keine Meldung
   ist in dieses Repository kopiert. Welche Flughäfen Linienverkehr haben, stammt
   von OurAirports und ist gemeinfrei.
+* **NOTAM Management Service** (<https://nms.aim.faa.gov/>): die Einschränkungen
+  an Flughäfen in Polen, Deutschland, Dänemark, Rumänien, Moldau und Israel, nur
+  wenn Sie einen eigenen Schlüssel eintragen. Der Dienst ist nicht die
+  maßgebliche Quelle für Meldungen von außerhalb der USA. In diesem Repository
+  liegt kein Schlüssel, und keine Meldung ist hinein kopiert.
 * **Rosawiazija** (Föderale Agentur für Lufttransport, Russland): die
   Einschränkungen an Flughäfen, aus ihrem öffentlichen Telegram-Kanal
   <https://t.me/favt_info>, nur wenn Sie sie hinzufügen. Jede Markierung nennt
