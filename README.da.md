@@ -25,9 +25,9 @@ holde øje med militærfly i områder, du angiver.
 nedenfor](#installation-trin-for-trin)).
 
 Originalt arbejde af StrausbergAutomationWorks. Ikke tilknyttet eller godkendt
-af adsb.fi, adsb.lol, adsbdb, Federal Aviation Administration (USA),
-OurAirports, ADS-B Radar, Planespotters.net, Telegram, Rosaviatsia (Rusland),
-noget flyselskab eller nogen operatør af fly.
+af adsb.fi, adsb.lol, adsbdb, Federal Aviation Administration (USA), NAV CANADA,
+NATS, Fintraffic ANS, OurAirports, ADS-B Radar, Planespotters.net, Telegram,
+Rosaviatsia (Rusland), noget flyselskab eller nogen operatør af fly.
 
 > ⚠ **Ikke et sikkerhedssystem.** Den viser offentlige data, som regel få
 > sekunder gamle og nogle gange et minut eller mere, og kun fly, som
@@ -86,6 +86,13 @@ tabellen siger det, hvor som helst i verden.
 
 Hver tager få minutter at få: [trin for trin nedenfor](#gratis-nøgler-der-slår-mere-til-trin-for-trin).
 
+### Tilføjes for sig: lufthavnsrestriktioner
+
+Lufthavne med rutetrafik, der er lukket for al flyvning nu i USA, Canada,
+Storbritannien, Finland, Estland, Letland og Litauen, og lufthavne i USA med et
+ground stop. Det er en post for sig, og den virker også uden et område med fly:
+[sådan tilføjer du den](#lufthavnsrestriktioner).
+
 ### Tilføjes for sig: restriktioner i russiske lufthavne
 
 De lufthavne i Rusland, der er lukkede eller begrænsede nu, som landets
@@ -104,6 +111,7 @@ den](#restriktioner-i-russiske-lufthavne).
 | **Hele verden** | ruter for mange rutefly, kontrolleret mod, hvor flyet faktisk er | adsbdb | intet |
 | **Nordamerika**: USA | ejer- og operatørnavne for fly registreret i USA, og farverne for regerings- og politifly | FAA's luftfartøjsregister | intet |
 | **Nordamerika**: USA | ruter for flyvninger indleveret til FAA, også internationale flyvninger til og fra USA | FiledRoutesDB | intet |
+| **USA, Canada, Storbritannien, Finland, Estland, Letland, Litauen** | lufthavne med rutetrafik, der er lukket for al flyvning nu, og ground stops i USA | de offentlige meddelelser fra FAA, NAV CANADA, NATS og Fintraffic ANS | en post for sig ([hvordan](#lufthavnsrestriktioner)) |
 | **Rusland** | de lufthavne, der er lukkede eller begrænsede nu | den offentlige Telegram-kanal fra Rosaviatsia, landets luftfartsmyndighed | en post for sig ([hvordan](#restriktioner-i-russiske-lufthavne)) |
 
 Ikke på listen? [Fortæl os det](#hjælp-den-med-at-vokse). Hvor nogen
@@ -205,9 +213,9 @@ Opsætningsdialogen er på engelsk. Dens felter er nævnt her, som den viser dem
 1. Åbn **Indstillinger → Enheder & tjenester**.
 2. Vælg **Tilføj integration** (nederst til højre), og søg efter **Live Track
    Aircraft**.
-3. Vælg **Aircraft around a place** (fly omkring et sted). Det andet valg,
-   **Russian airport restrictions**, er forklaret [længere
-   nede](#restriktioner-i-russiske-lufthavne).
+3. Vælg **Aircraft around a place** (fly omkring et sted). De andre valg,
+   **Airport restrictions** og **Russian airport restrictions**, er forklaret
+   [længere nede](#lufthavnsrestriktioner).
 4. **Centre** (midtpunkt): træk markøren til midten af den himmel, du vil
    holde øje med. Den begynder ved dit hjem.
 5. **Radius (km)** (radius): hvor langt fra midtpunktet fly vises, fra 1 til
@@ -640,6 +648,40 @@ inden for sit eget område, de listede medregnet, og Live Track SALT tegner de
 listede fly alle andre steder. De deler én forespørgsel til kilderne, og intet
 fly tegnes to gange.
 
+### Lufthavnsrestriktioner
+
+Markerer de lufthavne med rutetrafik, der er lukket for al flyvning nu i USA,
+Canada, Storbritannien, Finland, Estland, Letland og Litauen, og de lufthavne i
+USA, der har et ground stop. Som regel er der få, og ofte slet ingen.
+
+1. Åbn **Indstillinger → Enheder & tjenester**, vælg **Tilføj integration**, og
+   søg efter **Live Track Aircraft**.
+2. Vælg **Airport restrictions** (lufthavnsrestriktioner).
+3. Lad de lande, du vil have med, være markeret under **Countries** (lande), og
+   vælg **Indsend**. Du behøver hverken konto eller nøgle.
+4. Tilføj i [dit kortkort](#sæt-kortet-på-et-betjeningspanel) den regel, der
+   står i trin 4 under [Restriktioner i russiske
+   lufthavne](#restriktioner-i-russiske-lufthavne). Én regel dækker begge.
+
+| Markør | Hvad den betyder |
+|---|---|
+| rød | lukket for al flyvning, eller for alt undtagen nød-, ambulance-, rednings-, politi-, militær- og statsflyvning |
+| ravgul | et ground stop i USA: fly til lufthavnen holdes tilbage før afgang |
+
+**Udeladt med vilje:** lukninger, der er planlagt i forvejen, som åbningstider i
+helligdagene, arbejder og lufthavne, der lukker for natten, og lukninger, der
+kun gælder nogle fly. Sensoren giver en liste over begge dele.
+
+**Klik** på en markør for at læse meddelelsen og dens tidspunkter i din Home
+Assistants tidszone, med et link til kilden. Teksten er på engelsk. Du kan ændre
+landene senere under **Konfigurér**.
+
+⚠ Planlæg ikke en flyrejse efter det, og det er ikke en officiel udgave. Ingen
+markør betyder, at der ikke er fundet en sådan meddelelse, ikke at lufthavnen er
+åben. En lukning, der kun er meldt ud for luftrummet omkring en lufthavn, vises
+ikke. Når en kilde ikke kan læses i en time, forsvinder dens markører, indtil
+den kan læses igen.
+
 ### Restriktioner i russiske lufthavne
 
 Lufthavne i Rusland stopper ofte flyvningerne med kort varsel. Rosaviatsia,
@@ -735,6 +777,13 @@ mønsteret `geo_location.aircraft_*` til det, under `exclude:` og
 spor at tegne. `sensor.aircraft_in_range` er billig at beholde: dens
 egenskaber antager få værdier, så recorderen gemmer dem én gang.
 
+Lufthavnsrestriktionerne har deres egne:
+
+| Entitet | Hvad det er |
+|---|---|
+| `sensor.airport_restrictions` | **Airport restrictions**: hvor mange lufthavne der er markeret nu. Dens egenskaber giver deres koder, `closed` og `ground_stops`, og dem, der er udeladt, `planned_not_shown` og `partial_not_shown`; `sources` siger `ok` eller hvad der gik galt for hvert land |
+| `geo_location.airport_restriction_…` | én for hver markeret lufthavn, opkaldt efter dens kode (`geo_location.airport_restriction_vno`), som de russiske nedenfor |
+
 Restriktionerne i russiske lufthavne har deres egne:
 
 | Entitet | Hvad det er |
@@ -760,6 +809,11 @@ der viser kortet, henter fotoet derfra. Det kan endnu ikke slås fra. Intet
 andet om dig sendes nogen steder hen. Hver tjeneste ser din internetadresse,
 som enhver hjemmeside gør.
 
+**Lufthavnsrestriktionerne**, kun hvis du tilføjer dem: din Home Assistant læser
+de offentlige meddelelser for de lande, du har valgt, direkte fra FAA, NAV
+CANADA, NATS og Fintraffic ANS. Hver af dem ser din internetadresse. Intet om
+din placering eller dine fly sendes.
+
 **Restriktionerne i russiske lufthavne**, kun hvis du tilføjer dem: din Home
 Assistant læser en offentlig Telegram-side hvert 2. minut, direkte eller gennem
 din proxy. Telegram ser din internetadresse eller proxyens. Intet om din
@@ -777,6 +831,7 @@ placering eller dine fly sendes.
 | AirportZones, fra GitHub | en lille kontrolsumfil én gang om dagen; selve tabellen, omkring 4,8 MB, kun når den er ændret | prøves igen en time senere; den kopi, du har, bliver brugt |
 | EnforcementAircraft, fra GitHub | en lille kontrolsumfil én gang i timen; selve listen, lille, kun når den er ændret | den kopi, du har, bliver brugt |
 | FAA's luftfartøjsregister (USA) | registret, omkring 73 MB, én gang hver 7. dag, fra `registry.faa.gov` | prøves igen næste dag; den kopi, du har, bliver brugt |
+| Lufthavnsmeddelelser (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), kun med lufthavnsrestriktionerne | USA: cirka 3 kB hvert 2. minut; Canada: cirka 0,3 MB hvert 15. minut; de andre: spørges hvert 10. minut, og filen, 130 til 270 kB pr. land, hentes kun, når den er ændret | venter længere efter hver fejl, højst 30 minutter, eller så længe tjenesten beder om, højst 1 time |
 | Telegram (`t.me`), kun med restriktionerne i russiske lufthavne | kanalens nyeste side, cirka 10 kB, hvert 2. minut; ved start siderne fra de seneste to døgn | efter HTTP 429 ventes der, så længe Telegram beder om, højst 1 time; ellers spørges der igen 2 minutter senere |
 
 De hentede filer deles med andre Live Track-moduler, så hver hentes én gang,
@@ -903,6 +958,15 @@ eller [oversæt det med vores hjælp](#tilføj-det-selv-med-vores-hjælp).
   kopieret ind i dette repository, og Home Assistant henter, gemmer eller
   videresender ikke noget billede. Ved at installere denne integration bruger
   du Planespotters.net, og dens betingelser gælder for dig.
+* **FAA** (<https://nasstatus.faa.gov>), **NAV CANADA**
+  (<https://www.navcanada.ca>), **NATS** (<https://nats.aero/ais>) og
+  **Fintraffic ANS** (<https://www.ais.fi>): lufthavnsrestriktionerne uden for
+  Rusland, fra deres offentlige meddelelser, kun hvis du tilføjer dem.
+  Fintraffic ANS, Finlands meddelelsestjeneste, offentliggør også dem fra
+  Estland, Letland og Litauen. Hver markør nævner sin kilde og linker til den.
+  Det viste er ikke en officiel udgave, og ingen meddelelse er kopieret ind i
+  dette repository. Hvilke lufthavne der har rutetrafik, kommer fra OurAirports
+  og er frit tilgængeligt (public domain).
 * **Rosaviatsia** (det føderale agentur for lufttransport, Rusland):
   lufthavnsrestriktionerne, fra dens offentlige Telegram-kanal
   <https://t.me/favt_info>, kun hvis du tilføjer dem. Hver markør nævner

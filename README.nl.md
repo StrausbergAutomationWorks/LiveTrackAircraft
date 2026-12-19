@@ -27,8 +27,9 @@ het hieronder](#installeren-stap-voor-stap)).
 
 Eigen werk van StrausbergAutomationWorks. Niet verbonden met, en niet gesteund
 door, adsb.fi, adsb.lol, adsbdb, de Federal Aviation Administration (Verenigde
-Staten), OurAirports, ADS-B Radar, Planespotters.net, Telegram, Rosaviatsia
-(Rusland), een luchtvaartmaatschappij of een gebruiker van vliegtuigen.
+Staten), NAV CANADA, NATS, Fintraffic ANS, OurAirports, ADS-B Radar,
+Planespotters.net, Telegram, Rosaviatsia (Rusland), een luchtvaartmaatschappij
+of een gebruiker van vliegtuigen.
 
 > ⚠ **Geen veiligheidssysteem.** Het toont openbare gegevens, meestal
 > seconden oud en soms een minuut of langer, en alleen vliegtuigen die de
@@ -88,6 +89,14 @@ gebied, of, waar de tabel het zegt, overal ter wereld.
 
 Elk ervan heb je in een paar minuten: [stap voor stap hieronder](#gratis-sleutels-die-meer-inschakelen-stap-voor-stap).
 
+### Apart toe te voegen: beperkingen op luchthavens
+
+Luchthavens met lijnvluchten die nu voor alle vluchten gesloten zijn in de
+Verenigde Staten, Canada, het Verenigd Koninkrijk, Finland, Estland, Letland en
+Litouwen, en Amerikaanse luchthavens met een ground stop. Het is een apart item,
+dat ook werkt zonder een gebied met vliegtuigen: [zo voeg je het
+toe](#beperkingen-op-luchthavens).
+
 ### Apart toe te voegen: beperkingen op Russische luchthavens
 
 De luchthavens in Rusland die nu gesloten of beperkt zijn, zoals de
@@ -106,6 +115,7 @@ toe](#beperkingen-op-russische-luchthavens).
 | **De hele wereld** | routes van veel lijnvluchten, gecontroleerd tegen waar het vliegtuig werkelijk is | adsbdb | niets |
 | **Noord-Amerika**: Verenigde Staten | namen van eigenaren en gebruikers van in de Verenigde Staten geregistreerde vliegtuigen, en de kleuren voor overheids- en politievliegtuigen | het luchtvaartuigregister van de FAA | niets |
 | **Noord-Amerika**: Verenigde Staten | routes van vluchten die bij de FAA zijn ingediend, ook internationale vluchten van en naar de Verenigde Staten | FiledRoutesDB | niets |
+| **Verenigde Staten, Canada, Verenigd Koninkrijk, Finland, Estland, Letland, Litouwen** | luchthavens met lijnvluchten die nu voor alle vluchten gesloten zijn, en ground stops in de Verenigde Staten | de openbare berichten van de FAA, NAV CANADA, NATS en Fintraffic ANS | een eigen item ([hoe](#beperkingen-op-luchthavens)) |
 | **Rusland** | de luchthavens die nu gesloten of beperkt zijn | het openbare Telegram-kanaal van Rosaviatsia, de luchtvaartdienst van het land | een eigen item ([hoe](#beperkingen-op-russische-luchthavens)) |
 
 Niet op de lijst? [Laat het ons weten](#help-het-groeien). Waar iemand de
@@ -214,8 +224,8 @@ toont.
 2. Kies **Voeg integratie toe** (rechtsonder) en zoek naar **Live Track
    Aircraft**.
 3. Kies **Aircraft around a place** (vliegtuigen rond een plek). De andere
-   keuze, **Russian airport restrictions**, wordt
-   [verderop](#beperkingen-op-russische-luchthavens) uitgelegd.
+   keuzes, **Airport restrictions** en **Russian airport restrictions**, worden
+   [verderop](#beperkingen-op-luchthavens) uitgelegd.
 4. **Centre** (middelpunt): sleep de markering naar het midden van de lucht
    die je wilt bekijken. Hij begint bij je huis.
 5. **Radius (km)** (straal): hoe ver van het middelpunt vliegtuigen getoond
@@ -662,6 +672,41 @@ inbegrepen, en Live Track SALT tekent de vliegtuigen op de lijst overal
 elders. Ze delen één verzoek aan de bronnen, en geen vliegtuig wordt twee keer
 getekend.
 
+### Beperkingen op luchthavens
+
+Markeert de luchthavens met lijnvluchten die nu voor alle vluchten gesloten zijn
+in de Verenigde Staten, Canada, het Verenigd Koninkrijk, Finland, Estland,
+Letland en Litouwen, en de Amerikaanse luchthavens met een ground stop. Meestal
+zijn het er weinig, en vaak geen enkele.
+
+1. Open **Instellingen → Apparaten en diensten**, kies **Voeg integratie toe**
+   en zoek naar **Live Track Aircraft**.
+2. Kies **Airport restrictions** (beperkingen op luchthavens).
+3. Laat onder **Countries** (landen) de landen aangevinkt die je wilt, en kies
+   **Verzend**. Je hebt geen account of sleutel nodig.
+4. Voeg in [je kaart](#de-kaart-op-een-dashboard-zetten) de regel uit stap 4 van
+   [Beperkingen op Russische luchthavens](#beperkingen-op-russische-luchthavens)
+   toe. Eén regel is genoeg voor beide.
+
+| Markering | Wat die betekent |
+|---|---|
+| rood | gesloten voor alle vluchten, of voor alle behalve nood-, ambulance-, reddings-, politie-, militaire en staatsvluchten |
+| amber | een ground stop in de Verenigde Staten: vluchten naar de luchthaven worden voor vertrek vastgehouden |
+
+**Met opzet weggelaten:** sluitingen die vooraf gepland zijn, zoals
+openingstijden op feestdagen, werkzaamheden en luchthavens die 's nachts
+sluiten, en sluitingen voor alleen sommige vliegtuigen. De sensor noemt beide.
+
+**Klik** op een markering om het bericht en de tijden te lezen, in de tijdzone
+van je Home Assistant, met een link naar de bron. De tekst is in het Engels.
+Onder **Configureer** kun je de landen later wijzigen.
+
+⚠ Plan er geen vlucht mee, en het is geen officiële versie. Geen markering
+betekent dat er geen bericht van die soort is gevonden, niet dat de luchthaven
+open is. Een sluiting die alleen voor het luchtruim rond een luchthaven is
+gemeld, wordt niet getoond. Als een bron een uur lang niet gelezen kan worden,
+verdwijnen zijn markeringen tot het weer lukt.
+
 ### Beperkingen op Russische luchthavens
 
 Luchthavens in Rusland leggen het vliegverkeer vaak op korte termijn stil.
@@ -760,6 +805,13 @@ Een kaart die ingesteld is om geschiedenis te tekenen, heeft dan geen spoor om
 te tekenen. `sensor.aircraft_in_range` kost weinig: zijn attributen hebben
 weinig waarden, dus de recorder slaat ze één keer op.
 
+De beperkingen op luchthavens hebben hun eigen:
+
+| Entiteit | Wat het is |
+|---|---|
+| `sensor.airport_restrictions` | **Airport restrictions**: hoeveel luchthavens nu gemarkeerd zijn. Zijn attributen noemen hun codes, `closed` en `ground_stops`, en de weggelaten, `planned_not_shown` en `partial_not_shown`; `sources` toont per land `ok` of wat er misging |
+| `geo_location.airport_restriction_…` | één voor elke gemarkeerde luchthaven, genoemd naar zijn code (`geo_location.airport_restriction_vno`), zoals de Russische hieronder |
+
 De beperkingen op Russische luchthavens hebben hun eigen:
 
 | Entiteit | Wat het is |
@@ -786,6 +838,11 @@ kaart toont, laadt de foto daarvandaan. Dit kan nog niet worden uitgezet.
 Verder wordt er niets over jou ergens naartoe gestuurd. Elke dienst ziet je
 internetadres, zoals elke website.
 
+**De beperkingen op luchthavens**, alleen als je ze toevoegt: je Home Assistant
+leest de openbare berichten van de landen die je hebt aangevinkt, rechtstreeks
+bij de FAA, NAV CANADA, NATS en Fintraffic ANS. Elk ziet je internetadres. Over
+je locatie of je vliegtuigen wordt niets verstuurd.
+
 **De beperkingen op Russische luchthavens**, alleen als je ze toevoegt: je Home
 Assistant leest elke 2 minuten een openbare Telegram-pagina, rechtstreeks of via
 je proxy. Telegram ziet je internetadres, of dat van de proxy. Over je locatie
@@ -803,6 +860,7 @@ of je vliegtuigen wordt niets verstuurd.
 | AirportZones, van GitHub | een klein controlesombestand één keer per dag; de tabel zelf, ongeveer 4,8 MB, alleen als hij veranderd is | een uur later opnieuw geprobeerd; je kopie blijft in gebruik |
 | EnforcementAircraft, van GitHub | een klein controlesombestand één keer per uur; de lijst zelf, klein, alleen als hij veranderd is | je kopie blijft in gebruik |
 | Luchtvaartuigregister van de FAA (Verenigde Staten) | het register, ongeveer 73 MB, één keer per 7 dagen, van `registry.faa.gov` | de volgende dag opnieuw geprobeerd; je kopie blijft in gebruik |
+| Berichten over luchthavens (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), alleen met de beperkingen op luchthavens | Verenigde Staten: ongeveer 3 kB elke 2 minuten; Canada: ongeveer 0,3 MB elke 15 minuten; de andere: elke 10 minuten gevraagd, en het bestand, 130 tot 270 kB per land, alleen als het veranderd is | wacht na elke fout langer, hoogstens 30 minuten, of zo lang als de dienst vraagt, hoogstens 1 uur |
 | Telegram (`t.me`), alleen met de beperkingen op Russische luchthavens | de nieuwste pagina van het kanaal, ongeveer 10 kB, elke 2 minuten; bij het starten de pagina's van de laatste twee dagen | na HTTP 429 wordt gewacht zolang Telegram vraagt, hoogstens 1 uur; anders wordt het 2 minuten later opnieuw gevraagd |
 
 De gedownloade bestanden worden gedeeld met andere Live Track-modules, dus elk
@@ -938,6 +996,15 @@ of [vertaal het met onze hulp](#zelf-iets-toevoegen-met-onze-hulp).
   bewaart of verstuurt geen enkele afbeelding. Door deze integratie te
   installeren gebruik je Planespotters.net, en zijn voorwaarden gelden voor
   jou.
+* **FAA** (<https://nasstatus.faa.gov>), **NAV CANADA**
+  (<https://www.navcanada.ca>), **NATS** (<https://nats.aero/ais>) en
+  **Fintraffic ANS** (<https://www.ais.fi>): de beperkingen op luchthavens
+  buiten Rusland, uit hun openbare berichten, alleen als je ze toevoegt.
+  Fintraffic ANS, de berichtendienst van Finland, publiceert ook die van
+  Estland, Letland en Litouwen. Elke markering noemt zijn bron en linkt ernaar.
+  Wat je ziet is geen officiële versie, en er is geen bericht in deze repository
+  gekopieerd. Welke luchthavens lijnvluchten hebben, komt van OurAirports en
+  behoort tot het publieke domein.
 * **Rosaviatsia** (Federaal Agentschap voor Luchtvervoer, Rusland): de
   beperkingen op luchthavens, uit zijn openbare Telegram-kanaal
   <https://t.me/favt_info>, alleen als je ze toevoegt. Elke markering noemt de

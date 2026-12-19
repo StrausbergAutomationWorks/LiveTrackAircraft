@@ -135,7 +135,7 @@ class Wiring(unittest.TestCase):
         self.assertNotIn("_title(user_input)", self.src)
 
     def test_both_steps_show_errors(self):
-        self.assertEqual(self.src.count("errors=errors"), 4)    # and the two proxy forms (backlog 373)
+        self.assertEqual(self.src.count("errors=errors"), 6)    # and the two proxy forms (backlog 373), the two country forms (393)
         self.assertEqual(self.src.count("return None, {CONF_LOCATION: error}"), 1)
 
 

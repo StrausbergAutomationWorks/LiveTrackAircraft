@@ -6,10 +6,12 @@
         "description": "What do you want to add?",
         "menu_options": {
           "area": "Aircraft around a place",
+          "airport_restrictions": "Airport restrictions",
           "ru_airports": "Russian airport restrictions"
         },
         "menu_option_descriptions": {
           "area": "Live aircraft inside a circle you choose, anywhere in the world.",
+          "airport_restrictions": "Airports closed right now in the US, Canada, the UK, Finland, Estonia, Latvia and Lithuania, and US ground stops. Works without any aircraft set up.",
           "ru_airports": "Airports in Russia that are closed or limited now, as announced by the country's aviation agency. Works without any aircraft set up."
         }
       },
@@ -37,6 +39,16 @@
           "adsblol_api_key": "Optional. Your own key from adsb.lol, sent only to adsb.lol, which is asked when adsb.fi is not answering. Without one, adsb.lol allows 500 requests a day from your address. Clear the field to stop using it."
         }
       },
+      "airport_restrictions": {
+        "title": "Airport restrictions",
+        "description": "Shows a marker on each airport with airline service that is closed to all flights right now. Red: closed. Amber: a US ground stop, when flights to the airport are held before departure. Planned closures, such as holiday hours and works, and closures that affect only some aircraft are left out. The notices are the public ones of the FAA, NAV CANADA, NATS and Fintraffic ANS: no account or key is needed. An airport without a marker is not necessarily open. Not for flight planning. Please report mistakes in this dialog, and suggestions of what to add, at {issues_url}.",
+        "data": {
+          "countries": "Countries"
+        },
+        "data_description": {
+          "countries": "Only these countries' notices are read."
+        }
+      },
       "ru_airports": {
         "title": "Russian airport restrictions",
         "description": "Shows a marker on each airport in Russia that Rosaviatsia, the country's aviation agency, has announced as closed or limited, until it announces the end. Red: closed. Amber: limited. Grey: no end announced for 24 hours; the marker goes after 48. The announcements are read from the agency's public Telegram channel every 2 minutes, with no account. Please report mistakes in this dialog, and suggestions of what to add, at {issues_url}.",
@@ -55,10 +67,12 @@
       "invalid_follow_callsigns": "Each call sign is 2 to 8 letters and digits, no spaces, at most 100, separated by commas.",
       "proxy_invalid": "This is not a proxy address. It looks like {proxy_example}.",
       "proxy_failed": "The channel could not be read through this proxy. Check the address and password, and that the proxy allows t.me.",
-      "cannot_connect": "The channel could not be read. Try again later, or set a proxy."
+      "cannot_connect": "The channel could not be read. Try again later, or set a proxy.",
+      "no_country": "Choose at least one country."
     },
     "abort": {
       "already_configured": "Aircraft are already tracked for this location and radius.",
+      "airports_configured": "Airport restrictions are already set up.",
       "ru_airports_configured": "Russian airport restrictions are already set up."
     }
   },
@@ -87,6 +101,16 @@
           "adsblol_api_key": "Optional. Your own key from adsb.lol, sent only to adsb.lol, which is asked when adsb.fi is not answering. Without one, adsb.lol allows 500 requests a day from your address. Clear the field to stop using it."
         }
       },
+      "airport_restrictions": {
+        "title": "Airport restrictions",
+        "description": "Choose the countries to watch.",
+        "data": {
+          "countries": "Countries"
+        },
+        "data_description": {
+          "countries": "Only these countries' notices are read."
+        }
+      },
       "ru_airports": {
         "title": "Russian airport restrictions",
         "description": "Change or remove the proxy. The announcements are read once to check it.",
@@ -105,7 +129,21 @@
       "invalid_follow_callsigns": "Each call sign is 2 to 8 letters and digits, no spaces, at most 100, separated by commas.",
       "proxy_invalid": "This is not a proxy address. It looks like {proxy_example}.",
       "proxy_failed": "The channel could not be read through this proxy. Check the address and password, and that the proxy allows t.me.",
-      "cannot_connect": "The channel could not be read. Try again later, or set a proxy."
+      "cannot_connect": "The channel could not be read. Try again later, or set a proxy.",
+      "no_country": "Choose at least one country."
+    }
+  },
+  "selector": {
+    "restriction_country": {
+      "options": {
+        "us": "United States",
+        "ca": "Canada",
+        "gb": "United Kingdom",
+        "fi": "Finland",
+        "ee": "Estonia",
+        "lv": "Latvia",
+        "lt": "Lithuania"
+      }
     }
   },
   "issues": {

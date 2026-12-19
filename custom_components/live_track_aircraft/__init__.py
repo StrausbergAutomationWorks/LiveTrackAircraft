@@ -13,7 +13,8 @@ from homeassistant.helpers.event import async_track_time_interval
 from .registrations import REGISTRY
 from .watch import WatchList
 from .airport_download import TICK as AIRPORT_TICK, AirportDownloader
-from .const import CONF_KIND, CONF_LATITUDE, CONF_LONGITUDE, DOMAIN, KIND_RU_AIRPORTS
+from .airport_restrictions import AirportCoordinator, async_forget
+from .const import CONF_KIND, CONF_LATITUDE, CONF_LONGITUDE, DOMAIN, KIND_AIRPORTS, KIND_RU_AIRPORTS
 from .coordinator import AircraftCoordinator
 from .enforcement import TICK as LIST_TICK, async_refresh_list, async_setup_list, publish_federal
 from saw_livetrack import adsb_poll, adsbdb
@@ -59,9 +60,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # the one dashboard resource row reconciled (backlog 291). Never raises.
     await async_offer_map_card(hass, DOMAIN, HERE / "frontend")
 
-    # The other kind of entry (backlog 373): no aircraft, no registry, no downloads, only the airport notices.
-    if entry.data.get(CONF_KIND) == KIND_RU_AIRPORTS:
-        restrictions = RestrictionCoordinator(hass, entry)
+    # The other kinds of entry (backlog 373, 393): no aircraft, no registry, no downloads, only the airport notices.
+    kind = entry.data.get(CONF_KIND)
+    if kind in (KIND_RU_AIRPORTS, KIND_AIRPORTS):
+        restrictions = (RestrictionCoordinator if kind == KIND_RU_AIRPORTS else AirportCoordinator)(hass, entry)
         await restrictions.async_config_entry_first_refresh()
         hass.data.setdefault(DOMAIN, {})[entry.entry_id] = restrictions
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -193,7 +195,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """An area was deleted. The domain's LAST entry withdraws the map card."""
+    """An entry was deleted. The domain's LAST entry withdraws the map card."""
+    if entry.data.get(CONF_KIND) == KIND_AIRPORTS:
+        await async_forget(hass)
     if not [e for e in hass.config_entries.async_entries(DOMAIN)
             if e.entry_id != entry.entry_id]:
         await async_withdraw_map_card(hass, DOMAIN)

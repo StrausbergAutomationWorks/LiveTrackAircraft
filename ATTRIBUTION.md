@@ -31,6 +31,40 @@ Mason (Glasgow), and that copying it, publishing it or adding it to another
 database needs David Taylor's explicit permission. Every aircraft showing an
 adsbdb route credits adsbdb and both compilers in its attribution.
 
+## Airport restrictions: FAA, NAV CANADA, NATS and Fintraffic ANS
+
+Only when a user adds the "Airport restrictions" entry, the integration reads
+the public notices of the countries that user chose, at runtime, without an
+account or a key. Each Home Assistant asks for its own user, and the requests
+carry a User-Agent naming this integration and its repository. No notice is
+shipped in this repository. The notices are held in memory; the only thing
+written to a file is the number and the end of each planned closure, so that it
+stays left out after a restart.
+
+* **United States:** the **Federal Aviation Administration**'s airport status,
+  https://nasstatus.faa.gov.
+* **Canada:** **NAV CANADA**, https://www.navcanada.ca. Source: NAV CANADA. Its
+  terms of use (https://www.navcanada.ca/en/terms-of-use.aspx, read 18 December
+  2026) let aeronautical information posted for the public be reproduced for
+  personal or public non-commercial use, when its accuracy is looked after,
+  NAV CANADA is named as the source, and the copy is not presented as official
+  or as made with its endorsement.
+* **United Kingdom:** **NATS**, https://nats.aero/ais, the public file of UK
+  NOTAMs at https://pibs.nats.co.uk/operational/pibs/PIB.xml.
+* **Finland, Estonia, Latvia and Lithuania:** the bulletins of **Fintraffic
+  ANS**, https://www.ais.fi/en/pre-flight-information-bulletins.
+
+What is shown is the airport, whether it is closed or has a ground stop, the
+times, and the words of the notice. Every marker names its source, links to it,
+and says that it is not an official version and not for flight planning. None of
+these organizations made or endorsed this integration.
+
+The list of airports with airline service in
+`custom_components/live_track_aircraft/restriction_airports.json` holds each
+airport's codes, name and position. It comes from **OurAirports** -
+https://ourairports.com - whose data is in the public domain, as of 14 December
+2026.
+
 ## Russian airport restrictions: Rosaviatsia's Telegram channel
 
 Only when a user adds the "Russian airport restrictions" entry, the integration

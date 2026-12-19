@@ -44,6 +44,10 @@ CONF_LOCATION = "location"
 CONF_KIND = "kind"
 KIND_RU_AIRPORTS = "ru_airports"
 CONF_PROXY = "proxy"
+# The third kind (backlog 393): airports closed now in the countries chosen (airport_restrictions.py), one per instance.
+# Both values are stored and PERMANENT, and so are the country codes (notam_sources.COUNTRIES).
+KIND_AIRPORTS = "airport_restrictions"
+CONF_COUNTRIES = "countries"
 
 # --- radius -------------------------------------------------------------
 # 56 km matches the flights_above entry already running, so the first

@@ -26,9 +26,10 @@ aviones militares en zonas que tú indiques.
 abajo](#instalarlo-paso-a-paso)).
 
 Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi, adsb.lol,
-adsbdb, la Federal Aviation Administration (Estados Unidos), OurAirports, ADS-B
-Radar, Planespotters.net, Telegram, Rosaviatsia (Rusia), ninguna aerolínea ni
-ningún operador de aviones, ni respaldado por ellos.
+adsbdb, la Federal Aviation Administration (Estados Unidos), NAV CANADA, NATS,
+Fintraffic ANS, OurAirports, ADS-B Radar, Planespotters.net, Telegram,
+Rosaviatsia (Rusia), ninguna aerolínea ni ningún operador de aviones, ni
+respaldado por ellos.
 
 > ⚠ **No es un sistema de seguridad.** Muestra datos públicos, normalmente de
 > hace unos segundos y a veces de un minuto o más, y solo los aviones que los
@@ -87,6 +88,14 @@ dice, en cualquier parte del mundo.
 
 Cada una se consigue en unos minutos: [paso a paso abajo](#claves-gratuitas-que-activan-más-paso-a-paso).
 
+### Se añade aparte: restricciones en aeropuertos
+
+Los aeropuertos con vuelos de línea que están cerrados a todos los vuelos ahora
+en los Estados Unidos, Canadá, el Reino Unido, Finlandia, Estonia, Letonia y
+Lituania, y los aeropuertos de los Estados Unidos con un ground stop. Es una
+entrada aparte, que funciona sin ninguna zona de aviones: [cómo
+añadirla](#restricciones-en-aeropuertos).
+
 ### Se añade aparte: restricciones en aeropuertos rusos
 
 Los aeropuertos de Rusia que están cerrados o limitados ahora, tal como los
@@ -104,6 +113,7 @@ ninguna zona de aviones: [cómo añadirla](#restricciones-en-aeropuertos-rusos).
 | **Todo el mundo** | rutas de muchos vuelos de línea, comprobadas con el lugar donde está realmente el avión | adsbdb | nada |
 | **Norteamérica**: Estados Unidos | nombres de propietarios y operadores de aviones matriculados en los Estados Unidos, y los colores de los aviones del gobierno y de la policía | el registro de aeronaves de la FAA | nada |
 | **Norteamérica**: Estados Unidos | rutas de los vuelos presentados a la FAA, incluidos los vuelos internacionales desde y hacia los Estados Unidos | FiledRoutesDB | nada |
+| **Estados Unidos, Canadá, Reino Unido, Finlandia, Estonia, Letonia, Lituania** | los aeropuertos con vuelos de línea que están cerrados a todos los vuelos ahora, y los ground stops de los Estados Unidos | los avisos públicos de la FAA, NAV CANADA, NATS y Fintraffic ANS | una entrada propia ([cómo](#restricciones-en-aeropuertos)) |
 | **Rusia** | los aeropuertos que están cerrados o limitados ahora | el canal público de Telegram de Rosaviatsia, la agencia de aviación del país | una entrada propia ([cómo](#restricciones-en-aeropuertos-rusos)) |
 
 ¿No está en la lista? [Dínoslo](#ayúdanos-a-hacerlo-crecer). Donde alguien
@@ -208,9 +218,9 @@ como los muestra.
 1. Abre **Configuración → Dispositivos y servicios**.
 2. Elige **Añadir integración** (abajo a la derecha) y busca **Live Track
    Aircraft**.
-3. Elige **Aircraft around a place** (aviones alrededor de un lugar). La otra
-   opción, **Russian airport restrictions**, se explica [más
-   abajo](#restricciones-en-aeropuertos-rusos).
+3. Elige **Aircraft around a place** (aviones alrededor de un lugar). Las otras
+   opciones, **Airport restrictions** y **Russian airport restrictions**, se
+   explican [más abajo](#restricciones-en-aeropuertos).
 4. **Centre** (centro): arrastra el marcador al centro del cielo que quieres
    vigilar. Empieza en tu casa.
 5. **Radius (km)** (radio): hasta qué distancia del centro se muestran los
@@ -650,6 +660,42 @@ cada avión dentro de su propia zona, incluidos los de la lista, y Live Track
 SALT dibuja los aviones de la lista en todos los demás lugares. Comparten una
 sola petición a las fuentes, y ningún avión se dibuja dos veces.
 
+### Restricciones en aeropuertos
+
+Marca los aeropuertos con vuelos de línea que están cerrados a todos los vuelos
+ahora en los Estados Unidos, Canadá, el Reino Unido, Finlandia, Estonia, Letonia
+y Lituania, y los aeropuertos de los Estados Unidos con un ground stop. Casi
+siempre hay pocos, y a menudo ninguno.
+
+1. Abre **Configuración → Dispositivos y servicios**, elige **Añadir
+   integración** y busca **Live Track Aircraft**.
+2. Elige **Airport restrictions** (restricciones en aeropuertos).
+3. En **Countries** (países), deja marcados los que quieras y elige **Enviar**.
+   No necesitas cuenta ni clave.
+4. En [tu tarjeta de mapa](#poner-el-mapa-en-un-panel-de-control), añade la
+   regla del paso 4 de [Restricciones en aeropuertos
+   rusos](#restricciones-en-aeropuertos-rusos). Una sola regla sirve para las
+   dos.
+
+| Marcador | Qué significa |
+|---|---|
+| rojo | cerrado a todos los vuelos, o a todos salvo los de emergencia, médicos, de rescate, de la policía, militares y de Estado |
+| ámbar | un ground stop en los Estados Unidos: los vuelos hacia el aeropuerto se retienen antes de salir |
+
+**Se dejan fuera a propósito:** los cierres previstos, como los horarios de días
+festivos, las obras y los aeropuertos que cierran por la noche, y los cierres
+solo para algunos aviones. El sensor enumera ambos.
+
+**Haz clic** en un marcador para leer el aviso y sus horas, en la zona horaria
+de tu Home Assistant, con un enlace a la fuente. El texto está en inglés. Puedes
+cambiar los países más tarde en **Configurar**.
+
+⚠ No planifiques un vuelo con esto, y no es una versión oficial. Que no haya
+marcador significa que no se encontró un aviso así, no que el aeropuerto esté
+abierto. Un cierre anunciado solo para el espacio aéreo alrededor de un
+aeropuerto no se muestra. Cuando una fuente no se puede leer durante una hora,
+sus marcadores desaparecen hasta que se pueda leer de nuevo.
+
 ### Restricciones en aeropuertos rusos
 
 Los aeropuertos de Rusia suelen detener los vuelos con poco aviso. Rosaviatsia,
@@ -745,6 +791,13 @@ tarjeta de mapa configurada para dibujar el historial no tendrá entonces
 rastro que dibujar. `sensor.aircraft_in_range` cuesta poco: sus atributos
 toman pocos valores, así que el registrador los guarda una vez.
 
+Las restricciones en aeropuertos tienen las suyas:
+
+| Entidad | Qué es |
+|---|---|
+| `sensor.airport_restrictions` | **Airport restrictions**: cuántos aeropuertos están marcados ahora. Sus atributos dan sus códigos, `closed` y `ground_stops`, y los que se dejan fuera, `planned_not_shown` y `partial_not_shown`; `sources` dice `ok` o qué falló en cada país |
+| `geo_location.airport_restriction_…` | una por cada aeropuerto marcado, con el nombre de su código (`geo_location.airport_restriction_vno`), como las rusas de abajo |
+
 Las restricciones en aeropuertos rusos tienen las suyas:
 
 | Entidad | Qué es |
@@ -770,6 +823,11 @@ que muestra el mapa carga la foto desde allí. Todavía no hay ninguna opción
 para detenerlo. No se envía nada más sobre ti a ninguna parte. Cada servicio
 ve tu dirección de Internet, como cualquier sitio web.
 
+**Las restricciones en aeropuertos**, solo si las añades: tu Home Assistant lee
+los avisos públicos de los países que marcaste, directamente de la FAA, NAV
+CANADA, NATS y Fintraffic ANS. Cada uno ve tu dirección de Internet. No se envía
+nada sobre tu ubicación ni sobre tus aviones.
+
 **Las restricciones en aeropuertos rusos**, solo si las añades: tu Home
 Assistant lee una página pública de Telegram cada 2 minutos, directamente o a
 través de tu proxy. Telegram ve tu dirección de Internet, o la del proxy. No se
@@ -787,6 +845,7 @@ envía nada sobre tu ubicación ni sobre tus aviones.
 | AirportZones, desde GitHub | un pequeño archivo de sumas de comprobación una vez al día; la tabla en sí, unos 4,8 MB, solo si ha cambiado | se reintenta una hora después; tu copia sigue en uso |
 | EnforcementAircraft, desde GitHub | un pequeño archivo de sumas de comprobación una vez por hora; la lista en sí, pequeña, solo si ha cambiado | tu copia sigue en uso |
 | Registro de aeronaves de la FAA (Estados Unidos) | el registro, unos 73 MB, una vez cada 7 días, desde `registry.faa.gov` | se reintenta al día siguiente; tu copia sigue en uso |
+| Avisos de aeropuertos (`nasstatus.faa.gov`, `plan.navcanada.ca`, `pibs.nats.co.uk`, `www.ais.fi`), solo con las restricciones en aeropuertos | Estados Unidos: unos 3 kB cada 2 minutos; Canadá: unos 0,3 MB cada 15 minutos; los demás: se pregunta cada 10 minutos, y el archivo, de 130 a 270 kB por país, solo cuando ha cambiado | espera más tras cada fallo, como mucho 30 minutos, o lo que pida el servicio, como mucho 1 hora |
 | Telegram (`t.me`), solo con las restricciones en aeropuertos rusos | la página más reciente del canal, unos 10 kB, cada 2 minutos; al empezar, las páginas de los últimos dos días | tras un HTTP 429, espera el tiempo que pide Telegram, como mucho 1 hora; si no, pregunta de nuevo 2 minutos después |
 
 Los archivos descargados se comparten con otros módulos de Live Track, así que
@@ -919,6 +978,14 @@ o [tradúcelo con nuestra ayuda](#añadirlo-tú-mismo-con-nuestra-ayuda).
   Home Assistant no descarga, ni guarda, ni reenvía ninguna imagen. Al
   instalar esta integración usas Planespotters.net, y sus condiciones se
   aplican a ti.
+* **FAA** (<https://nasstatus.faa.gov>), **NAV CANADA**
+  (<https://www.navcanada.ca>), **NATS** (<https://nats.aero/ais>) y
+  **Fintraffic ANS** (<https://www.ais.fi>): las restricciones en aeropuertos
+  fuera de Rusia, de sus avisos públicos, solo si las añades. Fintraffic ANS, el
+  servicio de avisos de Finlandia, publica también los de Estonia, Letonia y
+  Lituania. Cada marcador nombra su fuente y enlaza a ella. Lo que se muestra no
+  es una versión oficial, y ningún aviso se copia en este repositorio. Qué
+  aeropuertos tienen vuelos de línea viene de OurAirports, de dominio público.
 * **Rosaviatsia** (Agencia Federal de Transporte Aéreo, Rusia): las
   restricciones en aeropuertos, de su canal público de Telegram
   <https://t.me/favt_info>, solo si las añades. Cada marcador nombra a la

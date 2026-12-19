@@ -40,7 +40,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from saw_livetrack.adsbdb import ATTRIBUTION as ADSBDB_ATTRIBUTION, ROUTE_SOURCE as ADSBDB_SOURCE
 
-from .const import ATTRIBUTION, CONF_KIND, DOMAIN, KIND_RU_AIRPORTS
+from .airport_restrictions import add_airport_markers
+from .const import ATTRIBUTION, CONF_KIND, DOMAIN, KIND_AIRPORTS, KIND_RU_AIRPORTS
 from .coordinator import AircraftCoordinator
 from .photos import lookup_path
 from .ru_restrictions import add_markers
@@ -142,6 +143,9 @@ async def async_setup_entry(
     """Create entities as aircraft appear and remove them as they depart."""
     if entry.data.get(CONF_KIND) == KIND_RU_AIRPORTS:
         add_markers(hass, entry, async_add_entities)
+        return
+    if entry.data.get(CONF_KIND) == KIND_AIRPORTS:
+        add_airport_markers(hass, entry, async_add_entities)
         return
     coordinator: AircraftCoordinator = hass.data[DOMAIN][entry.entry_id]
     live: dict[str, Aircraft] = {}

@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.selector import (
-    LocationSelector, LocationSelectorConfig, TextSelector, TextSelectorConfig, TextSelectorType,
+    LocationSelector, LocationSelectorConfig, SelectSelector, SelectSelectorConfig, SelectSelectorMode, TextSelector, TextSelectorConfig, TextSelectorType,
 )
 
 from .areas import parse_areas
@@ -18,6 +18,7 @@ from .centre import from_form, to_form
 from .follow import parse_callsigns, parse_hexes
 from .const import (
     CONF_ADSBLOL_KEY,
+    CONF_COUNTRIES,
     CONF_FOLLOW_CALLSIGNS,
     CONF_FOLLOW_HEXES,
     CONF_KIND,
@@ -34,6 +35,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     ISSUES_URL,
+    KIND_AIRPORTS,
     KIND_RU_AIRPORTS,
     MAX_MAX_AIRCRAFT,
     MAX_RADIUS_KM,
@@ -42,10 +44,12 @@ from .const import (
     MIN_RADIUS_KM,
     MIN_SCAN_INTERVAL,
 )
+from .notam_sources import COUNTRIES
 from .ru_channel import check as check_channel, parse_proxy
 from .ru_restrictions import channel_session
 
 RU_TITLE = "Russian airport restrictions"
+AIRPORTS_TITLE = "Airport restrictions"
 _PROXY_EXAMPLE = "http://user:password@host:port"
 
 
@@ -171,6 +175,18 @@ async def _check_proxy(hass, user_input: dict[str, Any]) -> tuple[str, dict[str,
     return text, {}
 
 
+def _countries_schema(chosen: list[str]) -> vol.Schema:
+    """A checkbox per country (backlog 393)."""
+    return vol.Schema({vol.Required(CONF_COUNTRIES, default=chosen): SelectSelector(SelectSelectorConfig(
+        options=list(COUNTRIES), multiple=True, mode=SelectSelectorMode.LIST, translation_key="restriction_country"))})
+
+
+def _chosen(user_input: dict[str, Any]) -> tuple[list[str], dict[str, str]]:
+    """(the countries in their own order, errors)."""
+    chosen = [c for c in COUNTRIES if c in (user_input.get(CONF_COUNTRIES) or [])]
+    return chosen, {} if chosen else {CONF_COUNTRIES: "no_country"}
+
+
 class LiveTrackAircraftConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle the initial setup."""
 
@@ -179,8 +195,24 @@ class LiveTrackAircraftConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        """What to add: an area of aircraft, or the Russian airport restrictions (backlog 373)."""
-        return self.async_show_menu(step_id="user", menu_options=["area", KIND_RU_AIRPORTS])
+        """What to add: an area of aircraft, airport restrictions (backlog 393), or the Russian ones (373)."""
+        return self.async_show_menu(step_id="user", menu_options=["area", KIND_AIRPORTS, KIND_RU_AIRPORTS])
+
+    async def async_step_airport_restrictions(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        # One per instance, so that no airport is drawn twice. Every country is ticked to begin with.
+        await self.async_set_unique_id(KIND_AIRPORTS)
+        self._abort_if_unique_id_configured(error="airports_configured")
+        chosen, errors = list(COUNTRIES), {}
+        if user_input is not None:
+            chosen, errors = _chosen(user_input)
+            if not errors:
+                return self.async_create_entry(
+                    title=AIRPORTS_TITLE, data={CONF_KIND: KIND_AIRPORTS, CONF_COUNTRIES: chosen})
+        return self.async_show_form(
+            step_id=KIND_AIRPORTS, data_schema=_countries_schema(chosen), errors=errors,
+            description_placeholders={"issues_url": ISSUES_URL})
 
     async def async_step_ru_airports(
         self, user_input: dict[str, Any] | None = None
@@ -230,7 +262,27 @@ class LiveTrackAircraftConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(entry: ConfigEntry) -> OptionsFlow:
         if entry.data.get(CONF_KIND) == KIND_RU_AIRPORTS:
             return RussianAirportsOptionsFlow(entry)
+        if entry.data.get(CONF_KIND) == KIND_AIRPORTS:
+            return AirportsOptionsFlow(entry)
         return LiveTrackAircraftOptionsFlow(entry)
+
+
+class AirportsOptionsFlow(OptionsFlow):
+    """The countries can be changed after setup."""
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        return await self.async_step_airport_restrictions()
+
+    async def async_step_airport_restrictions(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        chosen, errors = list({**self._entry.data, **self._entry.options}.get(CONF_COUNTRIES) or []), {}
+        if user_input is not None:
+            chosen, errors = _chosen(user_input)
+            if not errors:
+                return self.async_create_entry(title="", data={CONF_COUNTRIES: chosen})
+        return self.async_show_form(step_id=KIND_AIRPORTS, data_schema=_countries_schema(chosen), errors=errors)
 
 
 class RussianAirportsOptionsFlow(OptionsFlow):
