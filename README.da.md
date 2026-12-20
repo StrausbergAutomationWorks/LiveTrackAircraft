@@ -7,7 +7,8 @@ der flyver over dit hjem, eller over et hvilket som helst sted i verden, du
 vælger, på dit Home Assistant-kort: hvert tegnet som sin egen type, drejet i
 den retning, det flyver, med hvem der opererer det og, når det vides, hvor det
 skal hen. Den kan også følge udvalgte fly og flyvninger, hvor de end er, og
-holde øje med militærfly i områder, du angiver.
+holde øje med militærfly i områder, du angiver. Den kan også markere lufthavne,
+der er lukket nu, ud fra de meddelelser, der udgives til piloter (NOTAM).
 
 > **Live Track Aircraft er ét modul i Live Track**, en familie af Home
 > Assistant-integrationer, der tegner alt, hvad der bevæger sig, og vejret, det
@@ -656,7 +657,9 @@ Markerer de lufthavne med rutetrafik, der er lukket for al flyvning nu i USA,
 Canada, Storbritannien, Finland, Estland, Letland og Litauen, og de lufthavne i
 USA, der har et ground stop. Som regel er der få, og ofte slet ingen. Polen,
 Tyskland, Danmark, Rumænien, Moldova og Israel kan tilføjes med din egen nøgle.
-Lufthavne, der kun er lukket delvist eller til tider, markeres også.
+Lufthavne, der kun er lukket delvist eller til tider, markeres også. Lukningerne
+kommer fra NOTAM, de officielle meddelelser til piloter; dem i USA fra FAA's
+statusside.
 
 1. Åbn **Indstillinger → Enheder & tjenester**, vælg **Tilføj integration**, og
    søg efter **Live Track Aircraft**.
@@ -668,8 +671,10 @@ Lufthavne, der kun er lukket delvist eller til tider, markeres også.
    **NMS-hemmelighed**. De er til NOTAM Management Service i USA, som også giver
    dem til privatpersoner via e-mail; dens side <https://nms.aim.faa.gov/>
    siger, hvor du skal skrive hen. Den første nøgle, du får, er til dens
-   testsystem. Den virker også her, men en testmeddelelse kan dukke op. Får du
-   senere en nøgle til det rigtige system, skriver du den under **Konfigurér**.
+   testsystem. Den virker også her, men en testmeddelelse kan dukke op. Skriv
+   derefter igen for at få en nøgle til det rigtige system, og skriv den ind
+   under **Konfigurér**. Da vi gjorde det i december 2026, kom hvert trin få
+   minutter efter vores e-mail.
 5. Vælg **Indsend**.
 6. Tilføj i [dit kortkort](#sæt-kortet-på-et-betjeningspanel) den regel, der
    står i trin 4 under [Restriktioner i russiske

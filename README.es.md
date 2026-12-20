@@ -7,7 +7,8 @@ tu mapa de Home Assistant los aviones que vuelan sobre tu casa, o sobre
 cualquier lugar del mundo que elijas: cada uno dibujado como su propio tipo,
 girado hacia donde vuela, con quién lo opera y, cuando se sabe, adónde va.
 También puede seguir aviones y vuelos elegidos dondequiera que estén, y vigilar
-aviones militares en zonas que tú indiques.
+aviones militares en zonas que tú indiques. También puede marcar los aeropuertos
+que están cerrados ahora, según los avisos publicados para los pilotos (NOTAM).
 
 > **Live Track Aircraft es un módulo de Live Track**, una familia de
 > integraciones de Home Assistant que dibujan todo lo que se mueve, y el tiempo
@@ -670,7 +671,9 @@ ahora en los Estados Unidos, Canadá, el Reino Unido, Finlandia, Estonia, Letoni
 y Lituania, y los aeropuertos de los Estados Unidos con un ground stop. Casi
 siempre hay pocos, y a menudo ninguno. Polonia, Alemania, Dinamarca, Rumanía,
 Moldavia e Israel se pueden añadir con una clave propia. También se marcan los
-aeropuertos cerrados solo en parte o solo a ratos.
+aeropuertos cerrados solo en parte o solo a ratos. Los cierres proceden de los
+NOTAM, los avisos oficiales para pilotos; los de los Estados Unidos, de la
+página de estado de la FAA.
 
 1. Abre **Configuración → Dispositivos y servicios**, elige **Añadir
    integración** y busca **Live Track Aircraft**.
@@ -683,8 +686,10 @@ aeropuertos cerrados solo en parte o solo a ratos.
    Service de los Estados Unidos, que los da también a particulares por correo
    electrónico; su página <https://nms.aim.faa.gov/> dice adónde escribir. La
    primera clave que recibes es para su sistema de pruebas. Aquí también
-   funciona, aunque puede aparecer un aviso de prueba. Cuando recibas más tarde
-   una clave para el sistema real, escríbela en **Configurar**.
+   funciona, aunque puede aparecer un aviso de prueba. Después escribe otra vez
+   para pedir una clave del sistema real, y ponla en **Configurar**. Cuando lo
+   hicimos en diciembre de 2026, cada paso llegó a los pocos minutos de nuestro
+   correo.
 5. Elige **Enviar**.
 6. En [tu tarjeta de mapa](#poner-el-mapa-en-un-panel-de-control), añade la
    regla del paso 4 de [Restricciones en aeropuertos

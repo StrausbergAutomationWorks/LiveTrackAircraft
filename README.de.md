@@ -7,7 +7,9 @@ die Flugzeuge über Ihrem Zuhause, oder über jedem Ort der Welt, den Sie
 wählen, auf Ihre Home-Assistant-Karte: jedes als sein eigener Typ gezeichnet,
 in seine Flugrichtung gedreht, mit seinem Betreiber und, wenn bekannt, seinem
 Ziel. Es kann auch gewählten Flugzeugen und Flügen folgen, wo immer sie sind,
-und in Gebieten, die Sie nennen, nach Militärflugzeugen Ausschau halten.
+und in Gebieten, die Sie nennen, nach Militärflugzeugen Ausschau halten. Es kann
+auch Flughäfen markieren, die jetzt geschlossen sind, nach den für Piloten
+veröffentlichten Meldungen (NOTAMs).
 
 > **Live Track Aircraft ist ein Modul von Live Track**, einer Familie von
 > Home-Assistant-Integrationen, die alles, was sich bewegt, und das Wetter,
@@ -697,7 +699,9 @@ sind, in den Vereinigten Staaten, Kanada, dem Vereinigten Königreich, Finnland,
 Estland, Lettland und Litauen, und die US-Flughäfen mit einem Ground Stop. Meist
 sind es wenige, oft gar keiner. Polen, Deutschland, Dänemark, Rumänien, Moldau
 und Israel lassen sich mit einem eigenen Schlüssel hinzufügen. Auch Flughäfen,
-die nur teilweise oder nur zeitweise geschlossen sind, werden markiert.
+die nur teilweise oder nur zeitweise geschlossen sind, werden markiert. Die
+Schließungen stammen aus NOTAMs, den amtlichen Meldungen für Piloten; die in den
+USA von der Statusseite der FAA.
 
 1. Öffnen Sie **Einstellungen → Geräte & Dienste**, wählen Sie **Integration
    hinzufügen** und suchen Sie nach **Live Track Aircraft**.
@@ -710,8 +714,10 @@ die nur teilweise oder nur zeitweise geschlossen sind, werden markiert.
    Management Service in den USA, der sie auch Privatpersonen per E-Mail gibt;
    wohin Sie schreiben, steht auf seiner Seite <https://nms.aim.faa.gov/>. Der
    erste Schlüssel ist für sein Testsystem. Er funktioniert hier auch, es kann
-   aber eine Testmeldung erscheinen. Bekommen Sie später einen Schlüssel für das
-   echte System, tragen Sie ihn unter **Konfigurieren** ein.
+   aber eine Testmeldung erscheinen. Schreiben Sie dann noch einmal, um einen
+   Schlüssel für das echte System zu bekommen, und tragen Sie ihn unter
+   **Konfigurieren** ein. Als wir das im Dezember 2026 taten, kam jeder Schritt
+   wenige Minuten nach unserer E-Mail.
 5. Wählen Sie **OK**.
 6. Fügen Sie in [Ihrer Kartenkarte](#die-karte-auf-ein-dashboard-bringen) die
    Regel aus Schritt 4 unter [Einschränkungen an russischen

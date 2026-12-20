@@ -7,7 +7,8 @@ aircraft flying over your home, or over any place in the world you choose, on
 your Home Assistant map: each one drawn as its own type, turned to the
 direction it flies, with who operates it and, when known, where it is going.
 It can also follow chosen aircraft and flights wherever they are, and watch
-for military aircraft in areas you name.
+for military aircraft in areas you name. It can also mark airports that are
+closed now, from the notices published for pilots (NOTAMs).
 
 > **Live Track Aircraft is one module of Live Track**, a family of Home
 > Assistant integrations that draw everything that moves, and the weather it
@@ -639,7 +640,8 @@ the United States, Canada, the United Kingdom, Finland, Estonia, Latvia and
 Lithuania, and the US airports with a ground stop. Most of the time there are
 few, and often none. Poland, Germany, Denmark, Romania, Moldova and Israel can
 be added with a key of your own. Airports closed only in part, or only at times,
-are marked too.
+are marked too. The closures come from NOTAMs, the official notices for pilots;
+those in the US, from the FAA's airport status page.
 
 1. Open **Settings → Devices & services**, choose **Add integration** and search
    for **Live Track Aircraft**.
@@ -651,8 +653,9 @@ are marked too.
    secret**. They are for the NOTAM Management Service in the US, which gives
    them to individuals by e-mail; its page <https://nms.aim.faa.gov/> says where
    to write. The first key you get is for its test system. It works here too,
-   though a test notice can appear. When you get a production key later, enter
-   it under **Configure**.
+   though a test notice can appear. Then write again for a production key, and
+   enter it under **Configure**. When we did this in December 2026, each step
+   came within minutes of our e-mail.
 5. Choose **Submit**.
 6. In [your map card](#put-the-map-on-a-dashboard), add the rule shown in step 4
    of [Russian airport restrictions](#russian-airport-restrictions). One rule

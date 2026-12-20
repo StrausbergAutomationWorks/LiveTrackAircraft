@@ -8,7 +8,8 @@ vous, ou au-dessus de tout endroit du monde que vous choisissez : chacun
 dessiné selon son type, tourné dans la direction où il vole, avec qui
 l'exploite et, quand on le sait, où il va. Il peut aussi suivre des avions et
 des vols choisis où qu'ils soient, et surveiller les avions militaires dans
-des zones que vous nommez.
+des zones que vous nommez. Il peut aussi marquer les aéroports fermés en ce
+moment, d'après les avis publiés pour les pilotes (NOTAM).
 
 > **Live Track Aircraft est un module de Live Track**, une famille
 > d'intégrations Home Assistant qui dessinent tout ce qui bouge, et la météo
@@ -691,7 +692,8 @@ Estonie, en Lettonie et en Lituanie, et les aéroports américains soumis à un
 ground stop. Il y en a presque toujours peu, et souvent aucun. La Pologne,
 l'Allemagne, le Danemark, la Roumanie, la Moldavie et Israël s'ajoutent avec
 votre propre clé. Les aéroports fermés seulement en partie ou seulement par
-moments sont marqués aussi.
+moments sont marqués aussi. Les fermetures viennent des NOTAM, les avis
+officiels pour les pilotes ; celles des États-Unis, de la page d'état de la FAA.
 
 1. Ouvrez **Paramètres → Appareils et services**, choisissez **Ajouter une
    intégration** et cherchez **Live Track Aircraft**.
@@ -705,8 +707,10 @@ moments sont marqués aussi.
    NOTAM Management Service aux États-Unis, qui en donne aussi aux particuliers
    par e-mail ; sa page <https://nms.aim.faa.gov/> indique où écrire. La
    première clé que vous recevez est pour son système de test. Elle fonctionne
-   ici aussi, mais un avis de test peut apparaître. Quand vous recevrez plus
-   tard une clé pour le système réel, saisissez-la sous **Configurer**.
+   ici aussi, mais un avis de test peut apparaître. Écrivez ensuite de nouveau
+   pour obtenir une clé du système réel, et saisissez-la sous **Configurer**.
+   Quand nous l'avons fait en décembre 2026, chaque étape a suivi notre e-mail
+   de quelques minutes.
 5. Choisissez **Valider**.
 6. Dans [votre carte](#mettre-la-carte-sur-un-tableau-de-bord), ajoutez la règle
    de l'étape 4 de [Restrictions des aéroports

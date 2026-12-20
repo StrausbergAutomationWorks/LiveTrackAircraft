@@ -8,6 +8,8 @@ Home Assistant-kaart: elk getekend als zijn eigen type, gedraaid in de
 richting waarin het vliegt, met wie het gebruikt en, als het bekend is, waar
 het naartoe gaat. Het kan ook gekozen vliegtuigen en vluchten volgen, waar ze
 ook zijn, en uitkijken naar militaire vliegtuigen in gebieden die je opgeeft.
+Het kan ook luchthavens markeren die nu gesloten zijn, op basis van de berichten
+die voor piloten worden gepubliceerd (NOTAM's).
 
 > **Live Track Aircraft is één module van Live Track**, een familie Home
 > Assistant-integraties die alles wat beweegt, en het weer waar het doorheen
@@ -682,7 +684,9 @@ in de Verenigde Staten, Canada, het Verenigd Koninkrijk, Finland, Estland,
 Letland en Litouwen, en de Amerikaanse luchthavens met een ground stop. Meestal
 zijn het er weinig, en vaak geen enkele. Polen, Duitsland, Denemarken, Roemenië,
 Moldavië en Israël kun je toevoegen met een eigen sleutel. Luchthavens die
-alleen gedeeltelijk of alleen af en toe gesloten zijn, worden ook gemarkeerd.
+alleen gedeeltelijk of alleen af en toe gesloten zijn, worden ook gemarkeerd. De
+sluitingen komen uit NOTAM's, de officiële berichten voor piloten; die in de
+Verenigde Staten van de statuspagina van de FAA.
 
 1. Open **Instellingen → Apparaten en diensten**, kies **Voeg integratie toe**
    en zoek naar **Live Track Aircraft**.
@@ -696,8 +700,10 @@ alleen gedeeltelijk of alleen af en toe gesloten zijn, worden ook gemarkeerd.
    Management Service in de Verenigde Staten, die ze ook aan particulieren geeft
    via e-mail; op zijn pagina <https://nms.aim.faa.gov/> staat waar je heen
    schrijft. De eerste sleutel die je krijgt, is voor het testsysteem. Die werkt
-   hier ook, al kan er een testbericht verschijnen. Krijg je later een sleutel
-   voor het echte systeem, vul die dan in onder **Configureer**.
+   hier ook, al kan er een testbericht verschijnen. Schrijf daarna opnieuw voor
+   een sleutel voor het echte systeem, en vul die in onder **Configureer**. Toen
+   wij dat in december 2026 deden, kwam elke stap binnen enkele minuten na onze
+   e-mail.
 5. Kies **Verzend**.
 6. Voeg in [je kaart](#de-kaart-op-een-dashboard-zetten) de regel uit stap 4 van
    [Beperkingen op Russische luchthavens](#beperkingen-op-russische-luchthavens)

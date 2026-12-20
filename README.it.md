@@ -7,7 +7,9 @@ sulla mappa del tuo Home Assistant gli aerei che volano sopra casa tua, o
 sopra qualsiasi luogo del mondo tu scelga: ognuno disegnato come il suo tipo,
 girato nella direzione in cui vola, con chi lo opera e, quando si sa, dove
 sta andando. Può anche seguire aerei e voli scelti ovunque si trovino, e
-sorvegliare gli aerei militari nelle zone che indichi.
+sorvegliare gli aerei militari nelle zone che indichi. Può anche segnare gli
+aeroporti chiusi in questo momento, in base agli avvisi pubblicati per i piloti
+(NOTAM).
 
 > **Live Track Aircraft è un modulo di Live Track**, una famiglia di
 > integrazioni di Home Assistant che disegnano tutto ciò che si muove, e il
@@ -675,7 +677,9 @@ negli Stati Uniti, in Canada, nel Regno Unito, in Finlandia, in Estonia, in
 Lettonia e in Lituania, e gli aeroporti statunitensi con un ground stop. Di
 solito sono pochi, e spesso nessuno. Polonia, Germania, Danimarca, Romania,
 Moldavia e Israele si possono aggiungere con una chiave tua. Sono segnati anche
-gli aeroporti chiusi solo in parte o solo a tratti.
+gli aeroporti chiusi solo in parte o solo a tratti. Le chiusure vengono dai
+NOTAM, gli avvisi ufficiali per i piloti; quelle negli Stati Uniti, dalla pagina
+di stato della FAA.
 
 1. Apri **Impostazioni → Dispositivi e servizi**, scegli **Aggiungi
    integrazione** e cerca **Live Track Aircraft**.
@@ -688,8 +692,9 @@ gli aeroporti chiusi solo in parte o solo a tratti.
    Management Service negli Stati Uniti, che li dà anche ai privati via e-mail;
    la sua pagina <https://nms.aim.faa.gov/> dice a chi scrivere. La prima chiave
    che ricevi è per il suo sistema di prova. Funziona anche qui, ma può
-   comparire un avviso di prova. Quando più tardi riceverai una chiave per il
-   sistema vero, inseriscila in **Configura**.
+   comparire un avviso di prova. Poi scrivi di nuovo per avere una chiave del
+   sistema vero, e inseriscila in **Configura**. Quando l'abbiamo fatto noi, a
+   dicembre 2026, ogni passo è arrivato entro pochi minuti dalla nostra e-mail.
 5. Scegli **Invia**.
 6. Nella [tua scheda mappa](#mettere-la-mappa-su-una-plancia), aggiungi la
    regola del passo 4 di [Restrizioni negli aeroporti
