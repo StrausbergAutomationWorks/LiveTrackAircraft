@@ -24,7 +24,7 @@ die voor piloten worden gepubliceerd (NOTAM's).
 > [Stel het voor](#help-het-groeien), of voeg het zelf toe: we helpen je
 > daarbij.
 
-**Status: 0.1.16, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.17, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
 Eigen werk van StrausbergAutomationWorks. Niet verbonden met, en niet gesteund

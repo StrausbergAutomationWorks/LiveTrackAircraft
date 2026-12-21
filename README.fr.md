@@ -24,7 +24,7 @@ moment, d'après les avis publiés pour les pilotes (NOTAM).
 > sur les avions. Le vôtre manque ? [Proposez-le](#aidez-le-à-grandir), ou
 > ajoutez-le vous-même : nous vous aiderons à le faire.
 
-**État : 0.1.16, publié.** Dans le catalogue du Marketplace ([l'installer
+**État : 0.1.17, publié.** Dans le catalogue du Marketplace ([l'installer
 ci-dessous](#linstaller-étape-par-étape)).
 
 Travail original de StrausbergAutomationWorks. Sans lien avec adsb.fi, adsb.lol,

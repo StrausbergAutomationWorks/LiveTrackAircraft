@@ -24,7 +24,7 @@ aeroporti chiusi in questo momento, in base agli avvisi pubblicati per i piloti
 > [Suggeriscilo](#aiutaci-a-farlo-crescere), o aggiungilo tu: ti aiuteremo a
 > farlo.
 
-**Stato: 0.1.16, pubblicato.** Nel catalogo del Marketplace ([installalo più
+**Stato: 0.1.17, pubblicato.** Nel catalogo del Marketplace ([installalo più
 sotto](#installazione-passo-dopo-passo)).
 
 Opera originale di StrausbergAutomationWorks. Non affiliato a, né approvato da,
