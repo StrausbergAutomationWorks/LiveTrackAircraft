@@ -28,6 +28,12 @@ gives, where those can be read.
 minutes before; Rostock-Laage shut over Christmas and New Year with a notice issued the day it began. `_night` and
 `_holiday` know those by when they run, and only where the notice gives NO REASON. A sudden closure keeps its marker if it
 says why, or its end is an estimate, or (by night) it was issued as it began: that is how an airport shuts for drones.
+
+! A BAN ON ARRIVALS OR ON DEPARTURES IS A CLOSURE, RED (2026-12-20). Kaunas shut that way for unidentified objects and
+the map missed it: "ARRIVAL FLIGHTS TO EYKA CTR/TMA PROHIBITED DUE TO UNIDENTIFIED OBJECTS FLIGHTS" (19 Dec 03:49-04:44Z).
+`_BAN` reads it; the words after it are weighed as after "closed", and a class of traffic before it ("VFR ARR PROHIBITED")
+makes it partial. A runway's arrivals are not the airport's: "DEP RWY 24 NOT AVBL" is not read. Measured on the 2,439
+notices saved 2026-12-18 to 20, the only one it reads is that one.
 """
 from __future__ import annotations
 
@@ -86,6 +92,16 @@ _ORDINARY = re.compile(
 _PART = re.compile(r"\bMIL(?:ITARY)? (?:PART|SIDE|AREA) OF (?:THE )?$")
 _WHILE = re.compile(r"\b(?:WHEN|WHENEVER|WHILE|IF)\b")
 _ON_REQUEST = re.compile(r"(?<!\bNO )\bPPR (?:POSS|POSSIBLE|AVBL|AVAILABLE|ONLY)\b")
+# Arrivals or departures banned at the airport or in its CTR/TMA (Kaunas, 2026-12-19). Not a runway's: nothing may stand
+# between the movement and the place but the words written here.
+_MOVE = r"(?:ARR|ARRS|ARRIVALS?|ARRIVING|INBOUND|LDG|LANDINGS?|DEP|DEPS|DEPARTURES?|DEPARTING|OUTBOUND|TKOF|TAKE-?OFFS?)"
+_BAN = re.compile(
+    r"\b(?:ALL )?%s(?: (?:FLIGHTS?|FLTS?|TFC|TRAFFIC|ACFT|AIRCRAFT|OPS|OPERATIONS|MOVEMENTS?|MOVTS?))?"
+    r"(?: (?:TO|FROM|AT|INTO|OUT OF|IN)(?: THE)?(?: [A-Z]{4})?"
+    r"(?: (?:AD|AP|ARPT|AIRPORT|AERODROME|CTR/TMA|CTR AND TMA|CTR|TMA|ATZ))?)?"
+    r"(?: (?:ARE|IS|WILL BE|TEMPO|TEMPORARILY|FULLY|COMPLETELY))* (?:PROHIBITED|FORBIDDEN|BANNED|SUSPENDED|NOT ALLOWED|"
+    r"NOT PERMITTED|NOT AUTHORI[SZ]ED|NOT POSSIBLE|NOT AVBL|NOT AVAILABLE|CLSD|CLOSED|STOPPED|HALTED)\b" % _MOVE)
+# "ALL ARR AND DEP SUSPENDED" needs no rule of its own: "DEP SUSPENDED" is read, and "ALL ARR AND" before it names no class.
 
 
 def _plain(text: str) -> str:
@@ -108,7 +124,11 @@ def _extent(text: str) -> str | None:
     plain = _plain(text)
     m = _CLOSED.search(plain)
     if m is None:
-        return None
+        m = _BAN.search(plain)
+        if m is None:
+            return None
+        if _SOME.search(re.split(r"\. |; ", plain[:m.start()])[-1]):
+            return SOME  # "VFR ARR PROHIBITED": a class of traffic airlines are not in
     tail = plain[m.end():].lstrip()
     if len(_CLOSED.findall(plain)) > 1:
         return HOURS  # a list of hours or days: which one counts now is not for this module to guess
