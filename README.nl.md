@@ -11,6 +11,13 @@ ook zijn, en uitkijken naar militaire vliegtuigen in gebieden die je opgeeft.
 Het kan ook luchthavens markeren die nu gesloten zijn, op basis van de berichten
 die voor piloten worden gepubliceerd (NOTAM's).
 
+![Vliegtuigen boven Florida, Cuba en de Bahama's](docs/live-track-aircraft.png)
+
+*Vliegtuigen boven Florida, Cuba en de Bahama's. Kaart ©
+[OpenStreetMap-bijdragers](https://www.openstreetmap.org/copyright).
+Vliegtuiggegevens: [adsb.fi](https://adsb.fi) en [adsb.lol](https://adsb.lol)
+(ODbL 1.0). Pictogrammen: [ADS-B Radar](https://adsb-radar.com).*
+
 > **Live Track Aircraft is één module van Live Track**, een familie Home
 > Assistant-integraties die alles wat beweegt, en het weer waar het doorheen
 > beweegt, op één gedeelde kaart tekenen: vliegtuigen, schepen, treinen en

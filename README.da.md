@@ -10,6 +10,13 @@ skal hen. Den kan også følge udvalgte fly og flyvninger, hvor de end er, og
 holde øje med militærfly i områder, du angiver. Den kan også markere lufthavne,
 der er lukket nu, ud fra de meddelelser, der udgives til piloter (NOTAM).
 
+![Fly over Florida, Cuba og Bahamas](docs/live-track-aircraft.png)
+
+*Fly over Florida, Cuba og Bahamas. Kort © [OpenStreetMaps
+bidragydere](https://www.openstreetmap.org/copyright). Flydata:
+[adsb.fi](https://adsb.fi) og [adsb.lol](https://adsb.lol) (ODbL 1.0). Ikoner:
+[ADS-B Radar](https://adsb-radar.com).*
+
 > **Live Track Aircraft er ét modul i Live Track**, en familie af Home
 > Assistant-integrationer, der tegner alt, hvad der bevæger sig, og vejret, det
 > bevæger sig igennem, på ét fælles kort: fly, skibe, tog og vejr. Installer

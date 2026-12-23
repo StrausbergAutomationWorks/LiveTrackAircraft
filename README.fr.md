@@ -11,6 +11,13 @@ des vols choisis où qu'ils soient, et surveiller les avions militaires dans
 des zones que vous nommez. Il peut aussi marquer les aéroports fermés en ce
 moment, d'après les avis publiés pour les pilotes (NOTAM).
 
+![Des avions au-dessus de la Floride, de Cuba et des Bahamas](docs/live-track-aircraft.png)
+
+*Des avions au-dessus de la Floride, de Cuba et des Bahamas. Carte © [les
+contributeurs d'OpenStreetMap](https://www.openstreetmap.org/copyright). Données
+des avions : [adsb.fi](https://adsb.fi) et [adsb.lol](https://adsb.lol) (ODbL
+1.0). Icônes : [ADS-B Radar](https://adsb-radar.com).*
+
 > **Live Track Aircraft est un module de Live Track**, une famille
 > d'intégrations Home Assistant qui dessinent tout ce qui bouge, et la météo
 > qu'il traverse, sur une seule carte partagée : avions, navires, trains et

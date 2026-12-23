@@ -11,6 +11,13 @@ und in Gebieten, die Sie nennen, nach Militärflugzeugen Ausschau halten. Es kan
 auch Flughäfen markieren, die jetzt geschlossen sind, nach den für Piloten
 veröffentlichten Meldungen (NOTAMs).
 
+![Flugzeuge über Florida, Kuba und den Bahamas](docs/live-track-aircraft.png)
+
+*Flugzeuge über Florida, Kuba und den Bahamas. Karte ©
+[OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Flugdaten:
+[adsb.fi](https://adsb.fi) und [adsb.lol](https://adsb.lol) (ODbL 1.0). Symbole:
+[ADS-B Radar](https://adsb-radar.com).*
+
 > **Live Track Aircraft ist ein Modul von Live Track**, einer Familie von
 > Home-Assistant-Integrationen, die alles, was sich bewegt, und das Wetter,
 > durch das es sich bewegt, auf einer gemeinsamen Karte zeichnen: Flugzeuge,

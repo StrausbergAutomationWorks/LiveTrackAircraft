@@ -4,6 +4,10 @@
 
 **Home Assistant 的飞机，显示在一张地图上。** Live Track Aircraft 把飞过你家上空的飞机，或飞过你选择的世界任何地方的飞机，显示在你的 Home Assistant 地图上：每架飞机都画成它自己的机型，朝向它飞行的方向，标出谁在运营它，并在已知时标出它飞往哪里。它还能跟踪选定的飞机和航班，无论它们在哪里，并在你指定的区域内留意军用飞机。它还能根据为飞行员发布的航行通告（NOTAM），标出目前关闭的机场。
 
+![佛罗里达、古巴和巴哈马上空的飞机](docs/live-track-aircraft.png)
+
+*佛罗里达、古巴和巴哈马上空的飞机。地图 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)。飞机数据：[adsb.fi](https://adsb.fi) 和 [adsb.lol](https://adsb.lol) (ODbL 1.0)。图标：[ADS-B Radar](https://adsb-radar.com)。*
+
 > **Live Track Aircraft 是 Live Track 的一个模块**。Live Track 是一组 Home Assistant 集成，把一切移动的东西以及它们穿过的天气画在同一张共享地图上：飞机、船只、火车和天气。可以单独安装，也可以和其他模块一起安装（[见下方列表](#live-track-的组成部分其他模块)）。
 
 > **正在成长，欢迎提出想法。** Live Track Aircraft 目前覆盖志愿者运行接收机的全世界，美国的航线和所有者名称最详细。我们正在添加更多航线来源和飞机信息。缺少你那里的吗？[提出建议](#帮助它成长)，或者自己添加：我们会帮你完成。
