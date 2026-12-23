@@ -10,6 +10,12 @@ It can also follow chosen aircraft and flights wherever they are, and watch
 for military aircraft in areas you name. It can also mark airports that are
 closed now, from the notices published for pilots (NOTAMs).
 
+![Aircraft over Florida, Cuba and the Bahamas on a Home Assistant map, each turned to its heading](docs/live-track-aircraft.png)
+
+*Aircraft over Florida, Cuba and the Bahamas. Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+Aircraft data: [adsb.fi](https://adsb.fi) and [adsb.lol](https://adsb.lol) (ODbL 1.0).
+Icons: [ADS-B Radar](https://adsb-radar.com).*
+
 > **Live Track Aircraft is one module of Live Track**, a family of Home
 > Assistant integrations that draw everything that moves, and the weather it
 > moves through, on one shared map: aircraft, ships, trains and weather.
