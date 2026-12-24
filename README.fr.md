@@ -31,7 +31,7 @@ des avions : [adsb.fi](https://adsb.fi) et [adsb.lol](https://adsb.lol) (ODbL
 > sur les avions. Le vôtre manque ? [Proposez-le](#aidez-le-à-grandir), ou
 > ajoutez-le vous-même : nous vous aiderons à le faire.
 
-**État : 0.1.17, publié.** Dans le catalogue du Marketplace ([l'installer
+**État : 0.1.18, publié.** Dans le catalogue du Marketplace ([l'installer
 ci-dessous](#linstaller-étape-par-étape)).
 
 Travail original de StrausbergAutomationWorks. Sans lien avec adsb.fi, adsb.lol,

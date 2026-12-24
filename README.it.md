@@ -31,7 +31,7 @@ OpenStreetMap](https://www.openstreetmap.org/copyright). Dati degli aerei:
 > [Suggeriscilo](#aiutaci-a-farlo-crescere), o aggiungilo tu: ti aiuteremo a
 > farlo.
 
-**Stato: 0.1.17, pubblicato.** Nel catalogo del Marketplace ([installalo più
+**Stato: 0.1.18, pubblicato.** Nel catalogo del Marketplace ([installalo più
 sotto](#installazione-passo-dopo-passo)).
 
 Opera originale di StrausbergAutomationWorks. Non affiliato a, né approvato da,

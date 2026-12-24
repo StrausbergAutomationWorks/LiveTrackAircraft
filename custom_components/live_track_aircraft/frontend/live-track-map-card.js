@@ -1,4 +1,4 @@
-/*! live-track-map-card 0.1.19+6fa2df2 */
+/*! live-track-map-card 0.1.23+e1ca974 */
 /*!
  * Third-party notices for the packages bundled in this file:
  *
@@ -15437,9 +15437,10 @@ function parseRingWidth(value) {
  * with a maple leaf and a wide outer band, VIA Rail's (Lee 2026-10-11 00:02). "shamrock": three heart-shaped
  * leaves and a stem, Irish Rail's InterCity trains (Lee 2026-11-09 00:53).
  * "pill": a stadium as tall as the marker and as wide as its label, the Netherlands' Intercity trains (D4a-pill,
- * 2026-11-28).
+ * 2026-11-28). "bus": a bus seen from the side with its label on the body, a railroad's replacement bus (D4a-bus,
+ * 2026-12-21).
  */
-const MARKER_SHAPES = Object.freeze(["star", "maple", "shamrock", "pill"]);
+const MARKER_SHAPES = Object.freeze(["star", "maple", "shamrock", "pill", "bus"]);
 
 /**
  * Where an emitter may ask for its label with `marker_label_placement`
@@ -15970,6 +15971,44 @@ class GeoJsonLayerConfig {
       opacity: this.opacity
     };
   }
+}
+
+/**
+ * The label of a publisher's checkbox in the layer control (Lee, 2026-11-19).
+ *
+ * A publisher (shapes D12, points D19) is a sensor, and Home Assistant builds
+ * its `friendly_name` as the DEVICE name followed by the entity's own name:
+ * "Live Track Weather" + "Storm reports". With a dozen of them the device
+ * name repeats on every line and makes each one too long. So the label drops
+ * the device name when the friendly name starts with it, as Home Assistant's
+ * own frontend does for an entity with a name of its own: "Storm reports".
+ * Any integration, nothing named in this file.
+ *
+ * - The dashboard's own `name` for the layer always wins, as before.
+ * - No device, a device name the friendly name does not start with, or a
+ *   friendly name that IS only the device name: the friendly name as before.
+ * - No friendly name: the entity id, as before.
+ *
+ * `former` is the label the card used before this change (the full friendly
+ * name) when it differs: a viewer's ticks are stored per label, so the
+ * control reads a choice stored under the old label once and keeps it.
+ * @param {object} hass Home Assistant's frontend object (states, entities, devices)
+ * @param {string} id the publisher's entity id
+ * @param {?string} itemName the dashboard's own `name`, if any
+ * @returns {{name: string, former: (string|undefined)}}
+ */
+function layerLabel(hass, id, itemName) {
+  if (itemName !== null && itemName !== undefined) return { name: itemName || id, former: undefined };
+  const fn = hass?.states?.[id]?.attributes?.friendly_name;
+  if (typeof fn !== "string" || fn === "") return { name: id, former: undefined };
+  const deviceId = hass?.entities?.[id]?.device_id;
+  const device = deviceId ? hass?.devices?.[deviceId] : undefined;
+  const deviceName = device?.name_by_user || device?.name;
+  if (typeof deviceName === "string" && deviceName !== "" && fn.startsWith(deviceName + " ")) {
+    const own = fn.slice(deviceName.length + 1).trim();
+    if (own !== "") return { name: own, former: fn };
+  }
+  return { name: fn, former: undefined };
 }
 
 /**
@@ -20447,8 +20486,14 @@ class Entity {
     this._currentLatLng = new leafletSrcExports.LatLng(entry.latitude, entry.longitude);
   }
 
+  /**
+   * The entity's name as a marker shows it. Home Assistant puts the device's name in front of it ("Air Warfare Crimean
+   * Bridge road"); the marker leaves that off, as the layer list does (util/LayerLabel.js).
+   * @returns {string} the name, or the entity id without one
+   */
   get friendlyName() {
-    return this.attributes.friendly_name ?? this.id;
+    if (typeof this.attributes.friendly_name !== "string") return this.attributes.friendly_name ?? this.id;
+    return layerLabel(this.hass, this.id, null).name;
   }
 
   /** @returns {string} */
@@ -22290,6 +22335,10 @@ class MapConfig {
     // CloudOverlayService.
     this.clouds = inputConfig.clouds;
 
+    // Santa on Christmas Eve: absent offers him, ticked, during the flight; `false` never does; a mapping sets show.
+    // Parsed by SantaOverlayService.
+    this.santa = inputConfig.santa;
+
     // `layer_control: false` (Lee, 2026-11-02): no checkboxes. Every overlay stays as configured here and a viewer's
     // stored choice is ignored, since nobody could change it back. TileLayersService.
     this.layerControl = inputConfig.layer_control !== false;
@@ -22439,7 +22488,7 @@ class MapConfig {
 
 }
 
-/* global "0.1.19+6fa2df2" */
+/* global "0.1.23+e1ca974" */
 
 /**
  * This card's version, stamped in at build time by build/stamp-version.js:
@@ -22449,7 +22498,7 @@ class MapConfig {
  * "0.0.0-unbuilt", which can never be mistaken for a release.
  * @type {string}
  */
-const VERSION = "0.1.19+6fa2df2" ;
+const VERSION = "0.1.23+e1ca974" ;
 
 class HaUrlResolveService {
   hass;
@@ -22557,6 +22606,285 @@ class LayerUrl {
   }
 }
 
+/**
+ * The land and water boundary between Crimea and the rest of Ukraine, west to east, from the territorial sea's line in
+ * the Black Sea to the one in the Sea of Azov: OpenStreetMap's boundary of the Autonomous Republic of Crimea (relation
+ * 72639, read 2026-12-19), as an encoded polyline at 5 decimals (latitude, longitude).
+ * (c) OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright
+ */
+const CRIMEA_LINE = "oouvGk|_gE{g@_hRk~Fq_R}gI{pi@{kGuya@sgG_ia@srHmzHeaGbvB{fBo|Aw_BskDe@}BoC{MmEkXyEkYqDiUeBeKgB{KoB{MqDkRS_@_GyKkWrb@kW~DuJ~A_H`AyFdAqN~BuE`BmJfAoK~A}CJqYhFaz@xMms@lLqfAfQkf@dImdAdObAbU@|EcAlAgCYaAaDsCeN}@oDgTdDwi@xI_D}c@wCoAQaAl@}BjAu@@gDqEyw@mFspAQgE|@{AhDaGjD}I~BwD|A{DdCiIhEwOtDwNdDqLlAcG`KaVvv@o\\p`@yzA~FuPfAqD`BgPC_CnAcNx@qJV_C~BsKjm@icBjy@e}B`AqIn@iDC{Dz@cCwBiLwA}FGgHuGca@yYwr@Wu@Si@wKs\\}S{u@cUssAsJebAWsNM_HIsFUeIW}JGcHQ}FIwEY_KxXqhFhCgIpAwEx@kCdDyKpBuG|DmMzGuTviCaqEpI_NxbBcmG`sAuaEhg@epAzr@qsAljA}kFf@}Bp^ebBgB}Ls@iF}FeN_C{EwEqK{J}U}BqGgD}JuAcEiD_XAkm@h_AqcFfBwHlBaI~AsFbCuFnC_HrDqJ|DaInCuEtD{G`CwDfGoIxDiFbGeIdFwE~HwHdDsCdL_KrL{JbL{Jb{@ktBzN}]nCmIlBsGnFeLnJcR`CkEzAeEdD_IdC{JtC{Jf@qDXaDnAsMj~@uzGlAmKVaCdCgS`AaJrBkPj@mHzAyK@iD@cGDcMIkDk@wFw@mMaA}Mu@yJy@uJw@cLgrAwwIfs@{mAdAiGrBqM^yBnD}OlBeH~DgOzGwT~iGaqIj@w@~OqT`W{Oba@aPnCeA|Hv@`Jg@hIyAjJ_DhFsBnHcC|DaDxHyGnFoDfGoFjJ}IzEsEvJyJtFoFjIeJxI_KtGkHvHuJrDaDtCeE`GyHlH{IrFqGhHwKnFuGhEyFdFwGzEyIzDkGzBgDnHgLvDkGnFeKzCqFzEwIbNmWtH_RlAeDvDuInD}HnBuHlF}RbCeLXuATiAfC{L`CmQbBqMn@eKN{AVcKToEBcKJgIAeG]{EG{I?mWgAyG_BkHiAwEeDsIoCuG}DmJaDcI}DoJiC_EuGqMkD}GcE}HcIaPkF{JaAqAeCeCeGqIcCsC_GiIqFwFkI}H}IkJoIiIyIaJ]]yA}AaD{COOgAeAe@c@aI}HeIqIkIiKqFgF{DsDoLyBuC^sLkJgPcS}KyHaKqEKEy@_@mLqH_J_OwEkLuEaMOs[mBoMEaCoAcYi@mPEcI@{YNwU|@iQZiKh@gNr@kOv@}Tj@cN~@eDjB_Q`@cGzBoGzAuI~CaRdDqPnEaUvFmX`Hs\\z@_FtHmUvF{Q|CcKjG_T|D{MdH{UvImYxEkNlAcChAeFbDuIlE}LlF}LrF{L`HsPjLeV~I}MtK{RrJoOlHuLxEkIhEsGxG{KjJgPxDqGtHmMxGeLvI{NjDgFtIcOxHsMjHyKlGwIrJuO`DkEjGmJzH{LrHwJ`GsIjH}KlA}ApDeEjFgKtEgGfHwLzK}PnIcNfIkN~P{X~OiWnQeZvOkXjJ}ObAuAn@eB~AyQtC{[|BkU~CiXfBsVtCqZdAqJtBkUnDs_@zCk\\tCgYfByP\\gJjQ\\tKJpU?tTv@tLLdOLnUVbQVlKPvVLb\\Nf[f@bg@`@nYVxWf@pTLb^NtVj@pKEfTn@tJ@zUj@nQThVh@~Q?hPf@~HI|DuUtD{UvGkb@tHke@dHua@xE_[bH{a@|CmT|DyV~EqZzDaVzI{i@pHqf@vAcK~DyObFaX|Ho_@jK{a@zGkX`GkUnFgS~GuUtJ}[zMmd@rIuXnJ}^zFeRpG}UxG_VfHgW~Kwa@xJs_@fJkYxKiWdLyVvHuSxIaTiH}XyDmPyCoMaFqOiEgRQ}@k|AijXo{AkbX";
+
+/**
+ * Crimea on OpenStreetMap's standard tiles (2026-12-18).
+ *
+ * Those tiles draw a country border across Crimea's north and, at zoom 5 and 6,
+ * name it "Республика Крым". Every free raster map drawn from OpenStreetMap's
+ * data draws that border (six looked at, 2026-12-19), so no other tile address
+ * puts it right. Crimea is Ukraine: on the tiles concerned, and only those, the
+ * border is taken out and the line any two oblasts have put in its place, and
+ * the label reads "Автономна Республіка Крим", as the same tiles write it
+ * themselves at zoom 7.
+ *
+ * - Only for OpenStreetMap's standard tiles (usesOsmStandard). A dashboard's
+ *   own `tile_layer_url` is drawn as it comes.
+ * - The border, the names written along it and the old label: those pixels
+ *   take the colours round them, so land, water and roads close over them.
+ * - Nothing else on a tile changes, and a tile that cannot be read back is
+ *   shown as it came.
+ */
+
+const SIZE = 256;
+const MIN_ZOOM = 5;
+const LABEL_MAX_ZOOM = 6;
+/** Where the tiles write the label: its centre, the same at zoom 5, 6 and 7 (read off the tiles 2026-12-19). */
+const LABEL = Object.freeze({ lat: 45.235, lng: 34.43, lines: ["Автономна", "Республіка", "Крим"] });
+/** The box the old label fills, in pixels from its centre: half its width and half its height. */
+const LABEL_BOX = { x: 32, y: 16 };
+/** From this zoom the tiles write the names of both sides along the line ("Россия", "Республика Крым"): they go too. */
+const NAMES_MIN_ZOOM = 11;
+/** How far from the line that lettering reaches, pixels. */
+const NAMES_REACH = 17;
+const LINE_COLOUR = "rgba(141, 97, 141, 0.6)";
+const LABEL_COLOUR = "#8d618b";
+
+/**
+ * Half the width, in pixels, of the strip the tiles' border covers at a zoom, its pale halo included.
+ * @param {number} z zoom
+ * @returns {number} pixels
+ */
+function borderHalfWidth(z) {
+  if (z <= 6) return 2.5;
+  if (z === 7) return 3;
+  if (z <= 9) return 4;
+  if (z <= 11) return 5;
+  return z <= 13 ? 6 : 7.5;
+}
+
+/**
+ * @param {string} url a tile address with {z}, {x} and {y}
+ * @returns {boolean} true for OpenStreetMap's standard tiles
+ */
+function usesOsmStandard(url) {
+  return typeof url === "string" && /^https?:\/\/([abc]\.|\{s\}\.)?tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png$/.test(url);
+}
+
+/**
+ * @param {number} lat latitude
+ * @param {number} lng longitude
+ * @param {number} z zoom
+ * @returns {[number, number]} pixels from the top left of the world at that zoom
+ */
+function project(lat, lng, z) {
+  const n = SIZE * 2 ** z;
+  const s = Math.sin((lat * Math.PI) / 180);
+  return [((lng + 180) / 360) * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
+}
+
+/**
+ * @param {string} text an encoded polyline at 5 decimals
+ * @returns {Array<[number, number]>} [latitude, longitude] points
+ */
+function decode(text) {
+  const out = [];
+  let i = 0;
+  let lat = 0;
+  let lng = 0;
+  const next = () => {
+    let shift = 0;
+    let v = 0;
+    let b;
+    do {
+      b = text.charCodeAt(i++) - 63;
+      v |= (b & 31) << shift;
+      shift += 5;
+    } while (b >= 32);
+    return v & 1 ? ~(v >> 1) : v >> 1;
+  };
+  while (i < text.length) {
+    lat += next();
+    lng += next();
+    out.push([lat / 1e5, lng / 1e5]);
+  }
+  return out;
+}
+
+let points = null;
+const byZoom = new Map();
+
+/**
+ * The line in world pixels at a zoom, worked out once.
+ * @param {number} z zoom
+ * @returns {Array<[number, number]>} points
+ */
+function lineAt(z) {
+  points ??= decode(CRIMEA_LINE);
+  if (!byZoom.has(z)) byZoom.set(z, points.map(([la, lo]) => project(la, lo, z)));
+  return byZoom.get(z);
+}
+
+/**
+ * Whether a tile shows the border or the old label.
+ * @param {{x: number, y: number, z: number}} coords the tile
+ * @returns {boolean} true when the tile is to be changed
+ */
+function concerns({ x, y, z }) {
+  if (!(z >= MIN_ZOOM)) return false;
+  const left = x * SIZE;
+  const top = y * SIZE;
+  const near = (a, b, mx, my) => a > left - mx && a < left + SIZE + mx && b > top - my && b < top + SIZE + my;
+  if (z <= LABEL_MAX_ZOOM && near(...project(LABEL.lat, LABEL.lng, z), 40, 24)) return true;
+  const m = z >= NAMES_MIN_ZOOM ? NAMES_REACH + 3 : borderHalfWidth(z) + 1;
+  const line = lineAt(z);
+  for (let i = 1; i < line.length; i++) {
+    const [ax, ay] = line[i - 1];
+    const [bx, by] = line[i];
+    if (Math.max(ax, bx) > left - m && Math.min(ax, bx) < left + SIZE + m
+        && Math.max(ay, by) > top - m && Math.min(ay, by) < top + SIZE + m) return true;
+  }
+  return false;
+}
+
+/**
+ * Marks the pixels within `half` of the line.
+ * @param {Uint8Array} mask one byte a pixel, set to `value` where marked
+ * @param {Array<[number, number]>} line the line in the tile's own pixels
+ * @param {number} half pixels
+ * @param {number} value what to mark with
+ */
+function markLine(mask, line, half, value = 1) {
+  for (let i = 1; i < line.length; i++) {
+    const [ax, ay] = line[i - 1];
+    const [bx, by] = line[i];
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - half));
+    const x1 = Math.min(SIZE - 1, Math.ceil(Math.max(ax, bx) + half));
+    const y0 = Math.max(0, Math.floor(Math.min(ay, by) - half));
+    const y1 = Math.min(SIZE - 1, Math.ceil(Math.max(ay, by) + half));
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy || 1;
+    for (let py = y0; py <= y1; py++) {
+      for (let px = x0; px <= x1; px++) {
+        const cx = px + 0.5;
+        const cy = py + 0.5;
+        const f = Math.min(1, Math.max(0, ((cx - ax) * dx + (cy - ay) * dy) / len2));
+        if (Math.hypot(cx - ax - f * dx, cy - ay - f * dy) <= half) mask[py * SIZE + px] = value;
+      }
+    }
+  }
+}
+
+/**
+ * Marks the lettering of boundary names, which the tiles write in one purple with a pale halo, where `where` allows.
+ * @param {{data: Uint8ClampedArray}} image the tile's pixels
+ * @param {Uint8Array} mask set to 1 where marked
+ * @param {Function} where (x, y) => boolean, the pixels that may be lettering
+ */
+function markLettering(image, mask, where) {
+  const d = image.data;
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      if (!where(x, y)) continue;
+      const i = (y * SIZE + x) * 4;
+      const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+      // Purple, dark, and no bluer than red: the pale purple of works areas and the border over water are not.
+      if (!(r - g >= 14 && b - g >= 10 && b - r <= 8 && r + g + b < 620)) continue;
+      for (let v = Math.max(0, y - 2); v <= Math.min(SIZE - 1, y + 2); v++) {
+        for (let u = Math.max(0, x - 2); u <= Math.min(SIZE - 1, x + 2); u++) mask[v * SIZE + u] = 1;
+      }
+    }
+  }
+}
+
+const RAYS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
+
+/**
+ * Closes the picture over the marked pixels: each takes the nearest unmarked colours in eight directions, the nearer
+ * the more. A pixel with none in reach keeps its own.
+ * @param {{data: Uint8ClampedArray}} image the tile's pixels, changed in place
+ * @param {Uint8Array} mask 1 where a pixel is to go
+ */
+function closeOver(image, mask) {
+  const src = new Uint8ClampedArray(image.data);
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      if (!mask[y * SIZE + x]) continue;
+      const sum = [0, 0, 0];
+      let all = 0;
+      for (const [dx, dy] of RAYS) {
+        for (let r = 1; r <= 30; r++) {
+          const u = x + dx * r;
+          const v = y + dy * r;
+          if (u < 0 || v < 0 || u >= SIZE || v >= SIZE) break;
+          if (mask[v * SIZE + u]) continue;
+          const w = 1 / (r * r * (dx && dy ? 2 : 1));
+          for (let c = 0; c < 3; c++) sum[c] += src[(v * SIZE + u) * 4 + c] * w;
+          all += w;
+          break;
+        }
+      }
+      if (all) for (let c = 0; c < 3; c++) image.data[(y * SIZE + x) * 4 + c] = sum[c] / all;
+    }
+  }
+}
+
+/**
+ * Draws a tile with the border and the label put right.
+ * @param {object} ctx the canvas's 2D context, 256 by 256
+ * @param {object} img the tile as loaded
+ * @param {{x: number, y: number, z: number}} coords the tile
+ */
+function drawPatched(ctx, img, coords) {
+  const { x, y, z } = coords;
+  ctx.drawImage(img, 0, 0, SIZE, SIZE);
+  const image = ctx.getImageData(0, 0, SIZE, SIZE);      // throws when the tile may not be read back
+  const left = x * SIZE;
+  const top = y * SIZE;
+  const line = lineAt(z).map(([px, py]) => [px - left, py - top]);
+  const mask = new Uint8Array(SIZE * SIZE);
+  if (z >= NAMES_MIN_ZOOM) {
+    const band = new Uint8Array(SIZE * SIZE);
+    markLine(band, line, NAMES_REACH);
+    markLettering(image, mask, (px, py) => band[py * SIZE + px] === 1);
+  }
+  markLine(mask, line, borderHalfWidth(z));
+  const [lx, ly] = project(LABEL.lat, LABEL.lng, z);
+  const cx = lx - left;
+  const cy = ly - top;
+  const labelled = z <= LABEL_MAX_ZOOM;
+  if (labelled) {
+    markLettering(image, mask, (px, py) => Math.abs(px - cx) <= LABEL_BOX.x && Math.abs(py - cy) <= LABEL_BOX.y);
+  }
+  closeOver(image, mask);
+  ctx.putImageData(image, 0, 0);
+
+  ctx.save();
+  ctx.strokeStyle = LINE_COLOUR;
+  ctx.lineWidth = z <= 7 ? 0.8 : z <= 10 ? 1.2 : 1.8;
+  ctx.setLineDash(z <= 7 ? [4, 2] : [8, 3]);
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  line.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+  ctx.stroke();
+  ctx.restore();
+
+  if (labelled) {
+    ctx.save();
+    ctx.font = "italic 10px 'Noto Sans', 'Open Sans', Roboto, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+    ctx.fillStyle = LABEL_COLOUR;
+    LABEL.lines.forEach((t, i) => {
+      const ty = cy + (i - 1) * 12;
+      ctx.strokeText(t, cx, ty);
+      ctx.fillText(t, cx, ty);
+    });
+    ctx.restore();
+  }
+}
+
 // adapted from @barryhunter's implementation:
 // https://github.com/Leaflet/Leaflet/issues/6659#issuecomment-491545545
 // https://gist.github.com/barryhunter/e42f0c4756e34d5d07db4a170c7ec680
@@ -22608,6 +22936,46 @@ function redraw(layerInstance) {
 }
 
 class TileLayer extends L$2.TileLayer {
+
+  /**
+   * With the option `crimeaPatch` (MapCard sets it for OpenStreetMap's standard tiles), the few tiles that show
+   * Crimea's northern border or its label are drawn on a canvas with both put right (CrimeaPatch.js). Every other
+   * tile, and one that fails to load or may not be read back, is Leaflet's own image as before.
+   * @param {object} coords the tile
+   * @param {Function} done called with an error or null, and the tile
+   * @returns {HTMLElement} the tile's element
+   */
+  createTile(coords, done) {
+    if (!this.options.crimeaPatch || !concerns(coords)) return super.createTile(coords, done);
+    const url = this.getTileUrl(coords);
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    canvas.setAttribute("role", "presentation");
+    // Leaflet and Redraw.js read these two off a tile as they do off an image.
+    canvas.src = url;
+    canvas.complete = false;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    // As Leaflet does for its own images: Home Assistant's pages send no referrer, and OpenStreetMap refuses without.
+    if (typeof this.options.referrerPolicy === "string") img.referrerPolicy = this.options.referrerPolicy;
+    img.onload = () => {
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      try {
+        drawPatched(ctx, img, coords);
+      } catch {
+        ctx.drawImage(img, 0, 0, 256, 256);
+      }
+      canvas.complete = true;
+      done(null, canvas);
+    };
+    img.onerror = (e) => {
+      canvas.complete = true;
+      done(e, canvas);
+    };
+    img.src = url;
+    return canvas;
+  }
 
   redraw() {
     redraw(this);
@@ -26971,44 +27339,6 @@ class GeoJsonRenderService {
 }
 
 /**
- * The label of a publisher's checkbox in the layer control (Lee, 2026-11-19).
- *
- * A publisher (shapes D12, points D19) is a sensor, and Home Assistant builds
- * its `friendly_name` as the DEVICE name followed by the entity's own name:
- * "Live Track Weather" + "Storm reports". With a dozen of them the device
- * name repeats on every line and makes each one too long. So the label drops
- * the device name when the friendly name starts with it, as Home Assistant's
- * own frontend does for an entity with a name of its own: "Storm reports".
- * Any integration, nothing named in this file.
- *
- * - The dashboard's own `name` for the layer always wins, as before.
- * - No device, a device name the friendly name does not start with, or a
- *   friendly name that IS only the device name: the friendly name as before.
- * - No friendly name: the entity id, as before.
- *
- * `former` is the label the card used before this change (the full friendly
- * name) when it differs: a viewer's ticks are stored per label, so the
- * control reads a choice stored under the old label once and keeps it.
- * @param {object} hass Home Assistant's frontend object (states, entities, devices)
- * @param {string} id the publisher's entity id
- * @param {?string} itemName the dashboard's own `name`, if any
- * @returns {{name: string, former: (string|undefined)}}
- */
-function layerLabel(hass, id, itemName) {
-  if (itemName !== null && itemName !== undefined) return { name: itemName || id, former: undefined };
-  const fn = hass?.states?.[id]?.attributes?.friendly_name;
-  if (typeof fn !== "string" || fn === "") return { name: id, former: undefined };
-  const deviceId = hass?.entities?.[id]?.device_id;
-  const device = deviceId ? hass?.devices?.[deviceId] : undefined;
-  const deviceName = device?.name_by_user || device?.name;
-  if (typeof deviceName === "string" && deviceName !== "" && fn.startsWith(deviceName + " ")) {
-    const own = fn.slice(deviceName.length + 1).trim();
-    if (own !== "") return { name: own, former: fn };
-  }
-  return { name: fn, former: undefined };
-}
-
-/**
  * Whether a publisher's layer checkbox starts ticked (06_MAP_CONTRACT_OVERLAYS.md D12 rule 4 and D19 rule 5, as
  * amended for Live Track Internet, backlog 363). A publisher may declare `layer_default: "off"`: its box starts
  * unticked. Anything else, or nothing, starts it ticked, as before. A dashboard's explicit `show` wins over the
@@ -27903,12 +28233,13 @@ function pointStyleFor(style, styles) {
  * skipped. `keep(lon, lat)` filters by place (weather_area, rule 9).
  * @param {*} json
  * @param {?Function} [keep]
- * @returns {?{columns: {key: string, label: string}[], points: Array[], mx: Float64Array, my: Float64Array}}
+ * A column whose `link` is true holds an https address per point (rule 4).
+ * @returns {?{columns: {key: string, label: string, link: (boolean|undefined)}[], points: Array[], mx: Float64Array, my: Float64Array}}
  */
 function pointsOf(json, keep = null) {
   if (!isPlainObject(json) || !Array.isArray(json.points)) return null;
   const columns = Array.isArray(json.columns)
-    ? json.columns.map((c) => ({ key: String(c?.key ?? ""), label: typeof c?.label === "string" ? c.label : String(c?.key ?? "") }))
+    ? json.columns.map((c) => ({ key: String(c?.key ?? ""), label: typeof c?.label === "string" ? c.label : String(c?.key ?? ""), ...(c?.link === true ? { link: true } : {}) }))
     : [];
   const points = [];
   for (const p of json.points) {
@@ -27990,9 +28321,10 @@ function hitTest(drawn, px, py, radiusOf) {
 
 /**
  * The popup for one point (D19 rule 4): the style's label in bold, then `label: value` per column with a value.
+ * A `link` column is a link reading its label, in a new tab; a value that is no https address is left out.
  * Everything escaped.
  * @param {Array} point
- * @param {{key: string, label: string}[]} columns
+ * @param {{key: string, label: string, link: (boolean|undefined)}[]} columns
  * @param {{label: string}} style
  * @returns {string}
  */
@@ -28001,6 +28333,11 @@ function pointPopupHtml(point, columns, style) {
   columns.forEach((c, n) => {
     const v = point[n + 3];
     if (v === null || v === undefined || v === "" || lines.length >= POPUP_LINES_MAX) return;
+    if (c.link === true) {
+      const [l] = linksOf([{ url: v, label: c.label }]);
+      if (l) lines.push(`<a href="${escapeHtml$1(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml$1(l.label)}</a>`);
+      return;
+    }
     if (typeof v !== "string" && !Number.isFinite(v)) return;
     lines.push(`${escapeHtml$1(c.label)}: ${escapeHtml$1(String(v))}`);
   });
@@ -29207,7 +29544,7 @@ const MOTION_NAME = "Radar motion";
 const RADAR_PANE = "ltmcRadar";
 
 /** How often the service looks at the clock and the view. */
-const TICK_MS$3 = 30 * 1000;
+const TICK_MS$4 = 30 * 1000;
 
 /** A new frame waits at most this long for its tiles before it is shown anyway. */
 const SWAP_TIMEOUT_MS$2 = 30 * 1000;
@@ -29689,7 +30026,7 @@ class RadarOverlayService {
   _start() {
     if (this.disposed || this.on) return;
     this.on = true;
-    this.timer = this.setInterval(() => this._refresh(), TICK_MS$3);
+    this.timer = this.setInterval(() => this._refresh(), TICK_MS$4);
     this._refresh();
   }
 
@@ -30024,7 +30361,7 @@ const LIGHTNING_POLL_MS = 5 * 60 * 1000;
 const LIGHTNING_STALE_MS = 45 * 60 * 1000;
 
 /** How often the service looks at the clock. */
-const TICK_MS$2 = 30 * 1000;
+const TICK_MS$3 = 30 * 1000;
 
 /** A new frame waits at most this long for its tiles before it is shown anyway. */
 const SWAP_TIMEOUT_MS$1 = 30 * 1000;
@@ -30213,7 +30550,7 @@ class LightningOverlayService {
   _start() {
     if (this.disposed || this.on) return;
     this.on = true;
-    this.timer = this.setInterval(() => this._refresh(), TICK_MS$2);
+    this.timer = this.setInterval(() => this._refresh(), TICK_MS$3);
     this._refresh();
   }
 
@@ -30469,7 +30806,7 @@ const IODC_STALE_MS = 45 * 60 * 1000;
 const WORLD_STALE_MS = 7 * 60 * 60 * 1000;
 
 /** How often the service looks at the clock (and the theme). */
-const TICK_MS$1 = 30 * 1000;
+const TICK_MS$2 = 30 * 1000;
 
 /** A new frame waits at most this long for its tiles before it is shown anyway. */
 const SWAP_TIMEOUT_MS = 30 * 1000;
@@ -30969,7 +31306,7 @@ class CloudOverlayService {
     if (this.disposed || this.on) return;
     this.on = true;
     this.dark = !!this.isDark();
-    this.timer = this.setInterval(() => this._refresh(), TICK_MS$1);
+    this.timer = this.setInterval(() => this._refresh(), TICK_MS$2);
     this._refresh();
   }
 
@@ -31158,6 +31495,889 @@ class CloudOverlayService {
       Logger.error("[Clouds] cleanup", e);
     }
     this.disposed = true;
+  }
+}
+
+/**
+ * Santa's route: SAW's own, computed, not anybody's tracker. 500 stops in 226 countries and territories,
+ * each reached between 00:00 and 01:00 on its own clock on 25 December (the last zone a little later).
+ * Built by a script from Natural Earth's 1:10m populated places (public domain) and the IANA time zone database's
+ * offsets for 25 December 2026; one stop the file lacks, Kiritimati, was added by hand.
+ * Times are seconds after take-off, 10:00 UTC on 24 December, when midnight reaches the first time zone.
+ */
+
+/** Take-off, UTC: month (0-based), day, hour. */
+const TAKEOFF_UTC = Object.freeze([11, 24, 10]);
+/** Santa's home, where the flight starts and ends. */
+const HOME = Object.freeze(["North Pole", 84.5, 180]);
+/** Seconds from take-off to landing back home. */
+const LANDING_S = 92700;
+/** [name, latitude, longitude, arrives, leaves] */
+const STOPS = Object.freeze([
+  ["Kiritimati", 1.98, -157.47, 869, 899],
+  ["Chatham Islands", -44.03, -176.37, 3569, 3599],
+  ["Wanaka", -44.7, 169.14, 4210, 4240],
+  ["Christchurch", -43.54, 172.63, 4444, 4474],
+  ["Wellington", -41.3, 174.78, 4678, 4708],
+  ["Napier", -39.49, 176.93, 4895, 4925],
+  ["Auckland", -36.85, 174.76, 5150, 5180],
+  ["Nuku'alofa", -21.14, -175.22, 6195, 6225],
+  ["Neiafu", -18.65, -173.98, 6428, 6458],
+  ["Apia", -13.84, -171.74, 6797, 6827],
+  ["Atafu", -8.55, -172.5, 7169, 7199],
+  ["Suva", -18.13, 178.44, 8299, 8329],
+  ["Funafuti", -8.52, 179.22, 9166, 9196],
+  ["South Tarawa", 1.34, 173.02, 10187, 10217],
+  ["Majuro", 7.10, 171.38, 10769, 10799],
+  ["Palikir", 6.92, 158.15, 11017, 11047],
+  ["Arawa", -6.23, 155.57, 11268, 11298],
+  ["Honiara", -9.44, 159.95, 11397, 11427],
+  ["Port Vila", -17.73, 168.32, 11621, 11651],
+  ["Noumea", -22.26, 166.44, 11742, 11772],
+  ["Coffs Harbour", -30.31, 153.11, 12008, 12038],
+  ["Newcastle", -32.85, 151.82, 12097, 12127],
+  ["Canberra", -35.28, 149.13, 12193, 12223],
+  ["Mildura", -34.19, 142.15, 12329, 12359],
+  ["Melbourne", -37.82, 144.97, 12441, 12471],
+  ["Hobart", -42.85, 147.30, 12569, 12599],
+  ["Mount Gambier", -37.83, 140.77, 13111, 13141],
+  ["Adelaide", -34.93, 138.60, 13421, 13451],
+  ["Broken Hill", -31.95, 141.43, 13757, 13787],
+  ["Port Augusta", -32.49, 137.77, 14052, 14082],
+  ["Ceduna", -32.1, 133.66, 14369, 14399],
+  ["Brisbane", -27.45, 153.03, 14768, 14798],
+  ["Rockhampton", -23.36, 150.52, 14912, 14942],
+  ["Mackay", -21.14, 149.15, 15014, 15044],
+  ["Townsville", -19.25, 146.77, 15124, 15154],
+  ["Cairns", -16.89, 145.76, 15226, 15256],
+  ["Port Moresby", -9.46, 147.19, 15427, 15457],
+  ["Lae", -6.73, 146.99, 15533, 15563],
+  ["Mount Hagen", -5.86, 144.22, 15642, 15672],
+  ["Hagåtña", 13.47, 144.75, 16078, 16108],
+  ["Capitol Hill", 15.21, 145.75, 16169, 16199],
+  ["Darwin", -12.43, 130.85, 17341, 17371],
+  ["Katherine", -14.47, 132.27, 17496, 17526],
+  ["Tennant Creek", -19.65, 134.20, 17758, 17788],
+  ["Alice Springs", -23.7, 133.88, 17969, 17999],
+  ["Dili", -8.56, 125.58, 18370, 18400],
+  ["Ambon", -3.72, 128.20, 18534, 18564],
+  ["Ternate", 0.79, 127.36, 18680, 18710],
+  ["Sorong", -0.86, 131.28, 18818, 18848],
+  ["Merauke", -8.49, 140.40, 19112, 19142],
+  ["Jayapura", -2.53, 140.70, 19285, 19315],
+  ["Biak", -1.16, 136.05, 19436, 19466],
+  ["Melekeok", 7.49, 134.63, 19667, 19697],
+  ["Naha", 26.21, 127.67, 20123, 20153],
+  ["Kagoshima", 31.59, 130.56, 20296, 20326],
+  ["Hiroshima", 34.39, 132.44, 20413, 20443],
+  ["Osaka", 34.75, 135.46, 20516, 20546],
+  ["Tokyo", 35.69, 139.75, 20642, 20672],
+  ["Sendai", 38.29, 141.02, 20751, 20781],
+  ["Sapporo", 43.08, 141.34, 20901, 20931],
+  ["Chongjin", 41.78, 129.79, 21128, 21158],
+  ["Pyongyang", 39.02, 125.75, 21264, 21294],
+  ["Seoul", 37.57, 127.00, 21352, 21382],
+  ["Busan", 35.10, 129.01, 21464, 21494],
+  ["Jeju", 33.51, 126.52, 21569, 21599],
+  ["Shanghai", 31.22, 121.43, 21686, 21716],
+  ["Nanjing", 32.05, 118.78, 21767, 21797],
+  ["Zibo", 36.80, 118.05, 21882, 21912],
+  ["Dalian", 38.92, 121.63, 21979, 22009],
+  ["Shenyang", 41.81, 123.45, 22071, 22101],
+  ["Harbin", 45.75, 126.65, 22183, 22213],
+  ["Ulaanbaatar", 47.92, 106.91, 22426, 22456],
+  ["Ürümqi", 43.81, 87.57, 22676, 22706],
+  ["Beijing", 39.93, 116.39, 23036, 23066],
+  ["Taiyuan", 37.88, 112.54, 23134, 23164],
+  ["Zhengzhou", 34.76, 113.66, 23227, 23257],
+  ["Xi'an", 34.28, 108.89, 23330, 23360],
+  ["Chongqing", 29.57, 106.59, 23450, 23480],
+  ["Chengdu", 30.67, 104.07, 23531, 23561],
+  ["Kunming", 25.07, 102.68, 23660, 23690],
+  ["Hechi", 24.70, 108.08, 23777, 23807],
+  ["Changsha", 28.20, 112.97, 23904, 23934],
+  ["Wuhan", 30.58, 114.27, 23988, 24018],
+  ["Macau", 22.20, 113.55, 24155, 24185],
+  ["Hong Kong", 22.31, 114.18, 24210, 24240],
+  ["Zhangzhou", 24.52, 117.67, 24312, 24342],
+  ["Taipei", 25.04, 121.57, 24409, 24439],
+  ["Kaohsiung", 22.63, 120.27, 24494, 24524],
+  ["Manila", 14.61, 120.98, 24656, 24686],
+  ["Bandar Seri Begawan", 4.88, 114.93, 24868, 24898],
+  ["Singapore", 1.29, 103.85, 25082, 25112],
+  ["Kuala Lumpur", 3.17, 101.70, 25169, 25199],
+  ["Medan", 3.58, 98.65, 25282, 25312],
+  ["Padang", -0.96, 100.36, 25429, 25459],
+  ["Palembang", -2.98, 104.75, 25575, 25605],
+  ["Jakarta", -6.17, 106.83, 25702, 25732],
+  ["Cilacap", -7.72, 109.02, 25806, 25836],
+  ["Surabaya", -7.25, 112.75, 25931, 25961],
+  ["Phnom Penh", 11.55, 104.91, 26383, 26413],
+  ["Bangkok", 13.75, 100.51, 26530, 26560],
+  ["Vientiane", 17.97, 102.60, 26673, 26703],
+  ["Hanoi", 21.04, 105.85, 26810, 26840],
+  ["Da Nang", 16.06, 108.25, 26969, 26999],
+  ["Myeik", 12.45, 98.61, 27461, 27491],
+  ["Yangon", 16.79, 96.16, 27741, 27771],
+  ["Loikaw", 19.66, 97.21, 27943, 27973],
+  ["Sittwe", 20.14, 92.88, 28188, 28218],
+  ["Hakha", 22.65, 93.62, 28371, 28401],
+  ["Mandalay", 21.97, 96.08, 28545, 28575],
+  ["Myitkyina", 25.36, 97.39, 28769, 28799],
+  ["Dhaka", 23.73, 90.41, 28947, 28977],
+  ["Thimphu", 27.47, 89.64, 29071, 29101],
+  ["Karakol", 42.49, 78.38, 29461, 29491],
+  ["Bishkek", 42.88, 74.58, 29566, 29596],
+  ["Osh", 40.54, 72.79, 29669, 29699],
+  ["Dhangadhi", 28.69, 80.59, 30202, 30232],
+  ["Kathmandu", 27.72, 85.31, 30417, 30447],
+  ["Ilam", 26.91, 87.93, 30569, 30599],
+  ["Kolkata", 22.50, 88.32, 30708, 30738],
+  ["Patna", 25.63, 85.13, 30843, 30873],
+  ["Kanpur", 26.46, 80.32, 30980, 31010],
+  ["New Delhi", 28.60, 77.20, 31100, 31130],
+  ["Ludhiana", 30.93, 75.87, 31202, 31232],
+  ["Indore", 22.72, 75.86, 31414, 31444],
+  ["Ahmedabad", 23.03, 72.58, 31525, 31555],
+  ["Mumbai", 19.02, 72.86, 31655, 31685],
+  ["Nagpur", 21.17, 79.09, 31828, 31858],
+  ["Hyderabad", 17.40, 78.48, 31954, 31984],
+  ["Bengaluru", 12.97, 77.56, 32094, 32124],
+  ["Chennai", 13.09, 80.28, 32197, 32227],
+  ["Colombo", 6.93, 79.86, 32369, 32399],
+  ["Malé", 4.17, 73.50, 32532, 32562],
+  ["Karachi", 24.87, 66.99, 32937, 32967],
+  ["Multan", 30.20, 71.45, 33095, 33125],
+  ["Lahore", 31.56, 74.35, 33189, 33219],
+  ["Islamabad", 33.70, 73.16, 33276, 33306],
+  ["Dushanbe", 38.56, 68.77, 33423, 33453],
+  ["Tashkent", 41.31, 69.29, 33517, 33547],
+  ["Almaty", 43.33, 76.91, 33664, 33694],
+  ["Astana", 51.18, 71.43, 33855, 33885],
+  ["Ashgabat", 37.95, 58.38, 34169, 34199],
+  ["Herat", 34.33, 62.17, 34502, 34532],
+  ["Chaghcharan", 34.52, 65.25, 34721, 34751],
+  ["Mazar-i-Sharif", 36.70, 67.10, 34945, 34975],
+  ["Fayzabad", 37.13, 70.58, 35177, 35207],
+  ["Kabul", 34.52, 69.18, 35411, 35441],
+  ["Kandahar", 31.61, 65.69, 35712, 35742],
+  ["Zaranj", 31.11, 61.89, 35969, 35999],
+  ["Baku", 40.40, 49.86, 36224, 36254],
+  ["Tbilisi", 41.73, 44.79, 36333, 36363],
+  ["Batumi", 41.60, 41.63, 36416, 36446],
+  ["Yerevan", 40.18, 44.51, 36503, 36533],
+  ["Abu Dhabi", 24.47, 54.37, 36824, 36854],
+  ["Muscat", 23.61, 58.59, 36932, 36962],
+  ["Salalah", 17.03, 54.09, 37099, 37129],
+  ["Victoria", -4.62, 55.45, 37480, 37510],
+  ["Port Louis", -20.17, 57.50, 37769, 37799],
+  ["Bandar Abbas", 27.20, 56.27, 38471, 38501],
+  ["Kerman", 30.30, 57.08, 38560, 38590],
+  ["Zahedan", 29.50, 60.83, 38651, 38681],
+  ["Birjand", 32.88, 59.22, 38746, 38776],
+  ["Mashhad", 36.27, 59.57, 38838, 38868],
+  ["Gorgan", 36.83, 54.48, 38940, 38970],
+  ["Tehran", 35.67, 51.42, 39023, 39053],
+  ["Tabriz", 38.09, 46.30, 39134, 39164],
+  ["Kermanshah", 34.38, 47.06, 39231, 39261],
+  ["Ahwaz", 31.28, 48.72, 39323, 39353],
+  ["Isfahan", 32.70, 51.70, 39408, 39438],
+  ["Yazd", 31.92, 54.37, 39486, 39516],
+  ["Shiraz", 29.63, 52.57, 39569, 39599],
+  ["Manama", 26.24, 50.58, 39677, 39707],
+  ["Doha", 25.29, 51.53, 39744, 39774],
+  ["Riyadh", 24.64, 46.77, 39860, 39890],
+  ["Kuwait City", 29.37, 47.98, 39983, 40013],
+  ["Baghdad", 33.34, 44.39, 40109, 40139],
+  ["Mosul", 36.35, 43.14, 40205, 40235],
+  ["Minsk", 53.90, 27.56, 40576, 40606],
+  ["Istanbul", 41.11, 29.01, 40825, 40855],
+  ["İzmir", 38.44, 27.15, 40920, 40950],
+  ["Ankara", 39.93, 32.86, 41040, 41070],
+  ["Aleppo", 36.23, 37.17, 41166, 41196],
+  ["Damascus", 33.50, 36.30, 41257, 41287],
+  ["Amman", 31.95, 35.93, 41329, 41359],
+  ["Jeddah", 21.52, 39.22, 41546, 41576],
+  ["Asmara", 15.33, 38.93, 41690, 41720],
+  ["Sanaa", 15.36, 44.20, 41817, 41847],
+  ["Djibouti", 11.60, 43.15, 41926, 41956],
+  ["Hargeisa", 9.56, 44.07, 42007, 42037],
+  ["Addis Ababa", 9.04, 38.70, 42138, 42168],
+  ["Mogadishu", 2.07, 45.36, 42336, 42366],
+  ["Kampala", 0.32, 32.58, 42586, 42616],
+  ["Nairobi", -1.28, 36.81, 42704, 42734],
+  ["Dar es Salaam", -6.8, 39.27, 42846, 42876],
+  ["Moroni", -11.7, 43.24, 42992, 43022],
+  ["Antananarivo", -18.91, 47.51, 43169, 43199],
+  ["Lilongwe", -13.98, 33.78, 43351, 43366],
+  ["Lusaka", -15.41, 28.28, 43431, 43446],
+  ["Harare", -17.82, 31.04, 43492, 43507],
+  ["Maputo", -25.95, 32.59, 43600, 43615],
+  ["Mbabane", -26.32, 31.13, 43639, 43654],
+  ["Maseru", -29.32, 27.48, 43709, 43723],
+  ["Johannesburg", -26.17, 28.03, 43766, 43781],
+  ["Gaborone", -24.65, 25.91, 43816, 43831],
+  ["Windhoek", -22.57, 17.08, 43925, 43939],
+  ["Bujumbura", -3.38, 29.36, 44175, 44190],
+  ["Kigali", -1.95, 30.06, 44216, 44231],
+  ["Juba", 4.83, 31.58, 44311, 44326],
+  ["Khartoum", 15.59, 32.53, 44444, 44459],
+  ["Cairo", 30.05, 31.25, 44615, 44629],
+  ["Gaza City", 31.53, 34.45, 44671, 44686],
+  ["Tel Aviv", 32.08, 34.77, 44703, 44718],
+  ["Beirut", 33.87, 35.51, 44747, 44762],
+  ["Famagusta", 35.13, 33.95, 44791, 44805],
+  ["Nicosia", 35.17, 33.37, 44821, 44836],
+  ["Melitopol", 46.84, 35.38, 44964, 44978],
+  ["Mariupol", 47.10, 37.56, 45004, 45019],
+  ["Donetsk", 48.00, 37.83, 45039, 45054],
+  ["Horlivka", 48.30, 38.05, 45068, 45083],
+  ["Luhansk", 48.57, 39.33, 45102, 45117],
+  ["Kramatorsk", 48.72, 37.53, 45140, 45154],
+  ["Kharkiv", 50.00, 36.25, 45180, 45195],
+  ["Sumy", 50.92, 34.78, 45219, 45234],
+  ["Tallinn", 59.43, 24.73, 45347, 45361],
+  ["Helsinki", 60.18, 24.93, 45380, 45394],
+  ["Mariehamn", 60.10, 19.95, 45430, 45445],
+  ["Riga", 56.95, 24.10, 45493, 45508],
+  ["Vilnius", 54.68, 25.32, 45543, 45557],
+  ["Rivne", 50.62, 26.25, 45609, 45624],
+  ["Lutsk", 50.75, 25.33, 45640, 45655],
+  ["Lviv", 49.83, 24.03, 45678, 45693],
+  ["Uzhhorod", 48.63, 22.25, 45720, 45735],
+  ["Ivano-Frankivsk", 48.93, 24.71, 45762, 45777],
+  ["Chernivtsi", 48.31, 25.92, 45798, 45813],
+  ["Ternopil", 49.54, 25.58, 45836, 45851],
+  ["Khmelnytskyi", 49.42, 27.00, 45871, 45886],
+  ["Vinnytsia", 49.23, 28.48, 45906, 45921],
+  ["Zhytomyr", 50.25, 28.66, 45942, 45957],
+  ["Bila Tserkva", 49.77, 30.13, 45978, 45993],
+  ["Kyiv", 50.44, 30.51, 46010, 46025],
+  ["Chernihiv", 51.50, 31.30, 46048, 46062],
+  ["Cherkasy", 49.43, 32.07, 46094, 46109],
+  ["Kropyvnytskyi", 48.50, 32.26, 46129, 46144],
+  ["Kremenchuk", 49.08, 33.43, 46164, 46179],
+  ["Poltava", 49.57, 34.57, 46199, 46214],
+  ["Dnipro", 48.48, 35.00, 46236, 46250],
+  ["Zaporizhzhia", 47.86, 35.17, 46267, 46282],
+  ["Nikopol", 47.57, 34.41, 46299, 46314],
+  ["Kryvyi Rih", 47.93, 33.34, 46332, 46347],
+  ["Kherson", 46.63, 32.60, 46372, 46386],
+  ["Mykolaiv", 46.97, 31.98, 46403, 46417],
+  ["Odesa", 46.49, 30.71, 46438, 46453],
+  ["Chișinău", 47.01, 28.86, 46477, 46492],
+  ["Bucharest", 44.44, 26.10, 46535, 46549],
+  ["Sofia", 42.69, 23.31, 46587, 46602],
+  ["Athens", 37.99, 23.73, 46659, 46674],
+  ["Tripoli", 32.89, 13.18, 46784, 46799],
+  ["N'Djamena", 12.12, 15.05, 47021, 47040],
+  ["Bangui", 4.37, 18.56, 47136, 47156],
+  ["Brazzaville", -4.26, 15.28, 47259, 47279],
+  ["Kinshasa", -4.33, 15.31, 47290, 47309],
+  ["Luanda", -8.84, 13.23, 47370, 47389],
+  ["Libreville", 0.39, 9.46, 47501, 47520],
+  ["Yaoundé", 3.87, 11.51, 47571, 47590],
+  ["Malabo", 3.75, 8.78, 47629, 47648],
+  ["Lagos", 6.45, 3.39, 47719, 47738],
+  ["Cotonou", 6.40, 2.52, 47758, 47777],
+  ["Niamey", 13.52, 2.11, 47860, 47879],
+  ["Bir Lehlou", 26.12, -9.65, 48059, 48078],
+  ["Rabat", 34.03, -6.84, 48172, 48191],
+  ["Gibraltar", 36.13, -5.38, 48226, 48246],
+  ["Madrid", 40.40, -3.69, 48302, 48321],
+  ["Algiers", 36.77, 3.05, 48396, 48415],
+  ["Tunis", 36.80, 10.18, 48484, 48503],
+  ["Valletta", 35.90, 14.51, 48550, 48569],
+  ["Rome", 41.90, 12.48, 48642, 48662],
+  ["Vatican City", 41.90, 12.45, 48673, 48692],
+  ["Monaco", 43.74, 7.41, 48744, 48763],
+  ["Andorra la Vella", 42.50, 1.52, 48819, 48838],
+  ["Paris", 48.87, 2.33, 48914, 48933],
+  ["Brussels", 50.84, 4.33, 48967, 48987],
+  ["The Hague", 52.08, 4.27, 49010, 49029],
+  ["Luxembourg", 49.61, 6.13, 49068, 49087],
+  ["Bern", 46.92, 7.47, 49126, 49145],
+  ["Vaduz", 47.13, 9.52, 49170, 49190],
+  ["San Marino", 43.94, 12.44, 49239, 49258],
+  ["Ljubljana", 46.06, 14.51, 49295, 49314],
+  ["Zagreb", 45.80, 16.00, 49335, 49355],
+  ["Sarajevo", 43.85, 18.38, 49391, 49411],
+  ["Podgorica", 42.47, 19.27, 49437, 49456],
+  ["Tirana", 41.33, 19.82, 49479, 49498],
+  ["Skopje", 42.00, 21.43, 49523, 49542],
+  ["Pristina", 42.67, 21.17, 49560, 49579],
+  ["Belgrade", 44.82, 20.47, 49612, 49631],
+  ["Budapest", 47.50, 19.08, 49671, 49690],
+  ["Bratislava", 48.15, 17.12, 49716, 49735],
+  ["Vienna", 48.20, 16.36, 49751, 49770],
+  ["Prague", 50.09, 14.46, 49804, 49823],
+  ["Warsaw", 52.25, 21.00, 49880, 49900],
+  ["Berlin", 52.52, 13.40, 49957, 49976],
+  ["Copenhagen", 55.68, 12.56, 50019, 50039],
+  ["Stockholm", 59.35, 18.10, 50097, 50116],
+  ["Oslo", 59.92, 10.75, 50165, 50184],
+  ["Longyearbyen", 78.22, 15.55, 50380, 50399],
+  ["Reykjavík", 64.15, -21.95, 50732, 50762],
+  ["Tórshavn", 62.03, -6.82, 50906, 50936],
+  ["Douglas", 54.15, -4.48, 51095, 51125],
+  ["Dublin", 53.34, -6.25, 51167, 51197],
+  ["London", 51.50, -0.12, 51289, 51319],
+  ["Plymouth", 50.39, -4.16, 51386, 51416],
+  ["Porto", 41.15, -8.62, 51606, 51636],
+  ["Lisbon", 38.72, -9.15, 51698, 51728],
+  ["Funchal", 32.65, -16.88, 51900, 51930],
+  ["Las Palmas de Gran Canaria", 28.10, -15.43, 52031, 52061],
+  ["Nouakchott", 18.09, -15.98, 52255, 52285],
+  ["Dakar", 14.72, -17.48, 52368, 52398],
+  ["Banjul", 13.45, -16.59, 52444, 52474],
+  ["Bissau", 11.87, -15.6, 52526, 52556],
+  ["Conakry", 9.53, -13.68, 52627, 52657],
+  ["Freetown", 8.47, -13.24, 52696, 52726],
+  ["Monrovia", 6.31, -10.8, 52802, 52832],
+  ["San Pédro", 4.77, -6.64, 52928, 52958],
+  ["Abidjan", 5.32, -4.04, 53023, 53053],
+  ["Bouaké", 7.69, -5.03, 53117, 53147],
+  ["Bamako", 12.65, -8, 53267, 53297],
+  ["Bobo Dioulasso", 11.18, -4.29, 53384, 53414],
+  ["Ouagadougou", 12.37, -1.53, 53485, 53515],
+  ["Tamale", 9.40, -0.84, 53587, 53617],
+  ["Accra", 5.55, -0.22, 53704, 53734],
+  ["Lomé", 6.13, 1.22, 53780, 53810],
+  ["São Tomé", 0.33, 6.73, 53969, 53999],
+  ["Praia", 14.92, -23.52, 55886, 55916],
+  ["Mindelo", 16.88, -25, 56108, 56138],
+  ["Ponta Delgada", 37.75, -25.67, 57344, 57374],
+  ["Horta", 38.53, -28.64, 57569, 57599],
+  ["Tasiilaq", 65.60, -37.63, 58159, 58189],
+  ["Upernavik", 72.71, -56.14, 58398, 58428],
+  ["Ilulissat", 69.22, -51.1, 58525, 58555],
+  ["Sisimiut", 66.95, -53.67, 58624, 58654],
+  ["Nuuk", 64.20, -51.73, 58731, 58761],
+  ["Qaqortoq", 60.73, -46.04, 58867, 58897],
+  ["Grytviken", -54.28, -36.51, 61169, 61199],
+  ["Stanley", -51.7, -57.85, 61322, 61352],
+  ["Buenos Aires", -34.6, -58.4, 61508, 61538],
+  ["Montevideo", -34.86, -56.17, 61564, 61594],
+  ["Porto Alegre", -30.05, -51.2, 61658, 61688],
+  ["Asunción", -25.29, -57.64, 61761, 61791],
+  ["São Paulo", -23.56, -46.63, 61888, 61918],
+  ["Rio de Janeiro", -22.92, -43.23, 61955, 61985],
+  ["Belo Horizonte", -19.91, -43.92, 62021, 62051],
+  ["Brasília", -15.78, -47.92, 62109, 62139],
+  ["Recife", -8.07, -34.92, 62276, 62306],
+  ["Fortaleza", -3.75, -38.58, 62364, 62394],
+  ["Paramaribo", 5.84, -55.17, 62568, 62598],
+  ["Santiago", -33.45, -70.67, 62969, 62999],
+  ["St. John's", 47.58, -52.68, 64644, 64674],
+  ["Corner Brook", 48.95, -57.93, 64769, 64799],
+  ["Halifax", 44.65, -63.6, 64924, 64954],
+  ["Hamilton", 32.29, -64.78, 65198, 65228],
+  ["Saint John's", 17.12, -61.85, 65527, 65557],
+  ["Basseterre", 17.30, -62.72, 65592, 65622],
+  ["Christiansted", 17.75, -64.75, 65677, 65707],
+  ["San Juan", 18.44, -66.13, 65754, 65784],
+  ["Santo Domingo", 18.47, -69.9, 65868, 65898],
+  ["Oranjestad", 12.53, -70.03, 66025, 66055],
+  ["Maracaibo", 10.73, -71.66, 66118, 66148],
+  ["San Cristóbal", 7.77, -72.25, 66222, 66252],
+  ["Willemstad", 12.20, -69.02, 66371, 66401],
+  ["Caracas", 10.50, -66.92, 66469, 66499],
+  ["Cumaná", 10.45, -64.18, 66567, 66597],
+  ["Ciudad Guayana", 8.37, -62.62, 66663, 66693],
+  ["Port of Spain", 10.65, -61.52, 66759, 66789],
+  ["St. George's", 12.05, -61.74, 66834, 66864],
+  ["Kingstown", 13.15, -61.21, 66905, 66935],
+  ["Castries", 14.00, -61, 66971, 67001],
+  ["Roseau", 15.30, -61.39, 67045, 67075],
+  ["Bridgetown", 13.10, -59.62, 67145, 67175],
+  ["Georgetown", 6.80, -58.17, 67311, 67341],
+  ["Manaus", -3.1, -60, 67543, 67573],
+  ["Natal", -6.98, -60.27, 67663, 67693],
+  ["Cuiabá", -15.57, -56.09, 67885, 67915],
+  ["Campo Grande", -20.45, -54.62, 68027, 68057],
+  ["Santa Cruz de la Sierra", -17.75, -63.23, 68231, 68261],
+  ["La Paz", -16.5, -68.15, 68369, 68399],
+  ["Lima", -12.05, -77.05, 68602, 68632],
+  ["Guayaquil", -2.22, -79.92, 68843, 68873],
+  ["Quito", -0.21, -78.5, 68940, 68970],
+  ["Cali", 3.40, -76.5, 69067, 69097],
+  ["Bogotá", 4.60, -74.09, 69168, 69198],
+  ["Bucaramanga", 7.13, -73.13, 69268, 69298],
+  ["Barranquilla", 10.96, -74.8, 69397, 69427],
+  ["Panama City", 8.97, -79.53, 69542, 69572],
+  ["Kingston", 17.98, -76.77, 69768, 69798],
+  ["Port-au-Prince", 18.54, -72.34, 69897, 69927],
+  ["Cockburn Town", 21.47, -71.14, 70006, 70036],
+  ["Nassau", 25.08, -77.35, 70183, 70213],
+  ["George Town", 19.28, -81.33, 70362, 70392],
+  ["Havana", 23.13, -82.37, 70486, 70516],
+  ["Miami", 25.79, -80.23, 70598, 70628],
+  ["Tampa", 27.95, -82.46, 70703, 70733],
+  ["Jacksonville", 30.33, -81.67, 70800, 70830],
+  ["Atlanta", 33.83, -84.4, 70929, 70959],
+  ["Raleigh", 35.82, -78.64, 71075, 71105],
+  ["Washington", 38.90, -77.01, 71187, 71217],
+  ["New York City", 40.75, -73.98, 71293, 71323],
+  ["Boston", 42.33, -71.07, 71394, 71424],
+  ["Ottawa", 45.42, -75.7, 71529, 71559],
+  ["Toronto", 43.70, -79.42, 71638, 71668],
+  ["Pittsburgh", 40.43, -80, 71750, 71780],
+  ["Detroit", 42.33, -83.08, 71856, 71886],
+  ["Cincinnati", 39.16, -84.46, 71969, 71999],
+  ["Chicago", 41.88, -87.63, 72098, 72128],
+  ["Minneapolis", 44.98, -93.25, 72258, 72288],
+  ["Omaha", 41.24, -96.01, 72399, 72429],
+  ["Kansas City", 39.11, -94.61, 72501, 72531],
+  ["St. Louis", 38.64, -90.24, 72625, 72655],
+  ["Nashville", 36.17, -86.78, 72755, 72785],
+  ["Birmingham", 33.53, -86.82, 72863, 72893],
+  ["Memphis", 35.12, -90, 72979, 73009],
+  ["Tulsa", 36.12, -95.93, 73135, 73165],
+  ["Dallas", 32.82, -96.84, 73258, 73288],
+  ["Houston", 29.82, -95.34, 73378, 73408],
+  ["San Antonio", 29.49, -98.51, 73489, 73519],
+  ["Chihuahua", 28.65, -106.09, 73681, 73711],
+  ["Torreón", 25.57, -103.42, 73814, 73844],
+  ["Monterrey", 25.67, -100.33, 73925, 73955],
+  ["San Luis Potosí", 22.17, -101, 74051, 74081],
+  ["Guadalajara", 20.67, -103.33, 74159, 74189],
+  ["Mexico City", 19.44, -99.13, 74298, 74328],
+  ["Ciudad Madero", 22.30, -97.87, 74415, 74445],
+  ["New Orleans", 30.00, -90.04, 74685, 74715],
+  ["Mérida", 20.97, -89.62, 74926, 74956],
+  ["Belmopan", 17.25, -88.77, 75058, 75088],
+  ["Guatemala City", 14.62, -90.53, 75176, 75206],
+  ["San Salvador", 13.71, -89.2, 75261, 75291],
+  ["Tegucigalpa", 14.10, -87.22, 75355, 75385],
+  ["Managua", 12.15, -86.27, 75452, 75482],
+  ["San José", 9.94, -84.09, 75569, 75599],
+  ["Tepic", 21.51, -104.88, 76059, 76089],
+  ["Culiacán", 24.83, -107.38, 76187, 76217],
+  ["La Paz", 24.14, -110.32, 76290, 76320],
+  ["Navojoa", 27.08, -109.45, 76398, 76428],
+  ["Hermosillo", 29.10, -110.95, 76495, 76525],
+  ["Agua Prieta", 31.32, -109.56, 76593, 76623],
+  ["Ciudad Juárez", 31.69, -106.49, 76694, 76724],
+  ["Roswell", 33.39, -104.52, 76790, 76820],
+  ["Albuquerque", 35.10, -106.64, 76887, 76917],
+  ["Phoenix", 33.54, -112.07, 77027, 77057],
+  ["St. George", 37.10, -113.58, 77150, 77180],
+  ["Grand Junction", 39.09, -108.55, 77284, 77314],
+  ["Denver", 39.74, -104.99, 77389, 77419],
+  ["Casper", 42.87, -106.31, 77502, 77532],
+  ["Rapid City", 44.08, -103.23, 77601, 77631],
+  ["Billings", 45.79, -108.54, 77730, 77760],
+  ["Idaho Falls", 43.47, -112.03, 77845, 77875],
+  ["Salt Lake City", 40.78, -111.93, 77946, 77976],
+  ["Boise", 43.61, -116.23, 78078, 78108],
+  ["Missoula", 46.87, -113.99, 78197, 78227],
+  ["Medicine Hat", 50.03, -110.68, 78321, 78351],
+  ["Calgary", 51.08, -114.08, 78417, 78447],
+  ["Edmonton", 53.55, -113.5, 78515, 78545],
+  ["Grande Prairie", 55.17, -118.8, 78632, 78662],
+  ["Fort McMurray", 56.73, -111.38, 78767, 78797],
+  ["Yellowknife", 62.44, -114.4, 78930, 78960],
+  ["Whitehorse", 60.72, -135.05, 79169, 79199],
+  ["Terrace", 54.50, -128.58, 79516, 79546],
+  ["Bella Bella", 52.15, -128.12, 79679, 79709],
+  ["Campbell River", 50.02, -125.25, 79858, 79888],
+  ["Prince George", 53.92, -122.77, 80091, 80121],
+  ["Kelowna", 49.90, -119.48, 80336, 80366],
+  ["Seattle", 47.57, -122.34, 80523, 80553],
+  ["Spokane", 47.67, -117.42, 80722, 80752],
+  ["La Grande", 45.32, -118.09, 80886, 80916],
+  ["Eugene", 44.05, -123.1, 81104, 81134],
+  ["Eureka", 40.80, -124.15, 81304, 81334],
+  ["San Francisco", 37.77, -122.42, 81503, 81533],
+  ["Fresno", 36.75, -119.77, 81665, 81695],
+  ["Reno", 39.53, -119.82, 81844, 81874],
+  ["Elko", 40.83, -115.76, 82045, 82075],
+  ["Tonopah", 38.07, -117.23, 82232, 82262],
+  ["Las Vegas", 36.21, -115.22, 82398, 82428],
+  ["Los Angeles", 33.99, -118.18, 82596, 82626],
+  ["Mexicali", 32.65, -115.48, 82769, 82799],
+  ["Ketchikan", 55.36, -131.66, 83740, 83770],
+  ["Juneau", 58.31, -134.42, 83926, 83956],
+  ["Fairbanks", 64.84, -147.71, 84316, 84346],
+  ["Prudhoe Bay", 70.29, -148.67, 84579, 84609],
+  ["Utqiagvik", 71.29, -156.79, 84749, 84779],
+  ["Kotzebue", 66.90, -162.6, 84989, 85019],
+  ["Nome", 64.51, -165.41, 85152, 85182],
+  ["Anchorage", 61.22, -149.9, 85497, 85527],
+  ["Kodiak", 57.79, -152.41, 85695, 85725],
+  ["Dillingham", 59.06, -158.48, 85885, 85915],
+  ["Bethel", 60.79, -161.76, 86038, 86068],
+  ["Unalaska", 53.87, -166.53, 86369, 86399],
+  ["Honolulu", 21.31, -157.86, 87748, 87778],
+  ["Hilo", 19.70, -155.09, 87940, 87970],
+  ["Papeete", -17.53, -149.57, 89491, 89521],
+  ["Avarua", -21.2, -159.79, 89969, 89999],
+  ["Alofi", -19.07, -169.91, 91124, 91154],
+  ["Pago Pago", -14.28, -170.71, 91769, 91799],
+]);
+
+/**
+ * Where Santa is: a pure function of the clock, so every card in the world shows him in the same place. No feed, no
+ * network, no state. The route repeats every year from 10:00 UTC on 24 December (santaRoute.js).
+ */
+
+const RAD = Math.PI / 180;
+/** The steepest the team climbs or dives on the map, degrees. */
+const MAX_TILT_DEG = 25;
+/** How long he takes to climb to his full height, and to come down from it, seconds (a quarter of a shorter leg). */
+const CLIMB_S = 15;
+
+/**
+ * This year's flight.
+ * @param {number} now ms since the epoch
+ * @returns {{takeoff: number, landing: number}} ms since the epoch
+ */
+function flightOf(now) {
+  const [month, day, hour] = TAKEOFF_UTC;
+  const takeoff = Date.UTC(new Date(now).getUTCFullYear(), month, day, hour);
+  return { takeoff, landing: takeoff + LANDING_S * 1000 };
+}
+
+/**
+ * @param {number} now ms since the epoch
+ * @returns {boolean} whether he is out
+ */
+function isFlying(now) {
+  const { takeoff, landing } = flightOf(now);
+  return now >= takeoff && now < landing;
+}
+
+/**
+ * A point on the great circle from a to b. It crosses the date line and the pole as the globe does.
+ * @param {number[]} a latitude, longitude
+ * @param {number[]} b latitude, longitude
+ * @param {number} f 0 at a, 1 at b
+ * @returns {number[]} latitude, longitude in [-180, 180]
+ */
+function along(a, b, f) {
+  const vec = ([lat, lng]) => [Math.cos(lat * RAD) * Math.cos(lng * RAD), Math.cos(lat * RAD) * Math.sin(lng * RAD), Math.sin(lat * RAD)];
+  const p = vec(a), q = vec(b);
+  const w = Math.acos(Math.min(1, Math.max(-1, p[0] * q[0] + p[1] * q[1] + p[2] * q[2])));
+  if (w < 1e-9) return [a[0], a[1]];
+  const s = Math.sin((1 - f) * w) / Math.sin(w), t = Math.sin(f * w) / Math.sin(w);
+  const [x, y, z] = [0, 1, 2].map((i) => s * p[i] + t * q[i]);
+  return [Math.atan2(z, Math.hypot(x, y)) / RAD, Math.atan2(y, x) / RAD];
+}
+
+/**
+ * @param {number[]} a latitude, longitude
+ * @param {number[]} b latitude, longitude
+ * @returns {number} the first bearing from a to b, radians clockwise from north
+ */
+function bearing(a, b) {
+  const dl = (b[1] - a[1]) * RAD;
+  return Math.atan2(
+    Math.sin(dl) * Math.cos(b[0] * RAD),
+    Math.cos(a[0] * RAD) * Math.sin(b[0] * RAD) - Math.sin(a[0] * RAD) * Math.cos(b[0] * RAD) * Math.cos(dl),
+  );
+}
+
+/** Every stop, home at both ends: [name, latitude, longitude, arrives, leaves]. */
+const LEGS = [[...HOME, 0, 0], ...STOPS, [...HOME, LANDING_S, LANDING_S]];
+
+/**
+ * @param {number} now ms since the epoch
+ * @returns {{lat: number, lng: number, west: boolean, tilt: number, stopped: boolean, high: number, last: string, next: string, arrives: number, home: boolean}|null}
+ *   null while he is not out. `tilt` is degrees nose-down; `high` 0 on a roof to 1 at his full height; `arrives` the next stop's time in ms; `home` that it is home
+ */
+function santaAt(now) {
+  if (!isFlying(now)) return null;
+  const { takeoff } = flightOf(now);
+  const t = (now - takeoff) / 1000;
+  // The last stop he has reached.
+  let lo = 0, hi = LEGS.length - 2;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (LEGS[mid][3] <= t) lo = mid; else hi = mid - 1;
+  }
+  const from = LEGS[lo], to = LEGS[lo + 1];
+  const a = [from[1], from[2]], b = [to[1], to[2]];
+  const stopped = t < from[4];
+  const share = stopped ? 0 : (t - from[4]) / (to[3] - from[4]);
+  const f = share * share * (3 - 2 * share); // gentle away from a roof and onto the next
+  const at = stopped ? a : along(a, b, f);
+  const course = stopped || f > 0.999 ? bearing(a, b) : bearing(at, b);
+  const climb = Math.min(CLIMB_S, (to[3] - from[4]) / 4);
+  const up = stopped ? 0 : Math.min(1, (t - from[4]) / climb, (to[3] - t) / climb);
+  // At a stop the team already looks the way it will leave. One facing a leg: he never flips in mid-air.
+  const west = Math.sin(bearing(a, b)) < 0;
+  const down = Math.atan2(-Math.cos(course), Math.abs(Math.sin(course))) / RAD;
+  return {
+    lat: at[0], lng: at[1], west, stopped,
+    tilt: stopped ? 0 : Math.min(MAX_TILT_DEG, Math.max(-MAX_TILT_DEG, down)),
+    high: up * up * (3 - 2 * up),
+    last: from[0], next: to[0], arrives: takeoff + to[3] * 1000, home: lo + 1 === LEGS.length - 1,
+  };
+}
+
+/**
+ * Santa's sleigh, nine reindeer and Rudolph's red nose in the lead: SAW's own drawing, facing east. The west picture is the
+ * same drawing mirrored (SantaOverlayService). The nose and its glow have classes of their own, so they can blink.
+ */
+
+/** The drawing's box: x, y, width, height. */
+const ART_BOX = Object.freeze([-4, -8, 320, 86]);
+/** The point of the drawing that sits on Santa's position: the middle of the sleigh. */
+const ART_ANCHOR = Object.freeze([44, 40]);
+
+/** The picture. */
+const SANTA_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -8 320 86" aria-hidden="true" focusable="false"><defs>'
+  + '<radialGradient id="ltmcSantaGlow"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".95"/>'
+  + '<stop offset=".45" stop-color="#ff2a2a" stop-opacity=".4"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient></defs>'
+  + '<circle class="ltmc-santa-glow" cx="306" cy="29.3" r="15" fill="url(#ltmcSantaGlow)"/>'
+  + '<g><g><path d="M8 66 Q2 66 4 60 M8 66 L74 66 Q86 66 86 55 Q86 50 81 51" fill="none" stroke="#e0a21a" stroke-width="3" stroke-linecap="round"/><path d="M22 58 L20 66 M60 58 L62 66" stroke="#e0a21a" stroke-width="2.6"/><path d="M9 33 Q2 14 20 12 Q30 11 33 20 Q38 31 34 40 L10 42z" fill="#7a4a24"/><path d="M19 13 q-3 -5 1 -6 q3 2 6 -1 q3 3 0 7z" fill="#7a4a24"/><path d="M17 13 L27 12.4" stroke="#ffc72c" stroke-width="2"/><rect x="25" y="20" width="10" height="13" fill="#1f8a4c"/><path d="M30 20 V33 M25 25.6 H35" stroke="#ffc72c" stroke-width="1.7"/><path d="M43 41 Q41 26 50 24 Q61 23 62 34 L62 44 L44 46z" fill="#c8102e"/><path d="M57 30 Q65 31 72 34" stroke="#c8102e" stroke-width="5.4" stroke-linecap="round" fill="none"/><path d="M69.4 31.4 L68.4 36.6" stroke="#fff" stroke-width="2.6"/><circle cx="73.6" cy="34.6" r="2.7" fill="#2b2b2b"/><circle cx="54.6" cy="17.4" r="6.2" fill="#f3c6a5"/><path d="M50.6 18.6 Q52 21 55 20.4 Q58 19 61.6 19.2 Q63.4 29 55 30 Q47.6 28.6 48.8 18.4z" fill="#fff"/><circle cx="60.8" cy="17.4" r="1.6" fill="#e58f77"/><circle cx="57.8" cy="15.2" r=".9" fill="#222"/><path d="M48.4 14.4 Q48 5 40 5.6 Q50 -1.6 57 4 Q61 8 61 12.6z" fill="#c8102e"/><path d="M47.6 14.6 L61.4 12.6" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="39.6" cy="6.6" r="2.9" fill="#fff"/><path d="M6 34 Q4 57 18 59 L62 59 Q78 58 81 44 Q82 37 76 37 Q74 45 64 45 L42 45 Q34 45 32 38 Q30 32 20 32 Q10 31 6 34z" fill="#b3122a"/><path d="M8 36 Q7 54 19 56 L62 56 Q74 55 78 44" fill="none" stroke="#ffc72c" stroke-width="1.6"/><path d="M27 50 q4 -5 8 0 q4 5 8 0 q4 -5 8 0 q4 5 8 0" fill="none" stroke="#ffc72c" stroke-width="1.5"/></g><g transform="translate(98 27) scale(0.92)"><path d="M9 21 L5 28 L0 30 M12 22 L11 30 L7 33 M25 21 L30 28 L35 29 M23 22 L25 30 L29 33" fill="none" stroke="#4f321b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15 q-4 -3 -3 -6 q4 1 5 4z" fill="#fff" stroke="#4f321b" stroke-width=".6"/><path d="M5 17 Q6 11 14 12 L23 12 Q27 10 29 4 Q30 0 34 0 Q38 1 42 5 Q43 8 40 8.6 L35 8.6 Q33 13 30 19 Q28 23.5 22 23 L12 23 Q5 23 5 17z" fill="#7d5230"/><path d="M30.5 1 q-4 -1.4 -5 -4 q4.2 -.4 6.4 2.4z" fill="#7d5230"/><path d="M32 .6 Q29 -5 31 -10 M30.2 -5 L25.6 -8 M30.6 -8 L27.4 -12 M34 .4 Q35 -5 39 -9 M35.4 -4.4 L41 -5 M37 -7 L37 -12" fill="none" stroke="#b99263" stroke-width="1.7" stroke-linecap="round"/><circle cx="35.4" cy="3.6" r="1" fill="#1b110a"/><path d="M27 9.4 L33 13" stroke="#c8102e" stroke-width="2.2"/><circle cx="30.6" cy="13.2" r="1.5" fill="#ffc72c"/><circle cx="42" cy="5.6" r="1.5" fill="#2b1a10"/></g><g transform="translate(92 32) scale(0.95)"><path d="M9 21 L3 27 L-2 25 M12 22 L9 29 L4 31 M25 21 L31 26 L37 24 M23 22 L27 29 L33 31" fill="none" stroke="#5d3b20" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15 q-4 -3 -3 -6 q4 1 5 4z" fill="#fff" stroke="#5d3b20" stroke-width=".6"/><path d="M5 17 Q6 11 14 12 L23 12 Q27 10 29 4 Q30 0 34 0 Q38 1 42 5 Q43 8 40 8.6 L35 8.6 Q33 13 30 19 Q28 23.5 22 23 L12 23 Q5 23 5 17z" fill="#9c6b3f"/><path d="M30.5 1 q-4 -1.4 -5 -4 q4.2 -.4 6.4 2.4z" fill="#9c6b3f"/><path d="M32 .6 Q29 -5 31 -10 M30.2 -5 L25.6 -8 M30.6 -8 L27.4 -12 M34 .4 Q35 -5 39 -9 M35.4 -4.4 L41 -5 M37 -7 L37 -12" fill="none" stroke="#d9b98a" stroke-width="1.7" stroke-linecap="round"/><circle cx="35.4" cy="3.6" r="1" fill="#1b110a"/><path d="M27 9.4 L33 13" stroke="#c8102e" stroke-width="2.2"/><circle cx="30.6" cy="13.2" r="1.5" fill="#ffc72c"/><circle cx="42" cy="5.6" r="1.5" fill="#2b1a10"/></g><g transform="translate(139 27) scale(0.92)"><path d="M9 21 L3 27 L-2 25 M12 22 L9 29 L4 31 M25 21 L31 26 L37 24 M23 22 L27 29 L33 31" fill="none" stroke="#4f321b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15 q-4 -3 -3 -6 q4 1 5 4z" fill="#fff" stroke="#4f321b" stroke-width=".6"/><path d="M5 17 Q6 11 14 12 L23 12 Q27 10 29 4 Q30 0 34 0 Q38 1 42 5 Q43 8 40 8.6 L35 8.6 Q33 13 30 19 Q28 23.5 22 23 L12 23 Q5 23 5 17z" fill="#7d5230"/><path d="M30.5 1 q-4 -1.4 -5 -4 q4.2 -.4 6.4 2.4z" fill="#7d5230"/><path d="M32 .6 Q29 -5 31 -10 M30.2 -5 L25.6 -8 M30.6 -8 L27.4 -12 M34 .4 Q35 -5 39 -9 M35.4 -4.4 L41 -5 M37 -7 L37 -12" fill="none" stroke="#b99263" stroke-width="1.7" stroke-linecap="round"/><circle cx="35.4" cy="3.6" r="1" fill="#1b110a"/><path d="M27 9.4 L33 13" stroke="#c8102e" stroke-width="2.2"/><circle cx="30.6" cy="13.2" r="1.5" fill="#ffc72c"/><circle cx="42" cy="5.6" r="1.5" fill="#2b1a10"/></g><g transform="translate(133 32) scale(0.95)"><path d="M9 21 L5 28 L0 30 M12 22 L11 30 L7 33 M25 21 L30 28 L35 29 M23 22 L25 30 L29 33" fill="none" stroke="#5d3b20" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15 q-4 -3 -3 -6 q4 1 5 4z" fill="#fff" stroke="#5d3b20" stroke-width=".6"/><path d="M5 17 Q6 11 14 12 L23 12 Q27 10 29 4 Q30 0 34 0 Q38 1 42 5 Q43 8 40 8.6 L35 8.6 Q33 13 30 19 Q28 23.5 22 23 L12 23 Q5 23 5 17z" fill="#9c6b3f"/><path d="M30.5 1 q-4 -1.4 -5 -4 q4.2 -.4 6.4 2.4z" fill="#9c6b3f"/><path d="M32 .6 Q29 -5 31 -10 M30.2 -5 L25.6 -8 M30.6 -8 L27.4 -12 M34 .4 Q35 -5 39 -9 M35.4 -4.4 L41 -5 M37 -7 L37 -12" fill="none" stroke="#d9b98a" stroke-width="1.7" stroke-linecap="round"/><circle cx="35.4" cy="3.6" r="1" fill="#1b110a"/><path d="M27 9.4 L33 13" stroke="#c8102e" stroke-width="2.2"/><circle cx="30.6" cy="13.2" r="1.5" fill="#ffc72c"/><circle cx="42" cy="5.6" r="1.5" fill="#2b1a10"/></g><g transform="translate(180 27) scale(0.92)"><path d="M9 21 L5 28 L0 30 M12 22 L11 30 L7 33 M25 21 L30 28 L35 29 M23 22 L25 30 L29 33" fill="none" stroke="#4f321b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15 q-4 -3 -3 -6 q4 1 5 4z" fill="#fff" stroke="#4f321b" stroke-width=".6"/><path d="M5 17 Q6 11 14 12 L23 12 Q27 10 29 4 Q30 0 34 0 Q38 1 42 5 Q43 8 40 8.6 L35 8.6 Q33 13 30 19 Q28 23.5 22 23 L12 23 Q5 23 5 17z" fill="#7d5230"/><path d="M30.5 1 q-4 -1.4 -5 -4 q4.2 -.4 6.4 2.4z" fill="#7d5230"/><path d="M32 .6 Q29 -5 31 -10 M30.2 -5 L25.6 -8 M30.6 -8 L27.4 -12 M34 .4 Q35 -5 39 -9 M35.4 -4.4 L41 -5 M37 -7 L37 -12" fill="none" stroke="#b99263" stroke-width="1.7" stroke-linecap="round"/><circle cx="35.4" cy="3.6" r="1" fill="#1b110a"/><path d="M27 9.4 L33 13" stroke="#c8102e" stroke-width="2.2"/><circle cx="30.6" cy="13.2" r="1.5" fill="#ffc72c"/><circle cx="42" cy="5.6" r="1.5" fill="#2b1a10"/></g><g transform="translate(174 32) scale(0.95)"><path d="M9 21 L3 27 L-2 25 M12 22 L9 29 L4 31 M25 21 L31 26 L37 24 M23 22 L27 29 L33 31" fill="none" stroke="#5d3b20" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15 q-4 -3 -3 -6 q4 1 5 4z" fill="#fff" stroke="#5d3b20" stroke-width=".6"/><path d="M5 17 Q6 11 14 12 L23 12 Q27 10 29 4 Q30 0 34 0 Q38 1 42 5 Q43 8 40 8.6 L35 8.6 Q33 13 30 19 Q28 23.5 22 23 L12 23 Q5 23 5 17z" fill="#9c6b3f"/><path d="M30.5 1 q-4 -1.4 -5 -4 q4.2 -.4 6.4 2.4z" fill="#9c6b3f"/><path d="M32 .6 Q29 -5 31 -10 M30.2 -5 L25.6 -8 M30.6 -8 L27.4 -12 M34 .4 Q35 -5 39 -9 M35.4 -4.4 L41 -5 M37 -7 L37 -12" fill="none" stroke="#d9b98a" stroke-width="1.7" stroke-linecap="round"/><circle cx="35.4" cy="3.6" r="1" fill="#1b110a"/><path d="M27 9.4 L33 13" stroke="#c8102e" stroke-width="2.2"/><circle cx="30.6" cy="13.2" r="1.5" fill="#ffc72c"/><circle cx="42" cy="5.6" r="1.5" fill="#2b1a10"/></g><g transform="translate(221 27) scale(0.92)"><path d="M9 21 L3 27 L-2 25 M12 22 L9 29 L4 31 M25 21 L31 26 L37 24 M23 22 L27 29 L33 31" fill="none" stroke="#4f321b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15 q-4 -3 -3 -6 q4 1 5 4z" fill="#fff" stroke="#4f321b" stroke-width=".6"/><path d="M5 17 Q6 11 14 12 L23 12 Q27 10 29 4 Q30 0 34 0 Q38 1 42 5 Q43 8 40 8.6 L35 8.6 Q33 13 30 19 Q28 23.5 22 23 L12 23 Q5 23 5 17z" fill="#7d5230"/><path d="M30.5 1 q-4 -1.4 -5 -4 q4.2 -.4 6.4 2.4z" fill="#7d5230"/><path d="M32 .6 Q29 -5 31 -10 M30.2 -5 L25.6 -8 M30.6 -8 L27.4 -12 M34 .4 Q35 -5 39 -9 M35.4 -4.4 L41 -5 M37 -7 L37 -12" fill="none" stroke="#b99263" stroke-width="1.7" stroke-linecap="round"/><circle cx="35.4" cy="3.6" r="1" fill="#1b110a"/><path d="M27 9.4 L33 13" stroke="#c8102e" stroke-width="2.2"/><circle cx="30.6" cy="13.2" r="1.5" fill="#ffc72c"/><circle cx="42" cy="5.6" r="1.5" fill="#2b1a10"/></g><g transform="translate(215 32) scale(0.95)"><path d="M9 21 L5 28 L0 30 M12 22 L11 30 L7 33 M25 21 L30 28 L35 29 M23 22 L25 30 L29 33" fill="none" stroke="#5d3b20" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15 q-4 -3 -3 -6 q4 1 5 4z" fill="#fff" stroke="#5d3b20" stroke-width=".6"/><path d="M5 17 Q6 11 14 12 L23 12 Q27 10 29 4 Q30 0 34 0 Q38 1 42 5 Q43 8 40 8.6 L35 8.6 Q33 13 30 19 Q28 23.5 22 23 L12 23 Q5 23 5 17z" fill="#9c6b3f"/><path d="M30.5 1 q-4 -1.4 -5 -4 q4.2 -.4 6.4 2.4z" fill="#9c6b3f"/><path d="M32 .6 Q29 -5 31 -10 M30.2 -5 L25.6 -8 M30.6 -8 L27.4 -12 M34 .4 Q35 -5 39 -9 M35.4 -4.4 L41 -5 M37 -7 L37 -12" fill="none" stroke="#d9b98a" stroke-width="1.7" stroke-linecap="round"/><circle cx="35.4" cy="3.6" r="1" fill="#1b110a"/><path d="M27 9.4 L33 13" stroke="#c8102e" stroke-width="2.2"/><circle cx="30.6" cy="13.2" r="1.5" fill="#ffc72c"/><circle cx="42" cy="5.6" r="1.5" fill="#2b1a10"/></g><path d="M73 34.6 Q100 49 124 43 L165 43 L206 43 L247 43 Q262 40 285 36" fill="none" stroke="#6b1020" stroke-width="1.5"/><g transform="translate(259 23) scale(1.12)"><path d="M9 21 L3 27 L-2 25 M12 22 L9 29 L4 31 M25 21 L31 26 L37 24 M23 22 L27 29 L33 31" fill="none" stroke="#5d3b20" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15 q-4 -3 -3 -6 q4 1 5 4z" fill="#fff" stroke="#5d3b20" stroke-width=".6"/><path d="M5 17 Q6 11 14 12 L23 12 Q27 10 29 4 Q30 0 34 0 Q38 1 42 5 Q43 8 40 8.6 L35 8.6 Q33 13 30 19 Q28 23.5 22 23 L12 23 Q5 23 5 17z" fill="#a87443"/><path d="M30.5 1 q-4 -1.4 -5 -4 q4.2 -.4 6.4 2.4z" fill="#a87443"/><path d="M32 .6 Q29 -5 31 -10 M30.2 -5 L25.6 -8 M30.6 -8 L27.4 -12 M34 .4 Q35 -5 39 -9 M35.4 -4.4 L41 -5 M37 -7 L37 -12" fill="none" stroke="#e6c795" stroke-width="1.7" stroke-linecap="round"/><circle cx="35.4" cy="3.6" r="1" fill="#1b110a"/><path d="M27 9.4 L33 13" stroke="#c8102e" stroke-width="2.2"/><circle cx="30.6" cy="13.2" r="1.5" fill="#ffc72c"/><circle cx="42" cy="5.6" r="3.7" fill="#ff1a1a" class="ltmc-santa-nose"/><circle cx="40.9" cy="4.4" r="1.1" fill="#fff" opacity=".85"/></g></g></svg>';
+
+/** The same outline for his shadow on the ground: no glow, which casts none. */
+const SHADOW_SVG = SANTA_SVG.replace(/<defs>.*<\/defs>/, "").replace(/<circle class="ltmc-santa-glow"[^>]*>/, "");
+
+/**
+ * Santa on the map, from 10:00 UTC on 24 December until he is home. Drawn by the card alone, from the clock
+ * (santa/SantaFlight.js): no entity, no feed, no request. A "Santa" checkbox joins the layer list at take-off and leaves it
+ * at landing; the viewer's choice is remembered like any overlay's. Outside the flight there is nothing but a slow timer.
+ * Nothing here may stop the map: any failure takes Santa away and leaves the rest.
+ */
+
+/** The checkbox label, and the key the viewer's choice is kept under: never rename it. */
+const SANTA_NAME = "Santa";
+const SANTA_PANE = "ltmcSanta";
+/** How often take-off and landing are looked for, and he is moved while out of view. */
+const TICK_MS$1 = 1000;
+/** The team's width in px: [from this zoom up, width]. */
+const WIDTHS = Object.freeze([[7, 250], [4, 200], [0, 150]]);
+
+/** Where his shadow falls, right and down, as a share of the team's width: on a roof, and at his full height. */
+const SHADOW_NEAR = Object.freeze([0.01, 0.025]);
+const SHADOW_FAR = Object.freeze([0.14, 0.28]);
+
+const SANTA_CSS = `
+  .ltmc-santa { width: 0 !important; height: 0 !important; }
+  .ltmc-santa-team { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform 0.5s ease-out; }
+  .ltmc-santa svg { position: absolute; display: block; max-width: none; overflow: visible;
+    filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff); }
+  .ltmc-santa-shadow { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0.24; pointer-events: none; }
+  .ltmc-santa-shadow svg { filter: brightness(0) blur(2px); }
+  .ltmc-santa-glow { animation: ltmc-santa-glow 1.2s linear infinite; }
+  .ltmc-santa-nose { animation: ltmc-santa-nose 1.2s linear infinite; }
+  .ltmc-santa-shadow .ltmc-santa-nose { animation: none; }
+  @keyframes ltmc-santa-glow { 0%, 55% { opacity: 1; } 62%, 93% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes ltmc-santa-nose { 0%, 55% { fill: #ff1a1a; } 62%, 93% { fill: #6e1414; } 100% { fill: #ff1a1a; } }
+  @media (prefers-reduced-motion: reduce) { .ltmc-santa-glow, .ltmc-santa-nose { animation: none; } .ltmc-santa-team { transition: none; } }
+`;
+
+/**
+ * `santa`: absent or true offers him, ticked; false (or "off") never does; `{show: false}` offers him unticked.
+ * @param {*} input the card's `santa`
+ * @returns {{enabled: boolean, show: boolean}}
+ */
+function parseSantaOption(input) {
+  if (input === false || input === "off") return { enabled: false, show: false };
+  return { enabled: true, show: !(input && typeof input === "object" && input.show === false) };
+}
+
+/**
+ * @param {number} zoom
+ * @returns {number} the team's width, px
+ */
+function widthAt(zoom) {
+  return (WIDTHS.find(([z]) => zoom >= z) ?? WIDTHS[WIDTHS.length - 1])[1];
+}
+
+/**
+ * The hover box's lines.
+ * @param {ReturnType<typeof santaAt>} s
+ * @param {number} now ms
+ * @returns {string} HTML
+ */
+function santaLabel(s, now) {
+  const min = Math.floor((s.arrives - now) / 60000);
+  const when = min < 1 ? "in under a minute" : `in ${min} min`;
+  const next = s.home ? `Home to the ${s.next} ${when}` : `Next: ${s.next} ${when}`;
+  const line = s.stopped ? `On a roof in ${s.last}` : `Last stop: ${s.last}`;
+  return [`<b>Santa Claus</b>`, escapeHtml$2(line), escapeHtml$2(next)].join("<br>");
+}
+
+/** His shadow under him; it takes the team's turn, and falls the same way whichever way he faces. */
+const PICTURE = `<div class="ltmc-santa-shadow"><div class="ltmc-santa-team">${SHADOW_SVG}</div></div><div class="ltmc-santa-team">${SANTA_SVG}</div>`;
+
+/**
+ * Where the shadow is drawn from him, px. The higher he is, the farther off.
+ * @param {number} high 0 on a roof to 1
+ * @param {number} width the team's width, px
+ * @returns {number[]} right, down
+ */
+function shadowAt(high, width) {
+  return [0, 1].map((i) => (SHADOW_NEAR[i] + (SHADOW_FAR[i] - SHADOW_NEAR[i]) * high) * width);
+}
+
+class SantaOverlayService {
+  /**
+   * @param {object} map Leaflet map
+   * @param {*} option the card's `santa`
+   * @param {{addOverlay: Function, removeOverlay: Function}} overlays the layer control (TileLayersService)
+   * @param {{now?: Function, reducedMotion?: Function}} [deps] for tests
+   */
+  constructor(map, option, overlays, deps = {}) {
+    this.map = map;
+    this.opt = parseSantaOption(option);
+    this.overlays = overlays;
+    this.now = deps.now ?? (() => Date.now());
+    this.reducedMotion = deps.reducedMotion ?? (() => Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches));
+    this.group = null;
+    this.marker = null;
+    this.timer = null;
+    this.frame = null;
+    this.zooming = false;
+    this.disposed = false;
+    this._onZoomStart = () => { this.zooming = true; };
+    this._onZoomEnd = () => { this.zooming = false; this._guard(() => { this._size(); this._draw(); }); };
+    this._onMove = () => this._guard(() => this._draw());
+  }
+
+  /** Look now, then every second. Never throws. */
+  setup() {
+    if (!this.opt.enabled || this.disposed || this.timer !== null) return;
+    this.timer = setInterval(() => this._guard(() => this._tick()), TICK_MS$1);
+    this._guard(() => this._tick());
+  }
+
+  /** @param {Function} work what to do; a failure ends Santa, never the map */
+  _guard(work) {
+    if (this.disposed) return;
+    try {
+      work();
+    } catch (e) {
+      Logger.error("[Santa] failed; the map goes on without him", e);
+      this.cleanup();
+    }
+  }
+
+  _tick() {
+    const flying = santaAt(this.now()) !== null;
+    if (flying && !this.group) {
+      this.group = L$2.layerGroup([]);
+      this.group.on("add", () => this._guard(() => this._start()));
+      this.group.on("remove", () => this._stop());
+      this.overlays.addOverlay(this.group, SANTA_NAME, this.opt.show);
+    } else if (!flying && this.group) {
+      this._withdraw();
+    }
+    if (this.marker) this._draw();
+  }
+
+  /** He is on the map: the marker, and the map's events. */
+  _start() {
+    if (this.marker) return;
+    const s = santaAt(this.now());
+    if (!s) return;
+    // Leaflet still answers with a pane that cleanup() took out of the page.
+    if (!this.map.getPane(SANTA_PANE)?.isConnected) this.map.createPane(SANTA_PANE);
+    this.marker = L$2.marker(this._near(s), {
+      pane: SANTA_PANE,
+      keyboard: false,
+      icon: L$2.divIcon({ className: "ltmc-santa", html: PICTURE, iconSize: [0, 0] }),
+    });
+    this.marker.bindTooltip(() => { const at = this.now(), p = santaAt(at); return p ? santaLabel(p, at) : SANTA_NAME; }, { direction: "top", offset: [0, -28] });
+    this.marker.on("click", () => this.marker?.openTooltip());
+    this.group.addLayer(this.marker);
+    this.map.on("zoomstart", this._onZoomStart);
+    this.map.on("zoomend", this._onZoomEnd);
+    this.map.on("moveend", this._onMove);
+    this._size();
+    this._draw();
+  }
+
+  /** He is off the map (unticked, landed or torn down). */
+  _stop() {
+    if (this.frame !== null) { cancelAnimationFrame(this.frame); this.frame = null; }
+    this.map?.off("zoomstart", this._onZoomStart);
+    this.map?.off("zoomend", this._onZoomEnd);
+    this.map?.off("moveend", this._onMove);
+    this.zooming = false;
+    if (this.marker) { const m = this.marker; this.marker = null; this.group?.removeLayer(m); }
+  }
+
+  /**
+   * His position on the copy of the world nearest the middle of the view: Leaflet's worlds repeat, a marker does not.
+   * @param {{lat: number, lng: number}} s
+   * @returns {number[]}
+   */
+  _near(s) {
+    const mid = this.map.getCenter().lng;
+    return [s.lat, s.lng + 360 * Math.round((mid - s.lng) / 360)];
+  }
+
+  /** Move, turn and face him; keep going every frame while he is in view. */
+  _draw() {
+    if (!this.marker || this.zooming) return;
+    const now = this.now();
+    const s = santaAt(now);
+    if (!s) return;
+    const at = this._near(s);
+    this.marker.setLatLng(at);
+    const el = this.marker.getElement();
+    const teams = el ? [...el.querySelectorAll(".ltmc-santa-team")] : [];
+    const turn = `${s.west ? "scaleX(-1) " : ""}rotate(${s.tilt.toFixed(1)}deg)`;
+    if (teams.length && this.turn !== turn) {
+      for (const team of teams) {
+        // A flip is at once: easing from one side to the other would fold the team flat.
+        if (this.west !== s.west) { team.style.transition = "none"; team.style.transform = turn; void team.offsetWidth; team.style.transition = ""; }
+        team.style.transform = turn;
+      }
+      this.turn = turn;
+      this.west = s.west;
+    }
+    const fall = shadowAt(s.high, widthAt(this.map.getZoom())).map((px) => `${px.toFixed(1)}px`).join(", ");
+    const shadow = el?.querySelector(".ltmc-santa-shadow");
+    if (shadow && this.fall !== fall) { shadow.style.transform = `translate(${fall})`; this.fall = fall; }
+    // The words change by the second; the picture by the frame.
+    const second = Math.floor(now / 1000);
+    if (second !== this.second && this.marker.isTooltipOpen()) this.marker.setTooltipContent(santaLabel(s, now));
+    this.second = second;
+    if (this.frame === null && !this.reducedMotion() && this.map.getBounds().pad(0.5).contains(at)) {
+      this.frame = requestAnimationFrame(() => { this.frame = null; this._guard(() => this._draw()); });
+    }
+  }
+
+  /** The team's size for this zoom, its sleigh on the position. */
+  _size() {
+    this.turn = undefined;
+    this.fall = undefined;
+    const w = widthAt(this.map.getZoom());
+    const k = w / ART_BOX[2];
+    for (const svg of this.marker?.getElement()?.querySelectorAll("svg") ?? []) {
+      svg.style.width = `${w}px`;
+      svg.style.height = `${ART_BOX[3] * k}px`;
+      svg.style.left = `${(ART_BOX[0] - ART_ANCHOR[0]) * k}px`;
+      svg.style.top = `${(ART_BOX[1] - ART_ANCHOR[1]) * k}px`;
+    }
+  }
+
+  /** Landed: the checkbox first, so leaving the map is not stored as the viewer's choice. */
+  _withdraw() {
+    const g = this.group;
+    if (!g) return;
+    this.overlays?.removeOverlay(g);
+    g.remove();
+    this.group = null;
+  }
+
+  /** Teardown: the timer, the marker, the checkbox and the pane. */
+  cleanup() {
+    if (this.disposed) return;
+    this.disposed = true;
+    if (this.timer !== null) { clearInterval(this.timer); this.timer = null; }
+    try {
+      this._withdraw();
+      this._stop();
+      this.map?.getPane?.(SANTA_PANE)?.remove?.();
+    } catch (e) {
+      Logger.error("[Santa] cleanup", e);
+    }
   }
 }
 
@@ -36515,6 +37735,8 @@ class MapCard extends i {
     this.lightningOverlayService = new LightningOverlayService(this.map, this._config.lightning, this.tileLayersService);
     // Clouds (D17): its own pane right above the tiles, under the radar's.
     this.cloudOverlayService = new CloudOverlayService(this.map, this._config.clouds, this.tileLayersService, () => this._isDarkMode());
+    // Santa, on Christmas Eve only: his own pane above the markers, under people.
+    this.santaOverlayService = new SantaOverlayService(this.map, this._config.santa, this.tileLayersService);
 
     try {
       this.pluginsRenderService.setup();
@@ -36530,6 +37752,8 @@ class MapCard extends i {
       this.presenceRenderService.setup();
       this._setupOverview();
       this.initialViewRenderService.setup();
+      // After the initial view and every marker pane: his pane goes above theirs.
+      this.santaOverlayService.setup();
       // After the entities exist: a check that finds stale ones redraws.
       this.staleStateService.start();
 
@@ -36703,7 +37927,7 @@ class MapCard extends i {
 
     if (this._config.tileLayer) {
       let tileUrl = this.urlResolver.resolveUrl(this._config.tileLayer.url);
-      let layer = new TileLayer(tileUrl, this._config.tileLayer.options);
+      let layer = new TileLayer(tileUrl, { ...this._config.tileLayer.options, crimeaPatch: usesOsmStandard(tileUrl) });
       map.addLayer(layer);
       this.urlResolver.registerLayer(layer, this._config.tileLayer.url);
     }
@@ -36851,6 +38075,7 @@ class MapCard extends i {
     this.radarOverlayService?.cleanup();
     this.lightningOverlayService?.cleanup();
     this.cloudOverlayService?.cleanup();
+    this.santaOverlayService?.cleanup();
     this.entitiesRenderService?.cleanup();
     this.presenceRenderService?.cleanup();
     this.presenceRenderService = undefined;
@@ -37109,7 +38334,7 @@ class MapCard extends i {
 
   static get styles() {
     // The markercluster stylesheets are bundled, not loaded from unpkg at runtime (LiveTrackMapCard#1).
-    return [r$2(MARKERCLUSTER_CSS), i$3`
+    return [r$2(MARKERCLUSTER_CSS), r$2(SANTA_CSS), i$3`
       ha-card {
         height: 100%;
         display: flex;
@@ -37606,6 +38831,76 @@ function pillPulseStyle(w, size, out) {
   return ` --ltmc-pulse-sx: ${+(1 + 0.8 * k).toFixed(3)}; --ltmc-pulse-sx-rm: ${+(1 + 0.4 * k).toFixed(3)};`;
 }
 
+/** The bus's front end, kept clear of its label, and its padding each side, CSS px at 28 px tall (D4a-bus). */
+const BUS_FRONT_PX = 11;
+const BUS_PAD_PX = 7;
+/** How far the wheels reach below the body, as a fraction of the size. */
+const BUS_WHEEL_DROP = 5.3 / 28;
+/** The windscreen, on any fill. */
+const BUS_GLASS = "#CFE6F5";
+
+/**
+ * The bus's width for its label at body height `h` (06_MAP_CONTRACT.md D4a-bus): the text (the pill's estimate), its
+ * padding and the windscreen, never under twice as wide as tall.
+ * @param {*} title the label
+ * @param {number} h the marker's size, the body's height
+ * @returns {number}
+ */
+function busWidthPx(title, h) {
+  const n = String(title ?? "").length;
+  return Math.max(2 * h, Math.round(n * PILL_CHAR_PX + 2 * BUS_PAD_PX + (BUS_FRONT_PX * h) / 28));
+}
+
+/**
+ * Whether the bus faces west: its bearing has a westward part. It is seen from the side and stays upright, so it only
+ * ever turns left or right; without a bearing, or due north or south, it faces east.
+ * @param {*} deg degrees, any number (accumulated angles allowed)
+ * @returns {boolean}
+ */
+function busFacesWest(deg) {
+  if (deg == null || String(deg).trim() === "") return false;
+  return Math.sin(((Number(deg) || 0) * Math.PI) / 180) < -1e-6;
+}
+
+/**
+ * How far from the bus's centre its arrow's base stands along a bearing (0 = north, clockwise): the nearest place where
+ * the whole base is outside the box round the body, and on the southern half round the wheels too.
+ * @param {*} deg degrees, any number; not a number: north
+ * @param {number} w
+ * @param {number} h
+ * @returns {number}
+ */
+function busEdgePx(deg, w, h) {
+  const t = ((Number(deg) || 0) * Math.PI) / 180;
+  const ux = Math.abs(Math.sin(t)), uy = Math.abs(Math.cos(t));
+  const b = h / 2 + (Math.cos(t) < 0 ? h * BUS_WHEEL_DROP : 0);
+  const half = arrowSize(h).w / 2;
+  return Math.min(ux > 1e-9 ? (w / 2 + half * uy) / ux : Infinity, uy > 1e-9 ? (b + half * ux) / uy : Infinity);
+}
+
+/**
+ * The bus's body and windscreen as SVG paths in CSS px, facing east, the body `w` by `h` with its outline `line` px
+ * wide wholly inside that box.
+ * @param {number} w
+ * @param {number} h
+ * @param {number} line
+ * @returns {{body: string, glass: string, wheels: number[], wheelY: number, wheelR: number}}
+ */
+function busParts(w, h, line) {
+  const k = h / 28, i = line / 2, x0 = i, x1 = w - i, y0 = i, y1 = h - i;
+  const p = (...v) => v.map((n) => +n.toFixed(2)).join(" ");
+  return {
+    body: `M${p(x0 + 3.5 * k, y0)} L${p(x1 - 8.5 * k, y0)} Q${p(x1 - 2.5 * k, y0, x1 - 1.5 * k, y0 + 6.5 * k)}`
+      + ` L${p(x1, y0 + 14 * k)} L${p(x1, y1 - 3 * k)} Q${p(x1, y1, x1 - 3 * k, y1)} L${p(x0 + 3 * k, y1)}`
+      + ` Q${p(x0, y1, x0, y1 - 3 * k)} L${p(x0, y0 + 3.5 * k)} Q${p(x0, y0, x0 + 3.5 * k, y0)} Z`,
+    glass: `M${p(w - 12.5 * k, 4.5 * k)} L${p(w - 9.5 * k, 4.5 * k)} Q${p(w - 6.8 * k, 4.5 * k, w - 5.9 * k, 8.5 * k)}`
+      + ` L${p(w - 4.6 * k, 15 * k)} L${p(w - 12.5 * k, 15 * k)} Z`,
+    wheels: [+(12 * k).toFixed(2), +(w - 12 * k).toFixed(2)],
+    wheelY: +(h + 0.5 * k).toFixed(2),
+    wheelR: +(4.3 * k).toFixed(2),
+  };
+}
+
 /**
  * The arrow's drawn size in CSS px for a marker of `size`: width 0.45 x size,
  * never under 8, and three quarters of that tall. One rule for the arrow and
@@ -38060,8 +39355,26 @@ class MapCardEntityMarker extends i {
           @click=${this._badgeTap}
           >
           ${this._pulse(pw)}
-          ${tag ? this._tag() : this._pillArrow(pw)}
+          ${tag ? this._tag() : this._edgeArrow(pw, pillEdgePx(this.arrow, pw, this.size))}
           ${tag ? this._delayOpposite() : this._inner(pw)}
+        </div>
+      `;
+    }
+    if (this.shape === "bus" && !this.picture && !this.icon) {
+      // The bus (D4a-bus, 2026-12-21): seen from the side, its body `size` tall and as wide as its label and
+      // windscreen, centred on the icon box, the wheels below it; upright, facing east or west. The arrow, pulse and
+      // delay badge as on the pill. With its label as a heading tag the body is empty.
+      const bw = busWidthPx(tag ? "" : this.title, this.size);
+      return b`
+        <div
+          class="marker bus ${this.extraCssClasses ? this.extraCssClasses : ""}"
+          style="${labelTextStyle(this.color, this.labelColor, this.labelOutline)} height: ${this.size}px; width: ${bw}px;${pillLeftStyle(bw, this.size)}"
+          @click=${this._badgeTap}
+          >
+          ${this._pulse(bw)}
+          ${this._bus(bw)}
+          ${tag ? this._tag() : this._edgeArrow(bw, busEdgePx(this.arrow, bw, this.size))}
+          ${tag ? this._delayOpposite() : this._inner(bw)}
         </div>
       `;
     }
@@ -38345,13 +39658,14 @@ class MapCardEntityMarker extends i {
   }
 
   /**
-   * The pill's arrow (D4a-pill): its frame is a square as wide as the pill, centred on it and turned as the disc's;
-   * the arrow sits on the stadium's outer edge along the bearing (pillEdgePx), not on a circle. Colours as the
-   * disc's arrow. Nothing without an angle.
-   * @param {number} pw the pill's width
+   * The arrow of a pill or a bus (D4a-pill, D4a-bus): its frame is a square as wide as the marker, centred on it and
+   * turned as the disc's; the arrow sits on the shape's outer edge along the bearing (pillEdgePx, busEdgePx), not on
+   * a circle. Colours as the disc's arrow. Nothing without an angle.
+   * @param {number} pw the marker's width
+   * @param {number} d from its centre to its edge along the bearing, px
    * @returns {unknown}
    */
-  _pillArrow(pw) {
+  _edgeArrow(pw, d) {
     const style = arrowStyle(this.arrow, this.rotationTransition);
     if (!style) return "";
     const own = typeof this.arrowColor === "string" ? this.arrowColor.trim() : "";
@@ -38360,7 +39674,6 @@ class MapCardEntityMarker extends i {
     const ol = typeof this.arrowOutline === "string" ? this.arrowOutline.trim() : "";
     const stroke = ol !== "" ? ol : "rgba(0, 0, 0, 0.8)";
     const { w, h } = arrowSize(this.size);
-    const d = pillEdgePx(this.arrow, pw, this.size);
     return b`
       <div class="arrow-frame" style="${style} inset: auto; left: 50%; top: 50%; width: ${pw}px; height: ${pw}px; margin-left: ${-pw / 2}px; margin-top: ${-pw / 2}px;">
         <svg class="arrow" width="${w}" height="${h}" viewBox="0 0 10 7.5"
@@ -38369,6 +39682,28 @@ class MapCardEntityMarker extends i {
                 stroke="${stroke}" stroke-width="1" stroke-linejoin="round"></path>
         </svg>
       </div>`;
+  }
+
+  /**
+   * The bus under its label (D4a-bus): the body in `marker_color` outlined in `marker_ring_color` (else the fill),
+   * its windscreen, and two wheels ringed white so they show on a dark map. Mirrored when it runs west.
+   * @param {number} w its width
+   * @returns {unknown}
+   */
+  _bus(w) {
+    const ring = typeof this.ringColor === "string" && this.ringColor.trim() !== "" ? this.ringColor.trim() : this.color;
+    const line = drawnBorderPx(ringWidthPx(this.ringWidth));
+    const b$1 = busParts(w, this.size, line);
+    return b`
+      <svg class="bus-shape" width="${w}" height="${this.size}" viewBox="0 0 ${w} ${this.size}"
+           style="${busFacesWest(this.arrow) ? "transform: scaleX(-1);" : ""}">
+        <path d="${b$1.body}" fill="${this.color}" stroke="${ring}" stroke-width="${line}" stroke-linejoin="round"></path>
+        <path d="${b$1.glass}" fill="${BUS_GLASS}"></path>
+        <circle cx="${b$1.wheels[0]}" cy="${b$1.wheelY}" r="${b$1.wheelR}" fill="#1B1B1B" stroke="#FFFFFF" stroke-width="1"></circle>
+        <circle cx="${b$1.wheels[0]}" cy="${b$1.wheelY}" r="${+(b$1.wheelR * 0.38).toFixed(2)}" fill="#D9D9D9"></circle>
+        <circle cx="${b$1.wheels[1]}" cy="${b$1.wheelY}" r="${b$1.wheelR}" fill="#1B1B1B" stroke="#FFFFFF" stroke-width="1"></circle>
+        <circle cx="${b$1.wheels[1]}" cy="${b$1.wheelY}" r="${+(b$1.wheelR * 0.38).toFixed(2)}" fill="#D9D9D9"></circle>
+      </svg>`;
   }
 
   /**
@@ -38431,6 +39766,11 @@ class MapCardEntityMarker extends i {
       return b`<ha-icon icon="${this.icon}" style="color: ${this.color}; --icon-primary-color: ${this.color}; --mdc-icon-size: ${this.size - 10}px;">icon</ha-icon>`
     }
     if (!this.prefix && !this.suffix) {
+      if (this.shape === "bus") {
+        // Centred on the panel behind the windscreen, not on the whole bus.
+        const off = (BUS_FRONT_PX * this.size) / 56;
+        return this._withBadge(b`<span class="bus-label" style="left: ${+(busFacesWest(this.arrow) ? off : -off).toFixed(2)}px;">${this.title}</span>`, width);
+      }
       const scale = this.shape === "star" ? starLabelScale(this.title) : 1;
       return this._withBadge(scale === 1 ? this.title
         : b`<span class="star-label" style="font-size: ${Math.round(scale * 100)}%;">${this.title}</span>`, width);
@@ -38574,6 +39914,24 @@ class MapCardEntityMarker extends i {
         font-weight: 700;
         isolation: isolate;
       }
+      /* D4a-bus: the shape is drawn in SVG under the label. Its stall pulse is a rounded box, scaled as the pill's. */
+      .marker.bus {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        white-space: nowrap;
+        isolation: isolate;
+      }
+      .bus-shape {
+        position: absolute;
+        inset: 0;
+        overflow: visible;
+        pointer-events: none;
+        z-index: -1;
+      }
+      .bus-label {
+        position: relative;
+      }
       /* D4a-pill: a stadium; the render sets its width and centres it on the icon box. The stall pulse follows its
          shape (LATENESS_CSS's 50% would be an ellipse round a pill). */
       .marker.pill {
@@ -38584,6 +39942,10 @@ class MapCardEntityMarker extends i {
         border-radius: 999px;
         animation-name: ltmc-stall-pulse-pill;
       }
+      .marker.bus .stall-pulse {
+        border-radius: 8px;
+        animation-name: ltmc-stall-pulse-pill;
+      }
       @keyframes ltmc-stall-pulse-pill {
         0% { transform: scale(1); opacity: 1; }
         80% { transform: scale(var(--ltmc-pulse-sx, 1.8), 1.8); opacity: 0; }
@@ -38591,6 +39953,10 @@ class MapCardEntityMarker extends i {
       }
       @media (prefers-reduced-motion: reduce) {
         .marker.pill .stall-pulse {
+          animation: none;
+          transform: scale(var(--ltmc-pulse-sx-rm, 1.4), 1.4);
+        }
+        .marker.bus .stall-pulse {
           animation: none;
           transform: scale(var(--ltmc-pulse-sx-rm, 1.4), 1.4);
         }
@@ -38696,7 +40062,8 @@ class MapCardEntityMarker extends i {
          (64d611a), because this rule comes after .marker.star. */
       .marker.star.dark,
       .marker.shamrock.dark,
-      .marker.maple.dark {
+      .marker.maple.dark,
+      .marker.bus.dark {
         background: transparent;
       }
       .prefix {

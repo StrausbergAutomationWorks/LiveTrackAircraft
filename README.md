@@ -28,7 +28,7 @@ Icons: [ADS-B Radar](https://adsb-radar.com).*
 > aircraft information. Is yours missing? [Suggest it](#help-it-grow), or add
 > it yourself: we will help you do it.
 
-**Status: 0.1.17, released.** In the Marketplace's catalog ([install it
+**Status: 0.1.18, released.** In the Marketplace's catalog ([install it
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed by,

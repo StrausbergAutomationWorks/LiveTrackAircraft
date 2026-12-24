@@ -31,7 +31,7 @@ Vliegtuiggegevens: [adsb.fi](https://adsb.fi) en [adsb.lol](https://adsb.lol)
 > [Stel het voor](#help-het-groeien), of voeg het zelf toe: we helpen je
 > daarbij.
 
-**Status: 0.1.17, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.18, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
 Eigen werk van StrausbergAutomationWorks. Niet verbonden met, en niet gesteund
